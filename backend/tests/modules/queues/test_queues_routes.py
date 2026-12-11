@@ -1,10 +1,13 @@
 import json
 import sqlite3
+from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
 
 import pytest
+from fastapi.routing import APIRoute
 from fastapi.testclient import TestClient
 
+from app.modules.queues.routes import router
 from app.modules.queues.service import add_report
 from app.openapi import render
 
@@ -123,3 +126,26 @@ def test_the_description_names_the_three_routes() -> None:
     paths = json.loads(render())["paths"]
     for path in ("/queues/locations", "/queues/locations/{id}/reports", "/queues/least-busy"):
         assert path in paths
+
+
+# spec: QUEUE-2
+def test_many_requests_at_once_all_succeed(client: TestClient) -> None:
+    """The browser asks for the list and the least busy place together. A connection must be
+    used in the thread that opened it, or SQLite refuses it (only now and then, under load)."""
+    def status(path: str) -> int:
+        return client.get(path).status_code
+
+    paths = ["/queues/locations", "/queues/least-busy"] * 40
+    with ThreadPoolExecutor(max_workers=16) as pool:
+        codes = list(pool.map(status, paths))
+    assert codes == [200] * len(paths)
+
+
+# spec: QUEUE-2
+def test_no_route_gets_its_connection_from_a_dependency() -> None:
+    """A dependency runs in one worker thread and the route in another, and SQLite refuses a
+    connection used in a thread other than the one that opened it. So each route opens and
+    closes its own connection inside its own body."""
+    for route in router.routes:
+        assert isinstance(route, APIRoute)
+        assert route.dependant.dependencies == []

@@ -1,9 +1,8 @@
 import sqlite3
-from collections.abc import Iterator
+from collections.abc import Callable
 from datetime import UTC, datetime
-from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, HTTPException, Request
 
 from app.core.db import connect
 from app.modules.queues import service
@@ -12,30 +11,34 @@ from app.modules.queues.models import Category, LeastBusy, LocationStatus, Repor
 router = APIRouter(prefix="/queues")
 
 
-def database(request: Request) -> Iterator[sqlite3.Connection]:
+def with_database[T](request: Request, work: Callable[[sqlite3.Connection], T]) -> T:
+    """Open the connection, run `work` and close it, all in the route's own thread: SQLite refuses
+    a connection used in a thread other than the one that opened it, so no dependency opens it."""
     conn = connect(request.app.state.settings)
     try:
-        yield conn
+        return work(conn)
     finally:
         conn.close()
 
 
-Database = Annotated[sqlite3.Connection, Depends(database)]
-
-
 @router.get("/locations")
-def locations(db: Database, category: Category | None = None) -> list[LocationStatus]:
-    return service.list_locations(db, datetime.now(UTC), category)
+def locations(request: Request, category: Category | None = None) -> list[LocationStatus]:
+    return with_database(
+        request, lambda db: service.list_locations(db, datetime.now(UTC), category)
+    )
 
 
 @router.post("/locations/{id}/reports", status_code=201)
-def report(id: int, body: ReportIn, db: Database) -> LocationStatus:
-    status = service.add_report(db, id, body.level, datetime.now(UTC))
+def report(id: int, body: ReportIn, request: Request) -> LocationStatus:
+    status = with_database(
+        request, lambda db: service.add_report(db, id, body.level, datetime.now(UTC))
+    )
     if status is None:
         raise HTTPException(status_code=404, detail="Unknown location")
     return status
 
 
 @router.get("/least-busy")
-def least_busy(db: Database, category: Category | None = None) -> LeastBusy:
-    return LeastBusy(location=service.least_busy(db, datetime.now(UTC), category))
+def least_busy(request: Request, category: Category | None = None) -> LeastBusy:
+    found = with_database(request, lambda db: service.least_busy(db, datetime.now(UTC), category))
+    return LeastBusy(location=found)
