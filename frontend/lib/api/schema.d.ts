@@ -123,6 +123,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/queues/least-busy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Least Busy */
+        get: operations["least_busy_queues_least_busy_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/queues/locations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Locations */
+        get: operations["locations_queues_locations_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/queues/locations/{id}/reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Report */
+        post: operations["report_queues_locations__id__reports_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -178,6 +229,10 @@ export interface components {
             /** Message */
             message: string;
         };
+        /** LeastBusy */
+        LeastBusy: {
+            location: components["schemas"]["LocationStatus"] | null;
+        };
         /** LiveResponse */
         LiveResponse: {
             /** Release */
@@ -187,6 +242,38 @@ export interface components {
              * @constant
              */
             status: "ok";
+        };
+        /**
+         * LocationStatus
+         * @description A campus place and how busy it is now: the last 30 minutes of reports.
+         */
+        LocationStatus: {
+            /** Building */
+            building: string | null;
+            /**
+             * Category
+             * @enum {string}
+             */
+            category: "dining" | "markets" | "study" | "sports" | "services" | "shuttle";
+            /** Id */
+            id: number;
+            /** Info Url */
+            info_url: string | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "queue" | "crowd";
+            /** Last Report At */
+            last_report_at: string | null;
+            /** Level */
+            level: number | null;
+            /** Name */
+            name: string;
+            /** Note */
+            note: string | null;
+            /** Report Count */
+            report_count: number;
         };
         /** ReadyResponse */
         ReadyResponse: {
@@ -201,6 +288,11 @@ export interface components {
              * @enum {string}
              */
             status: "ok" | "failed";
+        };
+        /** ReportIn */
+        ReportIn: {
+            /** Level */
+            level: number;
         };
         /** ValidationError */
         ValidationError: {
@@ -371,6 +463,103 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Feedback"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    least_busy_queues_least_busy_get: {
+        parameters: {
+            query?: {
+                category?: ("dining" | "markets" | "study" | "sports" | "services" | "shuttle") | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeastBusy"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    locations_queues_locations_get: {
+        parameters: {
+            query?: {
+                category?: ("dining" | "markets" | "study" | "sports" | "services" | "shuttle") | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LocationStatus"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    report_queues_locations__id__reports_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReportIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LocationStatus"];
                 };
             };
             /** @description Validation Error */

@@ -1,0 +1,125 @@
+import json
+import sqlite3
+from datetime import UTC, datetime, timedelta
+
+import pytest
+from fastapi.testclient import TestClient
+
+from app.modules.queues.service import add_report
+from app.openapi import render
+
+KEYS = {
+    "id", "name", "category", "kind", "building", "note", "info_url", "level", "report_count",
+    "last_report_at",
+}
+
+
+def reports_stored(db: sqlite3.Connection) -> int:
+    return int(db.execute("SELECT COUNT(*) FROM reports").fetchone()[0])
+
+
+def old(db: sqlite3.Connection, location: int, level: int, minutes_ago: int = 1) -> None:
+    add_report(db, location, level, datetime.now(UTC) - timedelta(minutes=minutes_ago))
+
+
+# spec: QUEUE-2
+def test_the_list_has_every_location_in_seed_order_with_the_agreed_keys(
+    client: TestClient,
+) -> None:
+    found = client.get("/queues/locations").json()
+    assert [item["id"] for item in found] == list(range(1, 21))
+    assert all(set(item) == KEYS for item in found)
+    assert found[0]["name"] == "Main dining hall" and found[0]["level"] is None
+
+
+# spec: QUEUE-4
+def test_the_list_can_be_limited_to_a_category(client: TestClient) -> None:
+    found = client.get("/queues/locations", params={"category": "dining"}).json()
+    assert len(found) == 5 and {item["category"] for item in found} == {"dining"}
+
+
+# spec: QUEUE-4
+@pytest.mark.parametrize("category", ["food", "Dining", ""])
+def test_an_unknown_category_is_refused(client: TestClient, category: str) -> None:
+    assert client.get("/queues/locations", params={"category": category}).status_code == 422
+
+
+# spec: QUEUE-5
+def test_a_report_gives_201_and_the_updated_status(client: TestClient) -> None:
+    done = client.post("/queues/locations/1/reports", json={"level": 3})
+    assert done.status_code == 201
+    assert done.json()["level"] == 3 and done.json()["report_count"] == 1
+    assert client.get("/queues/locations").json()[0]["report_count"] == 1
+
+
+# spec: QUEUE-6
+@pytest.mark.parametrize(
+    "body",
+    [{"level": 0}, {"level": 5}, {"level": "3"}, {"level": 3.0}, {"level": True},
+     {"level": None}, {}, {"level": 2, "name": "Ada"}],
+)
+def test_a_bad_body_is_refused_and_nothing_is_stored(
+    client: TestClient, db: sqlite3.Connection, body: dict[str, object]
+) -> None:
+    assert client.post("/queues/locations/1/reports", json=body).status_code == 422
+    assert reports_stored(db) == 0
+
+
+# spec: QUEUE-6
+def test_a_body_that_is_not_json_is_refused(client: TestClient, db: sqlite3.Connection) -> None:
+    done = client.post(
+        "/queues/locations/1/reports", content="not json",
+        headers={"content-type": "application/json"},
+    )
+    assert done.status_code == 422 and reports_stored(db) == 0
+
+
+# spec: QUEUE-7
+@pytest.mark.parametrize("location", ["0", "-1", "99999999999"])
+def test_a_report_for_an_unknown_location_is_a_404(
+    client: TestClient, db: sqlite3.Connection, location: str
+) -> None:
+    done = client.post(f"/queues/locations/{location}/reports", json={"level": 2})
+    assert done.status_code == 404 and reports_stored(db) == 0
+
+
+# spec: QUEUE-7
+def test_a_location_id_that_is_not_a_number_is_a_422(
+    client: TestClient, db: sqlite3.Connection
+) -> None:
+    assert client.post("/queues/locations/abc/reports", json={"level": 2}).status_code == 422
+    assert reports_stored(db) == 0
+
+
+# spec: QUEUE-9, QUEUE-10
+def test_least_busy_is_null_on_an_empty_database(client: TestClient) -> None:
+    assert client.get("/queues/least-busy").json() == {"location": None}
+
+
+# spec: QUEUE-9
+def test_least_busy_is_the_lowest_recent_average(
+    client: TestClient, db: sqlite3.Connection
+) -> None:
+    old(db, 6, 3)
+    old(db, 7, 1)
+    old(db, 8, 1, minutes_ago=45)  # too old: never chosen
+    best = client.get("/queues/least-busy").json()["location"]
+    assert best["id"] == 7 and best["level"] == 1
+
+
+# spec: QUEUE-10
+def test_least_busy_can_be_limited_to_a_category(
+    client: TestClient, db: sqlite3.Connection
+) -> None:
+    old(db, 1, 1)
+    old(db, 10, 4)
+    best = client.get("/queues/least-busy", params={"category": "sports"}).json()["location"]
+    assert best["id"] == 10
+    assert client.get("/queues/least-busy", params={"category": "food"}).status_code == 422
+
+
+# spec: QUEUE-11
+def test_the_description_names_the_three_routes() -> None:
+    paths = json.loads(render())["paths"]
+    for path in ("/queues/locations", "/queues/locations/{id}/reports", "/queues/least-busy"):
+        assert path in paths
