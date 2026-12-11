@@ -47,6 +47,7 @@ def test_the_seed_has_the_notes_buildings_and_links_of_the_spec(db: sqlite3.Conn
     assert found["Dorm 6 mini market"].note == "Open 16:00–04:00"
     assert found["Post office (PTT)"].note == "Open Thursdays 10:00–12:00 only"
     assert found["Library"].info_url == LIBRARY
+    assert found["Library"].note == "Hours change by season; a 24/7 study area exists"
     routes = [found[name].info_url for name in NAMES[15:]]
     assert routes == [f"{SHUTTLE}{n}" for n in (27, 6, 4, 13, 8)]
     assert all(found[name].building == "Campus shuttle stop" for name in NAMES[15:])

@@ -16,7 +16,7 @@ test("a tap on a report button sends the report for that place", async ({ page }
   await page.goto("/queues");
   const card = page.getByRole("article", { name: "Main dining hall" });
   const sent = page.waitForRequest((request) => request.method() === "POST" && request.url().endsWith("/api/queues/locations/1/reports"));
-  await card.getByRole("button", { name: "Long" }).click();
+  await card.getByRole("button", { name: "Long", exact: true }).click();
   expect((await sent).postData()).toBe('{"level":3}');
 });
 

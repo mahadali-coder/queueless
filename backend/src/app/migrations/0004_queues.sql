@@ -13,7 +13,7 @@ INSERT INTO locations (name, category, kind, building, note, info_url) VALUES ('
 INSERT INTO locations (name, category, kind, building, note, info_url) VALUES ('Şok Market', 'markets', 'queue', 'Student Center, floor -3', NULL, NULL);
 INSERT INTO locations (name, category, kind, building, note, info_url) VALUES ('Dorm 4-5 mini market', 'markets', 'queue', 'Dorm 4-5', 'Open 16:00–04:00', NULL);
 INSERT INTO locations (name, category, kind, building, note, info_url) VALUES ('Dorm 6 mini market', 'markets', 'queue', 'Dorm 6', 'Open 16:00–04:00', NULL);
-INSERT INTO locations (name, category, kind, building, note, info_url) VALUES ('Library', 'study', 'crowd', 'Student Center', 'Hours change by season. A 24/7 study area exists', 'https://library.ozyegin.edu.tr/en/opening-hours');
+INSERT INTO locations (name, category, kind, building, note, info_url) VALUES ('Library', 'study', 'crowd', 'Student Center', 'Hours change by season; a 24/7 study area exists', 'https://library.ozyegin.edu.tr/en/opening-hours');
 INSERT INTO locations (name, category, kind, building, note, info_url) VALUES ('Fitness and cardio area', 'sports', 'crowd', 'Sports Center', NULL, NULL);
 INSERT INTO locations (name, category, kind, building, note, info_url) VALUES ('Swimming pool (semi-Olympic, indoor)', 'sports', 'crowd', 'Sports Center', NULL, NULL);
 INSERT INTO locations (name, category, kind, building, note, info_url) VALUES ('Indoor sports hall and courts', 'sports', 'crowd', 'Sports Center', NULL, NULL);

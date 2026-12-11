@@ -74,8 +74,10 @@ test("two quick taps send one report", async () => {
   render(<QueuesPage />);
   const card = within(await screen.findByRole("article", { name: "Main dining hall" }));
   const button = card.getByRole("button", { name: "Long" });
-  fireEvent.click(button);
-  fireEvent.click(button);
+  act(() => {
+    button.click(); // both taps land before React has re-rendered the button as disabled
+    button.click();
+  });
   fireEvent.click(within(screen.getByRole("article", { name: "Student Center café" })).getByRole("button", { name: "Long" }));
   first = sample({ id: 1, level: 3, report_count: 1, last_report_at: new Date().toISOString() });
   post.resolve(json(first, 201));
@@ -198,4 +200,24 @@ test("a failed report shows its alert and the card keeps its status", async () =
   expect(await screen.findByRole("alert")).toHaveTextContent("Could not send your report. Try again.");
   expect(card.getByTestId("status")).toHaveTextContent("No recent reports");
   expect(card.getByRole("button", { name: "Long" })).toBeEnabled();
+});
+
+// spec: QUEUE-16
+test("tapping the category that is already chosen keeps the cards and asks for nothing", async () => {
+  const calls = server(normal);
+  render(<QueuesPage />);
+  await screen.findByRole("article", { name: "Main dining hall" });
+  const before = calls.length;
+  fireEvent.click(screen.getByRole("button", { name: "All" }));
+  expect(screen.getByRole("article", { name: "Main dining hall" })).toBeInTheDocument();
+  expect(screen.queryByText("Loading locations…")).toBeNull();
+  expect(calls).toHaveLength(before);
+});
+
+// spec: QUEUE-18
+test("a failed least-busy call alone also shows the alert, and the cards stay", async () => {
+  server((call) => (call.includes("least-busy") ? json({ detail: "x" }, 500) : json([A, B])));
+  render(<QueuesPage />);
+  expect(await screen.findByRole("alert")).toHaveTextContent("The backend cannot be reached.");
+  expect(screen.getByRole("article", { name: "Main dining hall" })).toBeInTheDocument();
 });

@@ -28,7 +28,7 @@ export default function QueuesPage() {
     const ticket = latest.current;
     void Promise.all([fetchLocations(choice), fetchLeastBusy(choice)]).then(([list, least]) => {
       if (ticket !== latest.current) return; // a newer refresh began, or the page is gone
-      setUnreachable(list.kind === "error");
+      setUnreachable(list.kind === "error" || least.kind === "error");
       if (list.kind === "ok") setLocations(list.locations);
       setBanner(least);
       setNow(new Date());
@@ -46,6 +46,7 @@ export default function QueuesPage() {
   }, [category, refresh]);
 
   function choose(next: CategoryChoice) {
+    if (next === category) return; // nothing changes, so no new answer would ever come
     setLocations(null);
     setBanner({ kind: "loading" });
     setCategory(next);
