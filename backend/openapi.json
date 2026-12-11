@@ -292,6 +292,22 @@
           "report_count": {
             "title": "Report Count",
             "type": "integer"
+          },
+          "trend": {
+            "anyOf": [
+              {
+                "enum": [
+                  "busier",
+                  "quieter",
+                  "steady"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trend"
           }
         },
         "required": [
@@ -303,10 +319,104 @@
           "note",
           "info_url",
           "level",
+          "trend",
           "report_count",
           "last_report_at"
         ],
         "title": "LocationStatus",
+        "type": "object"
+      },
+      "NextShuttle": {
+        "properties": {
+          "location_id": {
+            "title": "Location Id",
+            "type": "integer"
+          },
+          "minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Minutes"
+          },
+          "next": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next"
+          }
+        },
+        "required": [
+          "location_id",
+          "next",
+          "minutes"
+        ],
+        "title": "NextShuttle",
+        "type": "object"
+      },
+      "Pattern": {
+        "properties": {
+          "hours": {
+            "items": {
+              "$ref": "#/components/schemas/PatternHour"
+            },
+            "title": "Hours",
+            "type": "array"
+          },
+          "location_id": {
+            "title": "Location Id",
+            "type": "integer"
+          },
+          "now_hour": {
+            "title": "Now Hour",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "location_id",
+          "now_hour",
+          "hours"
+        ],
+        "title": "Pattern",
+        "type": "object"
+      },
+      "PatternHour": {
+        "properties": {
+          "average": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Average"
+          },
+          "hour": {
+            "title": "Hour",
+            "type": "integer"
+          },
+          "report_count": {
+            "title": "Report Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "hour",
+          "average",
+          "report_count"
+        ],
+        "title": "PatternHour",
         "type": "object"
       },
       "ReadyResponse": {
@@ -726,6 +836,45 @@
         "summary": "Locations"
       }
     },
+    "/queues/locations/{id}/pattern": {
+      "get": {
+        "operationId": "location_pattern_queues_locations__id__pattern_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "title": "Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Pattern"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Location Pattern"
+      }
+    },
     "/queues/locations/{id}/reports": {
       "post": {
         "operationId": "report_queues_locations__id__reports_post",
@@ -773,6 +922,28 @@
           }
         },
         "summary": "Report"
+      }
+    },
+    "/queues/next-shuttles": {
+      "get": {
+        "operationId": "next_shuttles_queues_next_shuttles_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/NextShuttle"
+                  },
+                  "title": "Response Next Shuttles Queues Next Shuttles Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Next Shuttles"
       }
     }
   }

@@ -12,8 +12,8 @@ from app.modules.queues.service import add_report
 from app.openapi import render
 
 KEYS = {
-    "id", "name", "category", "kind", "building", "note", "info_url", "level", "report_count",
-    "last_report_at",
+    "id", "name", "category", "kind", "building", "note", "info_url", "level", "trend",
+    "report_count", "last_report_at",
 }
 
 
@@ -124,7 +124,10 @@ def test_least_busy_can_be_limited_to_a_category(
 # spec: QUEUE-11
 def test_the_description_names_the_three_routes() -> None:
     paths = json.loads(render())["paths"]
-    for path in ("/queues/locations", "/queues/locations/{id}/reports", "/queues/least-busy"):
+    for path in (
+        "/queues/locations", "/queues/locations/{id}/reports", "/queues/least-busy",
+        "/queues/locations/{id}/pattern", "/queues/next-shuttles",
+    ):
         assert path in paths
 
 
@@ -149,3 +152,35 @@ def test_no_route_gets_its_connection_from_a_dependency() -> None:
     for route in router.routes:
         assert isinstance(route, APIRoute)
         assert route.dependant.dependencies == []
+
+
+# spec: QUEUE-23
+def test_the_pattern_route_answers_24_hours(client: TestClient, db: sqlite3.Connection) -> None:
+    old(db, 1, 3)
+    found = client.get("/queues/locations/1/pattern").json()
+    assert set(found) == {"location_id", "now_hour", "hours"}
+    assert [item["hour"] for item in found["hours"]] == list(range(24))
+    assert set(found["hours"][0]) == {"hour", "average", "report_count"}
+    assert sum(item["report_count"] for item in found["hours"]) == 1
+
+
+# spec: QUEUE-23
+@pytest.mark.parametrize("location,code", [("0", 404), ("99999999999", 404), ("abc", 422)])
+def test_the_pattern_of_an_unknown_place(client: TestClient, location: str, code: int) -> None:
+    assert client.get(f"/queues/locations/{location}/pattern").status_code == code
+
+
+# spec: QUEUE-24
+def test_the_next_shuttles_route_answers_one_item_for_each_shuttle_place(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from app.modules.queues import shuttle
+
+    def down(url: str) -> object:
+        raise OSError("down")
+
+    monkeypatch.setattr(shuttle, "SCHEDULES", shuttle.ScheduleCache(fetch=down))
+    found = client.get("/queues/next-shuttles").json()
+    assert [item["location_id"] for item in found] == [16, 17, 18, 19, 20]
+    assert all(set(item) == {"location_id", "next", "minutes"} for item in found)
+    assert all(item["next"] is None and item["minutes"] is None for item in found)

@@ -11,6 +11,7 @@ export function sample(change: Partial<LocationStatus> = {}): LocationStatus {
     note: "Usually very busy Mon–Fri 12:00–13:00 (long lines)",
     info_url: null,
     level: null,
+    trend: null,
     report_count: 0,
     last_report_at: null,
     ...change,

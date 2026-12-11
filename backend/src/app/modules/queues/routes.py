@@ -5,8 +5,15 @@ from datetime import UTC, datetime
 from fastapi import APIRouter, HTTPException, Request
 
 from app.core.db import connect
-from app.modules.queues import service
-from app.modules.queues.models import Category, LeastBusy, LocationStatus, ReportIn
+from app.modules.queues import service, shuttle
+from app.modules.queues.models import (
+    Category,
+    LeastBusy,
+    LocationStatus,
+    NextShuttle,
+    Pattern,
+    ReportIn,
+)
 
 router = APIRouter(prefix="/queues")
 
@@ -42,3 +49,16 @@ def report(id: int, body: ReportIn, request: Request) -> LocationStatus:
 def least_busy(request: Request, category: Category | None = None) -> LeastBusy:
     found = with_database(request, lambda db: service.least_busy(db, datetime.now(UTC), category))
     return LeastBusy(location=found)
+
+
+@router.get("/locations/{id}/pattern")
+def location_pattern(id: int, request: Request) -> Pattern:
+    found = with_database(request, lambda db: service.pattern(db, id, datetime.now(UTC)))
+    if found is None:
+        raise HTTPException(status_code=404, detail="Unknown location")
+    return found
+
+
+@router.get("/next-shuttles")
+def next_shuttles(request: Request) -> list[NextShuttle]:
+    return with_database(request, lambda db: shuttle.next_shuttles(db, datetime.now(UTC)))
