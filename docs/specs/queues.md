@@ -47,9 +47,18 @@ Written by the migration, in this order. Names marked (unconfirmed) were not fou
 
 The links: `https://library.ozyegin.edu.tr/en/opening-hours` and `https://shuttle.ozyegin.edu.tr/detail.php?lang=en&route_id=<n>`. QueueLess does not copy shuttle times: they change each semester, so the card links to the official page.
 
+## More than a list
+
+- **Trend.** A place also says if it is getting busier or quieter: the average of the last 10 minutes against the 20 minutes before.
+- **Typical day.** For each place, the average level of each hour of the day (Istanbul time) over the last 28 days, so a student sees "usually busy now" and the best hour to go. The history is the reports people sent; QueueLess invents none.
+- **Next shuttle.** The shuttle cards show the next departure, read from the university's shuttle site (`shuttle.ozyegin.edu.tr`) by the backend, kept for 10 minutes. The backend sends that site nothing about a person.
+- **Demo.** `python -m app.modules.queues.demo` fills the database with simulated reports, a week of them and a live trickle, so a demo is not an empty page. The shapes of its days are made up (only the dining hall's 12:00 to 13:00 rush comes from the students), the command runs only when someone runs it, and deleting `data/app.db` removes everything it wrote.
+- **Turkish and English.** A button switches the whole page; the choice is kept in the browser. Names, buildings and notes of places stay as written.
+- **Helper level and watching.** The browser counts the reports it sent (kept in the browser only): Newcomer, Helper from 5, Queue Hero from 20. A star watches a place; when a watched place turns quiet, the page says so.
+
 ## Not in this version
 
-No accounts, no free-text notes, no limit on how often one person reports, no opening-hours logic, no copy of the shuttle timetable, no Turkish version of the interface, no change to the home page `/` (the app is at `/queues`). Wait times in minutes and a hint for known busy hours are later work.
+No accounts, no free-text notes, no limit on how often one person reports, no opening-hours logic, no change to the home page `/` (the app is at `/queues`). Wait times in minutes and phone notifications when the page is closed are later work.
 
 ## Acceptance points
 
@@ -74,3 +83,16 @@ No accounts, no free-text notes, no limit on how often one person reports, no op
 - [ ] QUEUE-19: A card with an `info_url` shows a link `More info` that opens that address in a new tab with `rel="noopener noreferrer"`.
 - [ ] QUEUE-20 (manual): At a phone width of 375 px the cards are one column, the report buttons are at least 44 px high, and nothing needs sideways scrolling.
 - [ ] QUEUE-21 (manual): Before the demo a person checks the seed locations marked (unconfirmed) on campus and corrects their names, buildings and notes. Migrations only add and never change an applied file, so the correction goes in the seed before the first run on the demo machine, or after it in a new file whose first line is `-- contract: <reason>`.
+- [ ] QUEUE-22: Each status of QUEUE-2 also has `trend`: `busier` when the average of the last 10 minutes is at least 0.5 above the average of the 20 minutes before, `quieter` when it is at least 0.5 below, else `steady`; `null` when either part has no report.
+- [ ] QUEUE-23: `GET /queues/locations/{id}/pattern` answers `{"location_id", "now_hour", "hours"}`: `now_hour` is the hour in Istanbul (UTC+3), and `hours` has 24 items `{"hour", "average", "report_count"}` with the average level of the last 28 days' reports in that Istanbul hour, rounded to 2 decimals, or `null` with no report. An unknown location is refused with 404.
+- [ ] QUEUE-24: `GET /queues/next-shuttles` answers one item `{"location_id", "next", "minutes"}` for each shuttle place: the next departure `HH:MM` and the whole minutes to it, from the official site's schedule for today in Istanbul (Monday to Friday: weekdays, Saturday and Sunday: weekend). A time before 03:00 counts as after midnight when it is 12:00 or later. With no more departure today, or when the site cannot be read within 3 seconds, both are `null`. The answer for a route is kept for 10 minutes (a failed read, 1 minute).
+- [ ] QUEUE-25: `python -m app.modules.queues.demo` writes simulated reports through the service (the last 7 days, and the last 30 minutes) with `--seed` making them repeatable; the dining hall is busier at 12:30 than at 15:00. Nothing writes them unless the command is run. With `--live` it adds one report every 5 seconds until stopped.
+- [ ] QUEUE-26: A card shows its level as a bar of 4 segments (`role="meter"`, 1 to 4, named for the place) and a colour that follows the level; with no level the bar is empty.
+- [ ] QUEUE-27: The `Least busy now` banner is a large card with the place's name, building, status words, bar and trend, in the colour of its level.
+- [ ] QUEUE-28: A card with a trend shows `Getting busier`, `Getting quieter` or `Steady`; with no trend, nothing.
+- [ ] QUEUE-29: A card has a `Typical day` button that asks for the place's pattern and shows 24 bars, the current hour marked; it says `Usually busy now` when that hour averages 2.5 or more, `Usually quiet now` at 1.5 or less (both only with at least 3 reports in that hour), and `Best time: HH:00` for the hour with the lowest average among hours with at least 3 reports.
+- [ ] QUEUE-30: A shuttle card shows `Next shuttle HH:MM (in N min)`, or `No more shuttles today`; with no answer it shows nothing.
+- [ ] QUEUE-31: A button switches the page between English and Turkish: every fixed text of the page, the level words, the categories and the alerts. The choice is kept in the browser and used at the next visit.
+- [ ] QUEUE-32: The page shows the helper level of this browser (`Newcomer`, `Helper` from 5 reports, `Queue Hero` from 20) with the count, kept in the browser only; each successful report adds one, a failed one adds none.
+- [ ] QUEUE-33: A star on a card watches or stops watching its place, kept in the browser. Watched places are listed above the others; when a watched place's level changes to 1 or 2 from higher or from none, the page says `<name> is now quiet` as a status message.
+- [ ] QUEUE-34 (manual): The page looks good to a person: the four colours can be told apart, text is readable on them, and the demo shows a living campus.
