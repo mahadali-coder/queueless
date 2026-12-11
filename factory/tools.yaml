@@ -1,0 +1,594 @@
+# Every tool this project uses. A tool may not be used until it is listed here.
+# `make setup` installs from this list. `make doctor` checks it.
+# Versions are always in quotes. Never put a secret in this file.
+#
+# kind         -> cli, service, library (a system library, checked by its file), library-group,
+#                 ai-tool, ai-model.
+# base: true   -> setup never installs it; `install` is the command a person runs.
+# version_rule -> exact: must match.  minimum: may be newer.  range: an npm range (^22.22.2 || >=24).
+# needed       -> all (default): everyone and CI.  dev: not on CI machines.  optional: never required.
+# part         -> optional: backend or frontend. Needed only when PRODUCT_PARTS in
+#                 .factory/config.env names that part (with no such file: always).
+# checksum     -> SHA-256 of the downloaded file, one for linux and one for macos.
+# sudo_install -> optional, only with base: true. The commands that need administrator rights,
+#                 per system, written without `sudo`. `./install.sh` shows them, asks once, and
+#                 runs each as `sudo sh -c '<command>'`. Only on Linux with apt-get.
+# uninstall    -> optional. One command per system that removes the tool again. Used only by
+#                 `./install.sh --uninstall --tools`, and only for a tool the installer installed.
+
+- name: git
+  kind: cli
+  base: true
+  version: "2.30"
+  version_rule: minimum
+  purpose: Version control
+  added_in_phase: 1
+  source: "https://git-scm.com/downloads"
+  verify: "git --version"
+  licence: GPL-2.0-only
+  install:
+    linux: "sudo apt-get install -y git"
+    macos: "xcode-select --install"
+  sudo_install:
+    linux:
+      - "apt-get update"
+      - "apt-get install -y git"
+
+- name: make
+  kind: cli
+  base: true
+  version: "3.81"
+  version_rule: minimum
+  purpose: Runs the project commands
+  added_in_phase: 1
+  source: "https://www.gnu.org/software/make/"
+  verify: "make --version"
+  licence: GPL-3.0-or-later
+  install:
+    linux: "sudo apt-get install -y make"
+    macos: "xcode-select --install"
+  sudo_install:
+    linux:
+      - "apt-get update"
+      - "apt-get install -y make"
+
+- name: bash
+  kind: cli
+  base: true
+  version: "3.2"
+  version_rule: minimum
+  purpose: Runs hook and check scripts
+  added_in_phase: 1
+  source: "https://www.gnu.org/software/bash/"
+  verify: "bash --version"
+  licence: GPL-3.0-or-later
+  install:
+    linux: "sudo apt-get install -y bash"
+    macos: "already part of macOS"
+  sudo_install:
+    linux:
+      - "apt-get update"
+      - "apt-get install -y bash"
+
+- name: curl
+  kind: cli
+  base: true
+  version: "7.68"
+  version_rule: minimum
+  purpose: Downloads installers
+  added_in_phase: 1
+  source: "https://curl.se/download.html"
+  verify: "curl --version"
+  licence: curl
+  install:
+    linux: "sudo apt-get install -y curl ca-certificates"
+    macos: "already part of macOS"
+  sudo_install:
+    linux:
+      - "apt-get update"
+      - "apt-get install -y curl ca-certificates"
+
+- name: libatomic
+  kind: library
+  base: true
+  version: "1.0"
+  version_rule: minimum
+  purpose: The system library libatomic.so.1, which the Linux builds of Node.js 26 load
+  added_in_phase: 9
+  source: "https://packages.ubuntu.com/noble/libatomic1"
+  # Node.js 25 and later link libatomic.so.1 on Linux (issue #412); an empty Ubuntu 24.04 has
+  # no libatomic1, and node stops with "error while loading shared libraries". The check looks
+  # for the file; macOS needs none.
+  # The check asks ldconfig's cache first (musl has none), then looks for the file.
+  verify: >-
+    if [ "$(uname -s)" = Darwin ]; then echo "libatomic 1.0 (not needed on macOS)";
+    elif { ldconfig -p || /sbin/ldconfig -p; } 2>/dev/null | grep -q 'libatomic[.]so[.]1 ';
+    then echo "libatomic 1.0"; else
+    for f in /lib/libatomic.so.1 /usr/lib/libatomic.so.1 /lib/*/libatomic.so.1
+    /usr/lib/*/libatomic.so.1 /lib64/libatomic.so.1 /usr/lib64/libatomic.so.1; do
+    if [ -e "$f" ]; then echo "libatomic 1.0"; exit 0; fi; done; exit 1; fi
+  licence: GPL-3.0-or-later WITH GCC-exception-3.1
+  install:
+    linux: "sudo apt-get install -y libatomic1"
+    macos: "not needed on macOS"
+  # The line a person is shown, by the package manager found first (apt-get: the installer
+  # runs sudo_install itself). On Arch the library is part of gcc-libs.
+  install_by_manager:
+    apt-get: "sudo apt-get install -y libatomic1"
+    dnf: "sudo dnf install -y libatomic"
+    zypper: "sudo zypper install -y libatomic1"
+    pacman: "sudo pacman -S --needed gcc-libs"
+    apk: "sudo apk add libatomic"
+  sudo_install:
+    linux:
+      - "apt-get update"
+      - "apt-get install -y libatomic1"
+
+- name: uv
+  kind: cli
+  version: "0.12.7"
+  version_rule: exact
+  purpose: Python packages, virtual environments and Python itself
+  added_in_phase: 1
+  source: "https://astral.sh/uv/0.12.7/install.sh"
+  verify: "uv --version"
+  licence: MIT OR Apache-2.0
+  install:
+    linux: "curl -LsSf https://astral.sh/uv/0.12.7/install.sh | sh"
+    macos: "curl -LsSf https://astral.sh/uv/0.12.7/install.sh | sh"
+
+- name: python
+  kind: cli
+  version: "3.13"
+  version_rule: exact
+  purpose: Language of the factory scripts and the backend
+  added_in_phase: 1
+  source: "https://docs.astral.sh/uv/guides/install-python/"
+  verify: "uv run --frozen --project factory python --version"
+  licence: PSF-2.0
+  install:
+    linux: "uv python install 3.13"
+    macos: "uv python install 3.13"
+
+- name: factory-scripts
+  kind: library-group
+  version: "locked"
+  version_rule: exact
+  purpose: Python libraries of the factory scripts (PyYAML, pytest, ruff, pyright, diff-cover for the coverage of changed lines)
+  added_in_phase: 1
+  source: "https://pypi.org/"
+  lock_file: factory/uv.lock
+  verify: "uv lock --project factory --check"
+  licence: MIT
+  install:
+    linux: "uv sync --locked --project factory"
+    macos: "uv sync --locked --project factory"
+
+- name: backend-packages
+  kind: library-group
+  version: "locked"
+  version_rule: exact
+  purpose: Python libraries of the backend (FastAPI, uvicorn, pytest, httpx2, Hypothesis, pytest-cov for coverage, mutmut for make mutation)
+  part: backend
+  added_in_phase: 3
+  source: "https://pypi.org/"
+  lock_file: backend/uv.lock
+  verify: "uv lock --project backend --check"
+  licence: MIT
+  install:
+    linux: "uv sync --locked --project backend"
+    macos: "uv sync --locked --project backend"
+
+- name: telemetry-packages
+  kind: library-group
+  version: "locked"
+  version_rule: exact
+  purpose: Python libraries of the backend's telemetry (the OpenTelemetry SDK, its OTLP/HTTP exporter and its FastAPI instrumentation), locked with the other backend packages
+  part: backend
+  added_in_phase: 8
+  source: "https://pypi.org/project/opentelemetry-sdk/"
+  lock_file: backend/uv.lock
+  verify: "uv lock --project backend --check"
+  licence: Apache-2.0
+  install:
+    linux: "uv sync --locked --project backend"
+    macos: "uv sync --locked --project backend"
+
+- name: pnpm
+  kind: cli
+  version: "10.28.2"
+  version_rule: exact
+  purpose: JavaScript packages; also installs Node.js
+  added_in_phase: 1
+  source: "https://get.pnpm.io/install.sh"
+  verify: "pnpm --version"
+  licence: MIT
+  # pnpm's installer writes its PATH lines to the start file of $SHELL. `make setup` and
+  # ./install.sh run this line with the person's own shell (install_tools.installer_shell).
+  install:
+    linux: "curl -fsSL https://get.pnpm.io/install.sh | env PNPM_VERSION=10.28.2 sh -"
+    macos: "curl -fsSL https://get.pnpm.io/install.sh | env PNPM_VERSION=10.28.2 sh -"
+  # Also removes the Node.js that pnpm installed.
+  uninstall:
+    linux: "rm -rf \"$HOME/.local/share/pnpm\""
+    macos: "rm -rf \"$HOME/.local/share/pnpm\""
+
+- name: node
+  kind: cli
+  # Only these even (LTS) lines have what the locked frontend packages need (issue #411):
+  # undici needs zlib.createZstdDecompress, which Node 23.5 lacks although it is above 22.19;
+  # jsdom's CSS parser needs ^22.22.2 || ^24.15.0 || >=26. Odd lines (23, 25, 27) are refused;
+  # a new even line (28) is added by a later release. The same range is engines.node of
+  # frontend/package.json; test_node_minimum.py checks it against every package of the lock file.
+  # make setup installs exactly 26.13.1 (line 26, LTS until April 2029), the Node.js the starter
+  # and CI are tested on, the same as node-image; a newer 26 comes with a starter release, after
+  # the seven-day rule (issue #412). Another accepted Node.js already there is kept.
+  version: "^22.22.2 || ^24.15.0 || ^26.0.0"
+  version_rule: range
+  purpose: Runs the frontend and its tools
+  added_in_phase: 1
+  source: "https://nodejs.org/en/download"
+  verify: "node --version"
+  licence: MIT
+  install:
+    linux: "pnpm env use --global 26.13.1"
+    macos: "pnpm env use --global 26.13.1"
+
+- name: frontend-packages
+  kind: library-group
+  version: "locked"
+  version_rule: exact
+  purpose: JavaScript libraries of the frontend (Next.js, React, TypeScript, ESLint, Vitest and its coverage report, Playwright, and openapi-typescript and openapi-fetch for the API client)
+  part: frontend
+  added_in_phase: 3
+  source: "https://www.npmjs.com/"
+  lock_file: frontend/pnpm-lock.yaml
+  verify: "pnpm --dir frontend install --frozen-lockfile"
+  licence: MIT
+  install:
+    linux: "pnpm --dir frontend install --frozen-lockfile"
+    macos: "pnpm --dir frontend install --frozen-lockfile"
+
+- name: browser
+  kind: cli
+  version: "1.0"
+  version_rule: minimum
+  purpose: Chromium for the browser test (Playwright), which the full check runs
+  part: frontend
+  added_in_phase: 3
+  source: "https://playwright.dev/docs/browsers"
+  # Starts headless Chromium and closes it. It prints the Playwright version only when that
+  # works. Exit 1: Chromium is not downloaded. Exit 3: it is there but cannot start, which
+  # is a missing system package (see system_packages).
+  verify: >-
+    pnpm --dir frontend exec node -e
+    'const {chromium}=require("@playwright/test");
+    chromium.launch().then((b)=>b.close()).then(
+    ()=>console.log("playwright "+require("@playwright/test/package.json").version),
+    (e)=>{console.error(String(e.message).split("\n")[0]);
+    process.exit(/Executable/.test(e.message)?1:3)})'
+  licence: Apache-2.0
+  install:
+    linux: "pnpm --dir frontend exec playwright install chromium"
+    macos: "pnpm --dir frontend exec playwright install chromium"
+  # Linux only. Playwright knows the packages of this system and of this version, so the
+  # list is not copied here. `./install.sh` asks once and runs it with sudo; as root (CI) it
+  # runs without a question.
+  system_packages:
+    linux: "pnpm --dir frontend exec playwright install-deps chromium"
+
+- name: gh
+  kind: cli
+  base: true
+  needed: dev
+  version: "2.60"
+  version_rule: minimum
+  purpose: GitHub from the command line (issues, labels, pull requests, CI runs)
+  added_in_phase: 1
+  source: "https://cli.github.com/"
+  verify: "gh --version"
+  licence: MIT
+  install:
+    linux: "see https://github.com/cli/cli/blob/trunk/docs/install_linux.md"
+    macos: "brew install gh"
+  # The package source of the gh project itself: the gh package of Ubuntu 24.04 is too old.
+  # The steps of https://github.com/cli/cli/blob/trunk/docs/install_linux.md, with curl.
+  sudo_install:
+    linux:
+      - "mkdir -p -m 755 /etc/apt/keyrings"
+      - "curl -fsSL https://cli.github.com/packages/githubcli-archive-keyring.gpg -o /etc/apt/keyrings/githubcli-archive-keyring.gpg"
+      - "chmod go+r /etc/apt/keyrings/githubcli-archive-keyring.gpg"
+      - "mkdir -p -m 755 /etc/apt/sources.list.d"
+      - "echo \"deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main\" > /etc/apt/sources.list.d/github-cli.list"
+      - "apt-get update"
+      - "apt-get install -y gh"
+
+- name: claude-code
+  kind: ai-tool
+  base: true
+  needed: dev
+  version: "2.1.309"
+  version_rule: minimum
+  purpose: The main AI coding tool. It reads AGENTS.md directly
+  added_in_phase: 1
+  source: "https://code.claude.com/docs/en/setup"
+  verify: "claude --version"
+  licence: Anthropic Commercial Terms
+  # `version` is the lowest accepted (version_rule: minimum); a Claude Code at or above it is
+  # left as it is. A fresh install gets the newest release: the owner's exception to the
+  # seven-day rule, for the three AI tools only (#432). How: the release binary of 2.1.309, from
+  # Anthropic's release bucket, checked against a SHA-256 pinned on the line before it runs
+  # (fetch_tool.py), is the installer. One line per system picks the binary for the processor
+  # (x64 or arm64); the four values come from Anthropic's manifest.json of 2.1.309, whose GPG
+  # signature (key 31DD DE24 DDFA B679 F42D 7BD2 BAA9 29FF 1A7E CACE) was checked. A musl Linux
+  # or another processor is not covered: the line says so and points to the troubleshooting
+  # guide. That binary's own `install latest` fetches the newest release, which Anthropic's
+  # installer checks itself, and makes the launcher ~/.local/bin/claude, a link into
+  # ~/.local/share/claude/versions/; then the download is deleted. No installer script is piped
+  # to a shell (review I1). The line is in ( ), so a person who pastes it in the project folder
+  # keeps their terminal (review N1). A Claude Code below the minimum is changed only the way it
+  # was installed (doctor.py, #408): its own `claude install latest`, npm or Homebrew. The
+  # bootstrap binary's version, URLs and four values change together, and only on purpose.
+  install:
+    linux: "( case \"$(uname -m)\" in x86_64|amd64) p=linux-x64 s=4d704a8aecbe038affa3000f498ae17c1b4f753add8facb8764120affc99b658 ;; aarch64|arm64) p=linux-arm64 s=9796dd26899337f687739a0b39a7353b639f062a3436a7b941fcf19a1b757a9b ;; *) p= ;; esac; if [ -z \"$p\" ] || [ -e \"/lib/ld-musl-$(uname -m).so.1\" ]; then echo \"claude-code: the pinned download does not cover this machine ($(uname -sm)); see Claude Code in docs/guides/troubleshooting.md\" >&2; exit 3; fi; uv run --frozen --project factory python factory/scripts/fetch_tool.py --name claude-2.1.309-setup --sha256 \"$s\" --url \"https://downloads.claude.ai/claude-code-releases/2.1.309/$p/claude\" && \"$HOME/.local/bin/claude-2.1.309-setup\" install latest; code=$?; rm -f \"$HOME/.local/bin/claude-2.1.309-setup\"; exit $code )"
+    macos: "( case \"$(uname -m)\" in x86_64|amd64) p=darwin-x64 s=200e0d775ae55c040db3bb8db8de3e22efcddbd7e0abff5ab50dd10f6853425d ;; aarch64|arm64) p=darwin-arm64 s=5eadc0009cdcdbc0d06e58110d7b2baf88ced6088b1c33a60a21217fe410619c ;; *) p= ;; esac; if [ -z \"$p\" ]; then echo \"claude-code: the pinned download does not cover this machine ($(uname -sm)); see Claude Code in docs/guides/troubleshooting.md\" >&2; exit 3; fi; uv run --frozen --project factory python factory/scripts/fetch_tool.py --name claude-2.1.309-setup --sha256 \"$s\" --url \"https://downloads.claude.ai/claude-code-releases/2.1.309/$p/claude\" && \"$HOME/.local/bin/claude-2.1.309-setup\" install latest; code=$?; rm -f \"$HOME/.local/bin/claude-2.1.309-setup\"; exit $code )"
+  uninstall:
+    linux: "rm -f \"$HOME/.local/bin/claude\" && rm -rf \"$HOME/.local/share/claude\""
+    macos: "rm -f \"$HOME/.local/bin/claude\" && rm -rf \"$HOME/.local/share/claude\""
+
+- name: qwen-code
+  kind: ai-tool
+  base: true
+  needed: optional
+  version: "0.25.0"
+  version_rule: minimum
+  purpose: Open-source AI coding tool for local models. Full adapter in factory/ai-tools/qwen-code
+  added_in_phase: 2
+  source: "https://www.npmjs.com/package/@qwen-code/qwen-code"
+  verify: "qwen --version"
+  licence: Apache-2.0
+  install:
+    linux: "npm install -g --prefix \"$HOME/.local\" @qwen-code/qwen-code@0.25.0"
+    macos: "npm install -g --prefix \"$HOME/.local\" @qwen-code/qwen-code@0.25.0"
+  uninstall:
+    linux: "npm uninstall -g --prefix \"$HOME/.local\" @qwen-code/qwen-code"
+    macos: "npm uninstall -g --prefix \"$HOME/.local\" @qwen-code/qwen-code"
+
+- name: opencode
+  kind: ai-tool
+  base: true
+  needed: optional
+  version: "1.18.35"
+  version_rule: minimum
+  purpose: Open-source AI coding tool, on a local or a frontier model. Guard, read-only checker agents and /validate, in factory/ai-tools/opencode. Not yet accepted (make acceptance did not run)
+  added_in_phase: 2
+  source: "https://www.npmjs.com/package/opencode-ai"
+  verify: "opencode --version"
+  licence: MIT
+  # `version` is the lowest accepted (version_rule: minimum); one at or above it is left as it
+  # is. A fresh install takes the newest release (@latest): the owner's exception to the
+  # seven-day rule, for the three AI tools only (#432). npm puts it in ~/.local/bin, which
+  # ./install.sh puts on the person's PATH.
+  install:
+    linux: "npm install -g --prefix \"$HOME/.local\" opencode-ai@latest"
+    macos: "npm install -g --prefix \"$HOME/.local\" opencode-ai@latest"
+  uninstall:
+    linux: "npm uninstall -g --prefix \"$HOME/.local\" opencode-ai"
+    macos: "npm uninstall -g --prefix \"$HOME/.local\" opencode-ai"
+
+- name: codex
+  kind: ai-tool
+  base: true
+  needed: optional
+  version: "0.163.0"
+  version_rule: minimum
+  purpose: AI coding tool. Guard on commands and patches and /validate (its checkers run outside the session), in factory/ai-tools/codex. Accepted on 0.163.0
+  added_in_phase: 2
+  source: "https://www.npmjs.com/package/@openai/codex"
+  verify: "codex --version"
+  licence: Apache-2.0
+  # `version` is the lowest accepted (version_rule: minimum); one at or above it is left as it
+  # is. A fresh install takes the newest release (@latest): the owner's exception to the
+  # seven-day rule, for the three AI tools only (#432). npm puts it in ~/.local/bin, which
+  # ./install.sh puts on the person's PATH.
+  install:
+    linux: "npm install -g --prefix \"$HOME/.local\" @openai/codex@latest"
+    macos: "npm install -g --prefix \"$HOME/.local\" @openai/codex@latest"
+  uninstall:
+    linux: "npm uninstall -g --prefix \"$HOME/.local\" @openai/codex"
+    macos: "npm uninstall -g --prefix \"$HOME/.local\" @openai/codex"
+
+- name: eval-framework
+  kind: cli
+  needed: optional
+  version: "0.4"
+  version_rule: minimum
+  purpose: Tests checkers, compares models and scores runs. Private; everything works without it
+  added_in_phase: 1
+  source: "https://github.com/ElevexAISystems"
+  # The tool has no version flag, so ask the Python next to its command. The command is often
+  # a link (in ~/.local/bin) to the tool's own virtual environment: follow it first, link by
+  # link (`readlink -f` is not on every macOS, #386).
+  verify: >-
+    file=$(command -v evalframework-offline) && links=0 &&
+    while [ -L "$file" ] && [ "$links" -lt 40 ]; do
+    links=$((links + 1)); link=$(readlink "$file") || exit 1;
+    case $link in /*) file=$link ;; *) file=$(dirname "$file")/$link ;; esac;
+    done &&
+    "$(dirname "$file")/python" -c
+    'from importlib.metadata import version; print(version("evalframework-offline"))'
+  licence: Apache-2.0
+  install:
+    linux: "ask the project owner for access"
+    macos: "ask the project owner for access"
+
+- name: gitleaks
+  kind: cli
+  version: "8.30.1"
+  version_rule: exact
+  purpose: Secret scanner used by the gate
+  added_in_phase: 2
+  source: "https://github.com/gitleaks/gitleaks/releases/tag/v8.30.1"
+  verify: "gitleaks version"
+  licence: MIT
+  checksum:
+    linux: "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb"
+    macos: "b40ab0ae55c505963e365f271a8d3846efbc170aa17f2607f13df610a9aeb6a5"
+  install:
+    linux: "uv run --frozen --project factory python factory/scripts/fetch_tool.py --name gitleaks --member gitleaks --url https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz"
+    macos: "uv run --frozen --project factory python factory/scripts/fetch_tool.py --name gitleaks --member gitleaks --url https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_darwin_arm64.tar.gz"
+  uninstall:
+    linux: "rm -f \"$HOME/.local/bin/gitleaks\""
+    macos: "rm -f \"$HOME/.local/bin/gitleaks\""
+
+- name: osv-scanner
+  kind: cli
+  version: "2.6.0"
+  version_rule: exact
+  purpose: Package audit used by the gate; reads lock files
+  added_in_phase: 2
+  source: "https://github.com/google/osv-scanner/releases/tag/v2.6.0"
+  verify: "osv-scanner --version"
+  licence: Apache-2.0
+  checksum:
+    linux: "ca69b3d3cd08f889a49dc0a383122f71cc528b83803671df5fd874d97485b108"
+    macos: "98c460dcd37de25819babd757d04542045b6243113e209edcd4d89fedb0256b4"
+  install:
+    linux: "uv run --frozen --project factory python factory/scripts/fetch_tool.py --name osv-scanner --url https://github.com/google/osv-scanner/releases/download/v2.6.0/osv-scanner_linux_amd64"
+    macos: "uv run --frozen --project factory python factory/scripts/fetch_tool.py --name osv-scanner --url https://github.com/google/osv-scanner/releases/download/v2.6.0/osv-scanner_darwin_arm64"
+  uninstall:
+    linux: "rm -f \"$HOME/.local/bin/osv-scanner\""
+    macos: "rm -f \"$HOME/.local/bin/osv-scanner\""
+
+- name: docker
+  kind: cli
+  base: true
+  needed: optional
+  version: "2.20"
+  version_rule: minimum
+  purpose: Runs the gateway for local models (make gateway). The version is the one of its compose plugin
+  added_in_phase: 5
+  source: "https://docs.docker.com/engine/install/"
+  verify: "docker compose version --short"
+  licence: Apache-2.0
+  install:
+    linux: "sudo apt-get install -y docker.io docker-compose-v2, then add yourself to the group docker"
+    macos: "brew install colima docker docker-compose, then colima start"
+
+# The gateway is a container image, pinned by its digest. It is never installed from PyPI: two
+# of its releases there (1.82.7, 1.82.8) carried malware. The digest is the same as in
+# factory/gateway/compose.yaml. Release v1.105.0, the newest stable one on 2026-10-14.
+- name: litellm
+  kind: service
+  base: true
+  needed: optional
+  version: "1.105.0"
+  version_rule: exact
+  purpose: The gateway for local models (make gateway), in Docker. Lets Claude Code and Codex use the local models
+  added_in_phase: 5
+  source: "https://github.com/BerriAI/litellm/releases/tag/v1.105.0"
+  verify: "docker image inspect --format 1.105.0 ghcr.io/berriai/litellm@sha256:60947db020b57e204823d3fbc8bb295c85be890d7c9adcc77fb4f5fc2fe410b2"
+  licence: MIT
+  install:
+    linux: "docker pull ghcr.io/berriai/litellm@sha256:60947db020b57e204823d3fbc8bb295c85be890d7c9adcc77fb4f5fc2fe410b2"
+    macos: "docker pull ghcr.io/berriai/litellm@sha256:60947db020b57e204823d3fbc8bb295c85be890d7c9adcc77fb4f5fc2fe410b2"
+
+# The TLS proxy of the production kit (deploy/proxy), a container image pinned by its digest.
+# Release 2.11.7, the newest stable one on 2026-10-23. The owner starts it; nothing here runs it.
+- name: caddy
+  kind: service
+  base: true
+  needed: optional
+  version: "2.11.7"
+  version_rule: exact
+  purpose: The TLS proxy in front of the app (deploy/proxy), in Docker
+  added_in_phase: 8
+  source: "https://github.com/caddyserver/caddy/releases/tag/v2.11.7"
+  verify: "docker image inspect --format 2.11.7 caddy@sha256:504a44d7d74bd2bc28a66afc4774912fc21223ca8a67734af1c54ab2f999b489"
+  licence: Apache-2.0
+  install:
+    linux: "docker pull caddy@sha256:504a44d7d74bd2bc28a66afc4774912fc21223ca8a67734af1c54ab2f999b489"
+    macos: "docker pull caddy@sha256:504a44d7d74bd2bc28a66afc4774912fc21223ca8a67734af1c54ab2f999b489"
+
+# OpenObserve of the production kit (deploy/observe), optional, a container image pinned by its
+# digest, the same as in that file. Release v1.1.0 (2026-10-14). The owner starts it; nothing
+# here runs it.
+- name: openobserve
+  kind: service
+  base: true
+  needed: optional
+  version: "1.1.0"
+  version_rule: exact
+  purpose: Keeps the app's traces, metrics and logs on the deploy host and sends its alerts (deploy/observe), in Docker
+  added_in_phase: 8
+  source: "https://github.com/openobserve/openobserve/releases/tag/v1.1.0"
+  verify: "docker image inspect --format 1.1.0 public.ecr.aws/zinclabs/openobserve@sha256:e4d0022fde1d51c15a7ec845f53d5aa69ecec5ad636f77d57cffd50c98a02ed7"
+  licence: AGPL-3.0-only
+  install:
+    linux: "docker pull public.ecr.aws/zinclabs/openobserve@sha256:e4d0022fde1d51c15a7ec845f53d5aa69ecec5ad636f77d57cffd50c98a02ed7"
+    macos: "docker pull public.ecr.aws/zinclabs/openobserve@sha256:e4d0022fde1d51c15a7ec845f53d5aa69ecec5ad636f77d57cffd50c98a02ed7"
+
+# A model that is served elsewhere (the machine's own server). Only the role, the base model and
+# its licence are listed: there is nothing to install and nothing to check, and never a model ID
+# or an address (they stay in .factory/local.env).
+- name: coding-model
+  kind: ai-model
+  role: coding
+  base: Qwen 3.8 Flash
+  licence: Qwen Community License 1.0, plus the fine-tune's own licence (it limits use above a revenue level; read it before any business use)
+  checked: "2026-10-19"
+
+- name: fast-model
+  kind: ai-model
+  role: fast
+  base: Gemma 4 26B A4B
+  licence: Apache-2.0
+  checked: "2026-10-15"
+
+# The base images of the app's two images (deploy/backend.Dockerfile, deploy/frontend.Dockerfile),
+# each pinned by its digest, the same as in the Dockerfiles. The deployer builds from them on the
+# host; nothing here pulls or runs them.
+- name: uv-image
+  kind: service
+  base: true
+  needed: optional
+  version: "0.12.7"
+  version_rule: exact
+  purpose: The uv of the backend image's build (deploy/backend.Dockerfile), in Docker
+  added_in_phase: 8
+  source: "https://github.com/astral-sh/uv/releases/tag/0.12.7"
+  verify: "docker image inspect --format 0.12.7 ghcr.io/astral-sh/uv@sha256:95f2aa1fe59274951cfe9b0cbc7972e879ff1004bc8945d130a32eb0dbd85945"
+  licence: Apache-2.0
+  install:
+    linux: "docker pull ghcr.io/astral-sh/uv:0.12.7@sha256:95f2aa1fe59274951cfe9b0cbc7972e879ff1004bc8945d130a32eb0dbd85945"
+    macos: "docker pull ghcr.io/astral-sh/uv:0.12.7@sha256:95f2aa1fe59274951cfe9b0cbc7972e879ff1004bc8945d130a32eb0dbd85945"
+
+- name: python-image
+  kind: service
+  base: true
+  needed: optional
+  version: "3.13"
+  version_rule: exact
+  purpose: The base of the backend image (deploy/backend.Dockerfile), in Docker
+  added_in_phase: 8
+  source: "https://hub.docker.com/_/python"
+  verify: "docker image inspect --format 3.13.16 python@sha256:70729b46c69b4f1e97c4822c1af3df53a1476cf5ddc6c087c0c10bc3a5678c2f"
+  licence: PSF-2.0
+  install:
+    linux: "docker pull python:3.13-slim@sha256:70729b46c69b4f1e97c4822c1af3df53a1476cf5ddc6c087c0c10bc3a5678c2f"
+    macos: "docker pull python:3.13-slim@sha256:70729b46c69b4f1e97c4822c1af3df53a1476cf5ddc6c087c0c10bc3a5678c2f"
+
+- name: node-image
+  kind: service
+  base: true
+  needed: optional
+  version: "26"
+  version_rule: exact
+  purpose: The base of the frontend image (deploy/frontend.Dockerfile), in Docker
+  added_in_phase: 8
+  source: "https://hub.docker.com/_/node"
+  verify: "docker image inspect --format 26.13.1 node@sha256:e6bedef217677b276c591795e169840edd9096dbf13f29df8ef8d1856b8820bc"
+  licence: MIT
+  install:
+    linux: "docker pull node:26-slim@sha256:e6bedef217677b276c591795e169840edd9096dbf13f29df8ef8d1856b8820bc"
+    macos: "docker pull node:26-slim@sha256:e6bedef217677b276c591795e169840edd9096dbf13f29df8ef8d1856b8820bc"

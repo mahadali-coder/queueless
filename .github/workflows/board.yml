@@ -1,0 +1,89 @@
+name: board
+
+# Moves the issue cards on the project board and posts the progress and status comments
+# (docs/guides/issues-and-board.md). Only this workflow holds BOARD_TOKEN, only in the last
+# step, and no step runs the code of a pull request. It is never a required check (rule R2):
+# a GitHub error turns this job red, and never the gate.
+#
+# pull_request_target runs this file from the default branch and gives it a token, so the
+# workflow checks out the default branch only and never the head of the pull request.
+# A `workflow_run` of `start` (a push of a branch other than main, step P2-S56) moves the card
+# of the issue the branch names to In progress, only from Backlog or Ready.
+# An `issues` event of closed moves the issue's card to Done; reopened moves it to In progress
+# (a branch of the issue is on origin) or Ready. It runs the default branch's copy and checks out
+# no pull request code, like every other event here.
+# Every run for a pull request (workflow_run too: the gate has finished) reads the pull
+# request's state now and sets its cards from it, then updates the live status comment.
+# The job's own token reads contents only. Every call to GitHub uses BOARD_TOKEN (which needs
+# Actions: read to see the gate's result). Without the token the job only prints that the
+# board is not set up: it installs nothing. The job knows only whether the secret is set
+# (HAS_TOKEN), never its value. Without a project number board.py says so and exits 0.
+
+on:
+  issues:
+    types: [opened, labeled, closed, reopened]
+  pull_request_target:
+    types: [opened, reopened, ready_for_review, converted_to_draft, synchronize, closed]
+  workflow_run:
+    workflows: [factory-check, start]
+    types: [completed]
+
+permissions:
+  contents: read
+
+# One run at a time for each issue or pull request, so two runs cannot both add the same
+# comment. A run of the gate or of start is keyed by its first pull request, else by its
+# branch (with `branch-` before it, so a branch named `12` does not share the group of #12).
+# A running run is never cancelled, but GitHub keeps only one waiting run per group: a newer
+# waiting run cancels the older one. So no run trusts its event alone; each sets the cards from the pull
+# request's state now, and the next run heals a lost one.
+concurrency:
+  group: board-${{ github.event.issue.number || github.event.pull_request.number || github.event.workflow_run.pull_requests[0].number || format('branch-{0}', github.event.workflow_run.head_branch) }}
+  cancel-in-progress: false
+
+jobs:
+  board:
+    name: board (advice only)
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-24.04' }}
+    container: ubuntu:24.04
+    # The environment named in the repository variable BOARD_ENVIRONMENT (`board` in the guide),
+    # whose deployment branch rule allows only the default branch, holds BOARD_TOKEN (issue #31).
+    # Empty: no environment, and the token is a repository secret (GitHub Free, private).
+    environment: ${{ vars.BOARD_ENVIRONMENT }}
+    env:
+      HAS_TOKEN: ${{ secrets.BOARD_TOKEN != '' }}
+    steps:
+      - name: Without the token, say so
+        if: env.HAS_TOKEN != 'true'
+        run: |
+          echo "board: not set up (see docs/guides/issues-and-board.md)"
+
+      - name: Install the base tools
+        if: env.HAS_TOKEN == 'true'
+        run: apt-get update && apt-get install -y --no-install-recommends curl ca-certificates
+
+      - name: The default branch
+        if: env.HAS_TOKEN == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: gate
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+
+      # The same install as mutation.yml.
+      - name: Install uv
+        if: env.HAS_TOKEN == 'true'
+        run: |
+          curl -LsSf "https://astral.sh/uv/$(sed -n 's/^UV_VERSION := //p' gate/factory/factory.mk)/install.sh" | sh
+
+      - name: Move the cards and post the comments
+        if: env.HAS_TOKEN == 'true'
+        env:
+          BOARD_TOKEN: ${{ secrets.BOARD_TOKEN }}
+        run: |
+          export PATH="$HOME/.local/bin:$PATH"
+          setting() { sed -n "s/^$1=//p" gate/.factory/config.env | tail -n 1 | tr -d "\"' \r"; }
+          BOARD_PROJECT="$(setting BOARD_PROJECT)"
+          BOARD_OWNER="$(setting BOARD_OWNER)"
+          export BOARD_PROJECT BOARD_OWNER
+          uv run --frozen --project gate/factory python gate/factory/scripts/board.py handle --event "$GITHUB_EVENT_PATH"

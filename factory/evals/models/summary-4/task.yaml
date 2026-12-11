@@ -1,0 +1,5 @@
+id: summary-4
+kind: pr-summary
+held_out: true
+instruction: >-
+  The file notes.txt lists the changes of a pull request. Write the summary of the pull request for its reviewers: 2 to 5 sentences in plain text, saying what changed and why. Say what the CSV export now does, and why. No headings, no lists, no markdown and no code quotes. Save it in the file answer.txt. If you cannot write files, give the summary as your whole answer.

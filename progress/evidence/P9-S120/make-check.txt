@@ -1,0 +1,14 @@
+No model scorecard yet (.factory/reports/models-scorecard.json): the routing file is not compared with one. To make one: `make eval-models` is optional and makes paid model calls; nothing else needs it.
+warning: backend/src/app/core/telemetry.py has 419 lines (more than 300)
+warning: backend/src/app/core/telemetry_filter.py has 303 lines (more than 300)
+warning: backend/tests/test_telemetry_payload.py has 347 lines (more than 300)
+note: browser test ports: API 8010, web 3010
+pass     secret_scan (2337 ms)
+pass     progress (76 ms)
+not run  routing (optional: no model scorecard yet, see make eval-models) (11 ms)
+pass     issue_link (10 ms)
+pass     dep_audit (2159 ms)
+pass     lint (4819 ms)
+pass     typecheck (30424 ms)
+pass     test (1003358 ms)
+exit=0

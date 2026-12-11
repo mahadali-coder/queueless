@@ -1,0 +1,46 @@
+name: mutation
+
+# Changes mutmut makes to the backend services, to see whether the tests notice them.
+# Advice only: this workflow is never a required check. A change that the tests do not notice
+# is printed, and does not fail the run.
+
+on:
+  schedule:
+    - cron: "0 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CI: "1"
+
+jobs:
+  mutation:
+    name: mutation
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-24.04' }}
+    container: ubuntu:24.04
+    steps:
+      - name: Install the base tools
+        run: apt-get update && apt-get install -y --no-install-recommends git make curl ca-certificates
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # On GitHub's own runners only, and a miss or a broken cache fails nothing (issue #402).
+      # An exact key: a lock change starts from an empty folder, so the entry does not grow.
+      - name: Cache the Python packages
+        if: vars.CI_RUNNER == ''
+        continue-on-error: true
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/uv
+          key: uv-mutation-${{ runner.os }}-${{ hashFiles('factory/uv.lock', 'backend/uv.lock') }}
+
+      - name: Install uv
+        run: |
+          curl -LsSf "https://astral.sh/uv/$(sed -n 's/^UV_VERSION := //p' factory/factory.mk)/install.sh" | sh
+
+      - name: Change the services and run the tests
+        run: make mutation

@@ -1,0 +1,45 @@
+# I4(a): make next refuses a take inside an agent session; first red run (main has no environ)
+capsys = <_pytest.capture.CaptureFixture object at 0x7be6000a50f0>
+
+    def test_a_take_outside_an_agent_session_is_not_refused(reader, root, capsys):
+        run = Run().on("gh auth status", (1, ""))
+>       code = next_task.main([], run=run, reader=Reader(), ask=answers(), root=root,
+                              which=lambda name: "/bin/x", repo=REPO, environ={"CLAUDECODE": ""})
+E       TypeError: main() got an unexpected keyword argument 'environ'
+
+factory/tests/test_next_task.py:1069: TypeError
+=========================== short test summary info ============================
+FAILED factory/tests/test_next_task.py::test_a_take_refuses_inside_a_claude_code_session[argv0]
+FAILED factory/tests/test_next_task.py::test_a_take_refuses_inside_a_claude_code_session[argv1]
+FAILED factory/tests/test_next_task.py::test_why_and_free_still_work_inside_an_agent_session
+FAILED factory/tests/test_next_task.py::test_a_take_outside_an_agent_session_is_not_refused
+4 failed, 73 deselected in 19.07s
+# I1 and I2: docs tests, first red run (upgrade.md and factory-setup.md as before the fix)
+E       AssertionError: assert ['AGENTS.md: ...th one ', ...] == []
+E         
+E         Left contains 12 more items, first extra item: 'AGENTS.md: - A change to the product adds a file `changelog.d/<issue>-<short-name>.md` (the issue num'
+E         Use -v to get more diff
+E       assert ['docs/guides... any change.'] == []
+E         
+E         Left contains 3 more items, first extra item: 'docs/guides/setup.md: 4. **First push.** With a fresh history it says "The first commit starts a new history: <N'
+E         Use -v to get more diff
+E           AssertionError: STEP_RECORD=on
+E           assert 'STEP_RECORD=on' in ' The merge brings `FACTORY_CHANGELOG_RULE=required` in `.factory/config.env`. In the project it asks for a line in `f...tes from. A project that never changes t
+3 failed, 5 passed in 0.21s
+# Minor findings M1-M8: first red run
+FAILED factory/tests/test_how_work_flows_docs.py::test_every_record_instruction_names_its_setting[(?i)\\b(add|adds|needs)\\b[^.]*?(changelog entry|entry file(?! in `factory/)|(?<!factory/)changelog\\.d/<)-CHANGELOG_RECORD]
+FAILED factory/tests/test_how_work_flows_docs.py::test_the_changelog_rule_is_not_inside_the_step_record_section
+FAILED factory/tests/test_how_work_flows_docs.py::test_the_issue_command_is_one_gh_runs_without_a_prompt
+FAILED factory/tests/test_how_work_flows_docs.py::test_a_pull_request_is_not_asked_for_a_step_line
+FAILED factory/tests/test_how_work_flows_docs.py::test_who_adds_the_kind_and_risk_labels_is_said_once_the_same_way
+FAILED factory/tests/test_how_work_flows_docs.py::test_nightly_due_runs_under_the_system_python
+FAILED factory/tests/test_record_settings.py::test_the_queue_and_the_gate_read_a_quoted_record_the_same_way["on]
+FAILED factory/tests/test_record_settings.py::test_the_queue_and_the_gate_read_a_quoted_record_the_same_way[on']
+FAILED factory/tests/test_record_settings.py::test_the_queue_and_the_gate_read_a_quoted_record_the_same_way['on]
+FAILED factory/tests/test_record_settings.py::test_the_queue_and_the_gate_read_a_quoted_record_the_same_way["on']
+FAILED factory/tests/test_record_settings.py::test_doctor_names_a_bad_factory_tests_value
+FAILED factory/tests/test_record_settings.py::test_the_installed_agents_block_knows_the_talk_flow
+12 failed, 52 passed in 0.89s
+# note: test_nightly_due_runs_under_the_system_python failed above only because its config had no TEST_CMD (the test was wrong, not the code); fixed in the test, it passes under /usr/bin/python3 3.12
+FAILED factory/tests/test_next_task.py::test_an_empty_agent_marker_still_refuses_a_take
+1 failed, 3 passed, 74 deselected in 0.36s

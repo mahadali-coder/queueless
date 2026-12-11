@@ -1,0 +1,22 @@
+--- a/app/services/notes.py
++++ b/app/services/notes.py
+@@ -30,3 +30,8 @@ def note_count(owner: str) -> int:
+     return len(store.titles(owner, archived=False))
++
++
++def title_of(owner: str, note_id: int) -> str | None:
++    note = store.get(owner, note_id)
++    return note.title if note else None
+--- a/tests/test_notes.py
++++ b/tests/test_notes.py
+@@ -36,3 +36,12 @@ def test_note_count():
+     assert note_count("ann") == 1
++
++
++def test_title_of_returns_the_title():
++    note_id = add_note("ann", "milk")
++    assert title_of("ann", note_id) == "milk"
++
++
++def test_title_of_a_note_that_is_not_there_is_none():
++    assert title_of("ann", 999) is None

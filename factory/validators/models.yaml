@@ -1,0 +1,10 @@
+# Which model each level means, for each AI tool. The checker prompts name a level, not a model.
+# The Claude Code names are aliases: they follow the newest model of that family.
+# `local` is a role, not a model: the model's name is in .factory/local.env on each machine.
+levels:
+  strongest:
+    claude-code: opus
+    local: coding
+  mid:
+    claude-code: sonnet
+    local: fast

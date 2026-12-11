@@ -1,0 +1,119 @@
+name: watch
+
+# Production is watched every 15 minutes, and what needs a person becomes a GitHub issue
+# assigned to ALERT_OWNER (deploy/watch/README.md). Two jobs, split at the rights boundary:
+# - `read` holds read rights only (the code, the gate's runs and the watch's own findings) and
+#   the app's read token. It runs the checks, asks the error-reading agent (the `fast` role, a
+#   closed-list answer) and writes findings.json. It can write nothing anywhere.
+# - `publish` holds `issues: write` and no app secret. It checks findings.json against a strict
+#   schema and opens, edits, comments on and assigns issues.
+# The container image is pinned by digest, like the actions: it is the job that holds the
+# secrets. The digest of ubuntu:24.04 is at least 7 days old (progress/steps/P9-S79.md).
+# Off until the owner sets the repository variable WATCH_ENABLED to yes, so a project without
+# production gets no red run. Started by the schedule or by hand only. Never a required check.
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+    inputs:
+      probe:
+        description: "yes: only check what the credentials cannot do"
+        type: choice
+        options: ["no", "yes"]
+        default: "no"
+      disk_drill:
+        description: "yes: the disk check's drill (disk:low fires for this run)"
+        type: choice
+        options: ["no", "yes"]
+        default: "no"
+
+permissions: {}
+
+concurrency: watch
+
+jobs:
+  read:
+    name: read
+    # A start by hand on another branch would run that branch's script with the secrets.
+    if: github.ref == 'refs/heads/main' && vars.WATCH_ENABLED == 'yes'
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-24.04' }}
+    container: ubuntu:24.04@sha256:68ee22004a9109b44973313b02ff7b1de250f1de0f5ecb628d73f579aaff33ac
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - name: Install Python
+        run: apt-get update && apt-get install -y --no-install-recommends python3 ca-certificates
+
+      - name: The scripts
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Read production
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          FEEDBACK_URL: ${{ secrets.APP_FEEDBACK_URL }}
+          FEEDBACK_TOKEN: ${{ secrets.APP_FEEDBACK_TOKEN }}
+          # The error-reading agent (the `fast` role). watch_read passes only these three, with
+          # PATH and HOME, to deploy/watch/triage.py, a child process.
+          APP_MODEL_URL: ${{ secrets.APP_MODEL_URL }}
+          APP_MODEL_NAME: ${{ secrets.APP_MODEL_NAME }}
+          APP_MODEL_KEY: ${{ secrets.APP_MODEL_KEY }}
+          PROBE: ${{ inputs.probe }}
+          DISK_DRILL: ${{ inputs.disk_drill }}
+        run: |
+          set -- --out findings.json
+          if [ "$PROBE" = "yes" ]; then set -- "$@" --probe; fi
+          if [ "$DISK_DRILL" = "yes" ]; then set -- "$@" --disk-drill; fi
+          python3 -m deploy.watch.watch_read "$@"
+
+      - name: Keep the findings
+        if: always() && hashFiles('findings.json') != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: findings
+          path: findings.json
+          retention-days: 7
+
+  publish:
+    name: publish
+    needs: [read]
+    # After a failed `read` it runs only for the probe, so that the probe shows what `publish`
+    # cannot do even when the `read` probe failed. A real run never publishes unless `read`
+    # succeeded, and then the findings are downloaded only from that good run.
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && vars.WATCH_ENABLED == 'yes' && (needs.read.result == 'success' || inputs.probe == 'yes') }}
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-24.04' }}
+    container: ubuntu:24.04@sha256:68ee22004a9109b44973313b02ff7b1de250f1de0f5ecb628d73f579aaff33ac
+    timeout-minutes: 10
+    permissions:
+      issues: write
+      contents: read
+    steps:
+      - name: Install Python
+        run: apt-get update && apt-get install -y --no-install-recommends python3 ca-certificates
+
+      - name: The scripts
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: The findings
+        if: needs.read.result == 'success'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: findings
+
+      - name: Findings become issues
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          ALERT_OWNER: ${{ vars.ALERT_OWNER }}
+          PROBE: ${{ inputs.probe }}
+        run: |
+          if [ "$PROBE" = "yes" ]; then
+            python3 -m deploy.watch.publish findings.json --probe
+          else
+            python3 -m deploy.watch.publish findings.json
+          fi

@@ -1,0 +1,17 @@
+# Everything that belongs to the example module `hello`. `make new-project` removes it.
+name: hello
+paths:
+  - backend/src/app/modules/hello
+  - backend/tests/modules/hello
+  - frontend/app/(hello)
+  - frontend/components/hello
+  - frontend/tests/modules/hello
+  - frontend/tests/e2e/hello.spec.ts
+registry:
+  file: backend/src/app/modules/registry.py
+  lines:
+    - "from app.modules.hello import routes as hello"
+    - "        hello.router,"
+backend_dependency_group: null
+frontend_packages: []
+settings: []

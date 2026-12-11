@@ -1,0 +1,20 @@
+# Settings of the package audit. The gate always uses this file, never one from the
+# change being checked. To accept a known problem, add it here with the reason.
+
+# braces 3.0.3 is a dev-only part of the ESLint packages of the frontend (eslint-config-next
+# > fast-glob > micromatch). It runs only on our own file patterns, never on input from
+# outside. No fixed version exists yet (3.0.3 is the newest). Look again by this date.
+[[IgnoredVulns]]
+id = "GHSA-vfj7-8cjw-p6xm"
+ignoreUntil = 2027-01-10
+reason = "dev-only; used only on our own file patterns; no fixed version exists yet"
+
+# picomatch 2.3.2 and 4.0.7 are dev-only parts of the frontend's build and test tools (vite,
+# vitest, tinyglobby and fdir, and micromatch under the ESLint packages). They match only our
+# own file patterns, never a pattern from outside, and none of it is in what the app ships.
+# No fixed version exists yet (4.0.7 is the newest). The owner accepted this on 2026-11-17
+# (#416). Look again by this date, or sooner if a fixed version comes out.
+[[IgnoredVulns]]
+id = "GHSA-fc5q-39xc-vjpf"
+ignoreUntil = 2027-01-10
+reason = "dev-only; used only on our own file patterns; no fixed version exists yet"

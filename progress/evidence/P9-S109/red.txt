@@ -1,0 +1,14 @@
+=== new test files (no modules yet)
+E   ImportError: cannot import name 'first_push' from 'setup' (/home/ubuntu/elevexai/fs-wt/307/factory/setup/__init__.py)
+E   ModuleNotFoundError: No module named 'setup.summary'
+ERROR factory/tests/test_setup_first_push.py
+ERROR factory/tests/test_setup_summary.py
+2 errors in 0.22s
+=== github review-fix tests (M1, M2, M5)
+E       KeyError: 'token_expires'
+E       AssertionError: assert 'gh repo set-default demo-org/demo' in ['gh repo view demo-org/demo --json name', 'gh api repos/demo-org/demo -q .owner.type']
+E       AssertionError: assert 'SECRET' not in '$ git remot...ganization\n'
+FAILED factory/tests/test_setup_github.py::test_the_token_expiry_is_read_back_on_a_later_run
+FAILED factory/tests/test_setup_github.py::test_a_stop_before_set_default_is_repaired_on_the_next_run
+FAILED factory/tests/test_setup_github.py::test_a_token_in_the_starter_url_never_reaches_the_log
+3 failed, 19 passed in 2.77s

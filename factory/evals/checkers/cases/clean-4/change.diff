@@ -1,0 +1,26 @@
+--- a/app/services/notes.py
++++ b/app/services/notes.py
+@@ -30,3 +30,9 @@ def note_count(owner: str) -> int:
+     return len(store.titles(owner, archived=False))
++
++
++def rename_note(owner: str, note_id: int, title: str) -> None:
++    if not title.strip():
++        raise EmptyTitle(title)
++    store.set_title(owner, note_id, title)
+--- a/tests/test_notes.py
++++ b/tests/test_notes.py
+@@ -36,3 +36,15 @@ def test_note_count():
+     assert note_count("ann") == 1
++
++
++def test_rename_changes_the_title():
++    note_id = add_note("ann", "milk")
++    rename_note("ann", note_id, "oat milk")
++    assert title_of("ann", note_id) == "oat milk"
++
++
++def test_rename_refuses_an_empty_title():
++    note_id = add_note("ann", "milk")
++    with pytest.raises(EmptyTitle):
++        rename_note("ann", note_id, "  ")

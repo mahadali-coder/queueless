@@ -1,0 +1,7 @@
+E       AssertionError: unexpected command: ['gh', 'auth', 'status']
+E       AssertionError: unexpected command: ['gh', 'auth', 'status']
+E       AssertionError: assert 'Stopped: This clone already holds the project demo (backend/pyproject.toml is renamed). There is nothing to reset.' in ['Reset the starter', 'Stopped: The reset stopped halfway. Run: git reset --hard && git clean -fd, then ./factory-setup again. This throws away every change that is not committed.', 'Run ./factory-setup again to continue from here.']
+FAILED tests/test_setup_first_push.py::test_a_squashed_history_asks_and_writes_nothing
+FAILED tests/test_setup_first_push.py::test_a_shallow_clone_asks_and_writes_nothing
+FAILED tests/test_setup_first_push.py::test_the_reset_never_runs_or_advises_a_reset_on_a_renamed_project
+3 failed, 1 passed, 22 deselected in 3.30s

@@ -1,0 +1,50 @@
+#!/bin/sh
+# Sets up a project from this clone of the starter. See docs/designs/factory-setup.md.
+# Usage: ./factory-setup [--new NAME | --existing PATH | --update PATH | --add PART | --ai
+#                         | --join PATH | --renew-board-token (not built yet)]
+#                        [--keep-history (with --new)] [--verbose]
+# This file needs sh, and uv: without uv it offers to run ./install.sh. Everything else is in factory/setup/, with tests.
+
+here=${0%/*}
+case "$here" in
+  "$0") here=. ;;
+esac
+here=$(CDPATH= cd -- "$here" && pwd) || exit 1
+
+# The person's PATH from before this wrapper's own folder: ./install.sh reads it to know
+# whether a new terminal finds the AI tools in ~/.local/bin (#432). Only ./install.sh gets it.
+FACTORY_ORIGINAL_PATH="${FACTORY_ORIGINAL_PATH-$PATH}"
+PATH="$HOME/.local/bin:$PATH"
+export FACTORY_ORIGINAL_PATH PATH
+if ! command -v uv >/dev/null 2>&1; then
+  # A machine that is not set up yet (issue #375). Without a terminal nothing is installed.
+  if [ ! -t 0 ]; then
+    echo "uv is not on this machine. Run ./install.sh first; it sets up the machine."
+    exit 1
+  fi
+  printf '%s' "This machine is not set up yet: uv is missing. Run ./install.sh now? [y/n, Enter = y] "
+  read -r answer || answer=n
+  case "$answer" in
+    ""|y|Y|yes|Yes|YES) ;;
+    *) echo "Nothing was installed. Run ./install.sh, then run this again."; exit 1 ;;
+  esac
+  if ! "$here/install.sh" || ! command -v uv >/dev/null 2>&1; then
+    echo "./install.sh did not finish. Read its lines above, then run this again."
+    exit 1
+  fi
+fi
+
+# The person's own values of what this wrapper and `uv run` change (or that there was none) are
+# kept aside: set-up puts them back before it starts anything, so make check, git and the rest
+# never see set-up's own folders or environment (#421, #422; factory/scripts/child_env.py).
+for name in PYTHONPATH PATH VIRTUAL_ENV UV UV_RUN_RECURSION_DEPTH LC_CTYPE; do
+  if eval "[ \"\${$name+set}\" = set ]"; then
+    eval "FACTORY_PERSON_$name=\"set:\$$name\""
+  else
+    eval "FACTORY_PERSON_$name=unset"
+  fi
+  export "FACTORY_PERSON_$name"
+done
+PYTHONPATH="$here/factory:$here/factory/scripts${PYTHONPATH:+:$PYTHONPATH}"
+export PYTHONPATH
+exec uv run --locked --project "$here/factory" python -m setup.main "$@"

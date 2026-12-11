@@ -1,0 +1,147 @@
+name: factory-nightly
+
+# Written by factory/install. The complete stage of the gate on main, each night.
+# It runs when .factory/config.env says COMPLETE_STAGE=nightly and names GATE_PARTS, or names
+# no GATE_PARTS and may leave the factory's own tests out of the changed stage (FACTORY_TESTS);
+# otherwise it prints "nightly complete stage: not set" and stops. A red run blocks no merge:
+# GitHub e-mails the person whose change the scheduled run checked, and the team watches the
+# Actions tab.
+
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CI: "1"
+
+jobs:
+  complete:
+    name: factory-nightly
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-24.04' }}
+    container: ubuntu:24.04
+    env:
+      EVENT: schedule
+      FACTORY_GATE_RUN: ${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - name: Install the base tools
+        run: apt-get update && apt-get install -y --no-install-recommends git make curl ca-certificates python3 libatomic1
+
+      # Main twice, as in factory-check: the gate's folder and the folder it checks.
+      - name: The code to check
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: work
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: The gate
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: gate
+          persist-credentials: false
+
+      - name: Is the nightly complete stage set
+        id: due
+        working-directory: gate
+        run: |
+          # Due with COMPLETE_STAGE=nightly and GATE_PARTS, or with no GATE_PARTS when the
+          # changed stage may leave the factory's own tests out (FACTORY_TESTS, issue #331).
+          # The gate's own reader decides (factory/scripts/nightly_due.py, standard library only).
+          said=$(python3 factory/scripts/nightly_due.py .factory/config.env)
+          if [ "$said" = "run=yes" ]; then
+            echo "run=yes" >> "$GITHUB_OUTPUT"
+          else
+            echo "$said"
+          fi
+
+      - name: Trust the checked-out folders
+        if: steps.due.outputs.run == 'yes'
+        run: git config --global --add safe.directory '*'
+
+      # Caches of what set-up downloads (issue #402), on GitHub's own runners only: with
+      # CI_RUNNER set no cache step runs. A miss or a broken cache fails nothing: set-up then
+      # installs as before. Each key names the gate's files it follows, and every key is exact,
+      # with no older key to fall back to: a miss starts from an empty folder, so an entry holds
+      # what one set-up downloaded and does not grow (and an older tool is "wrong", which CI
+      # never replaces). Only main's own set-up writes the caches: they are saved right after
+      # it, before any code of the change runs, and never from a pull request. A cache hit
+      # skips the tools' checksums, so that rule is what keeps them trusted: a workflow on main
+      # that saved a cache after running a change's code would put its tools into every later
+      # gate (docs/guides/the-gate.md, "Caches").
+      - name: Restore the factory's tools
+        id: cache-tools
+        if: steps.due.outputs.run == 'yes' && vars.CI_RUNNER == ''
+        continue-on-error: true
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.local/bin
+            ~/.local/share/uv/python
+            ~/.local/share/pnpm
+            !~/.local/share/pnpm/store
+          key: factory-tools-${{ runner.os }}-${{ hashFiles('gate/factory/tools.yaml') }}
+
+      - name: Restore the Python packages
+        id: cache-uv
+        if: steps.due.outputs.run == 'yes' && vars.CI_RUNNER == ''
+        continue-on-error: true
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/uv
+          key: uv-${{ runner.os }}-${{ hashFiles('gate/factory/uv.lock', 'gate/backend/uv.lock') }}
+
+      - name: Set up the gate's tools
+        if: steps.due.outputs.run == 'yes'
+        working-directory: gate
+        run: make setup
+
+      - name: Save the factory's tools
+        if: steps.due.outputs.run == 'yes' && vars.CI_RUNNER == '' && github.event_name != 'pull_request' && steps.cache-tools.outputs.cache-hit != 'true'
+        continue-on-error: true
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.local/bin
+            ~/.local/share/uv/python
+            ~/.local/share/pnpm
+            !~/.local/share/pnpm/store
+          key: factory-tools-${{ runner.os }}-${{ hashFiles('gate/factory/tools.yaml') }}
+
+      - name: Save the Python packages
+        if: steps.due.outputs.run == 'yes' && vars.CI_RUNNER == '' && github.event_name != 'pull_request' && steps.cache-uv.outputs.cache-hit != 'true'
+        continue-on-error: true
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/uv
+          key: uv-${{ runner.os }}-${{ hashFiles('gate/factory/uv.lock', 'gate/backend/uv.lock') }}
+
+      # --base HEAD: each pull request already scanned its own history, so tonight's run checks
+      # the tree with every part, not the history again.
+      - name: The complete stage
+        if: steps.due.outputs.run == 'yes'
+        working-directory: work
+        run: ../gate/factory/scripts/check.sh --full --stage complete --base HEAD
+
+      - name: Clean the gate's events
+        if: always()
+        working-directory: work
+        run: |
+          rm -f "$RUNNER_TEMP/factory-events.jsonl"
+          export PATH="$HOME/.local/bin:$PATH"
+          uv run --frozen --project ../gate/factory python ../gate/factory/scripts/logs_archive.py --ci-out "$RUNNER_TEMP/factory-events.jsonl" --root . \
+            || echo "logs-ci: the events of this run were not kept."
+
+      - name: Keep the gate's events
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: factory-events
+          path: ${{ runner.temp }}/factory-events.jsonl
+          retention-days: 90
+          if-no-files-found: ignore
+          overwrite: true

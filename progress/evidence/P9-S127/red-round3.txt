@@ -1,0 +1,8 @@
+FAILED factory/tests/test_check_pre_push.py::test_a_url_that_ls_remote_would_rewrite_to_a_mirror_runs_the_check
+FAILED factory/tests/test_check_pre_push.py::test_a_url_that_is_also_a_remote_name_runs_the_check
+FAILED factory/tests/test_check_pre_push.py::test_a_push_with_new_code_by_local_knowledge_never_asks_the_remote
+FAILED factory/tests/test_check_pre_push.py::test_ssh_is_asked_not_to_prompt_unless_the_person_set_it
+FAILED factory/tests/test_check_factory_tests.py::test_a_part_with_anything_but_the_factory_tests_is_never_left_out[uv run pytest factory/tests/../../backend/tests -q]
+FAILED factory/tests/test_check_factory_tests.py::test_a_part_with_anything_but_the_factory_tests_is_never_left_out[pytest factory/tests/.. -q]
+FAILED factory/tests/test_check_factory_tests.py::test_a_part_with_anything_but_the_factory_tests_is_never_left_out[pytest factory/tests/./../tests2]
+7 failed, 80 passed in 23.54s

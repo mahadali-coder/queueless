@@ -1,0 +1,8 @@
+--- a/config.py
++++ b/config.py
+@@ -1,4 +1,4 @@
+ DEFAULTS = {
+-    "timeout": 30,
++    "timeout": 10,
+     "retries": 3,
+ }

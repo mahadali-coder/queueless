@@ -1,0 +1,4 @@
+id: architecture-4
+kind: architecture
+defect: "Rule 4 is broken: tidy_title does what clean_title already does."
+heldout: false

@@ -1,0 +1,91 @@
+# Every setup the factory is tested in: one AI tool on one model route.
+# `make compat TOOL=<key>` runs the smoke test of a setup. `make compat-scorecard` prints them all.
+# data_stays: false when code goes to a hosted model. `not-verified` when it is meant to stay on
+# machines the team runs; no run checked where the traffic went. Intent, not a measurement.
+# needs: the name of the AI tool in factory/tools.yaml that this setup runs. `./install.sh
+# --setup <key>` installs that one tool, and `make doctor` then asks for it.
+# family: who made the model: `anthropic`, `openai`, or `local` for a model the team serves
+# itself. Two reviewers of one family tend to miss the same things. One word. `by-model`: the
+# provider of the model the team sets (OPENCODE_MODEL in .factory/config.env, <provider>/<model>).
+# reviews: true when the setup has a reviewer driver, so it can be the second reviewer of
+# `make cross-check` (SECOND_REVIEWER in .factory/config.env).
+# compat: the smoke test of the setup, or `none` for a setup that only reviews.
+setups:
+  - key: claude-code
+    needs: claude-code
+    tool: Claude Code
+    model: frontier model, by sign-in or API key
+    data_stays: false
+    family: anthropic
+    reviews: true
+    wired: guard, edit warning, stop loop, checker agents, /validate
+    compat: claude-code/cc_compat.py
+  - key: qwen-code
+    needs: qwen-code
+    tool: Qwen Code
+    model: local model, direct
+    data_stays: not-verified
+    family: local
+    reviews: true
+    wired: guard, edit warning, stop loop, checker agents, /validate
+    compat: qwen-code/qc_compat.py
+  - key: opencode
+    needs: opencode
+    tool: OpenCode
+    model: local model, direct
+    data_stays: not-verified
+    family: local
+    reviews: false
+    wired: guard, checker agents, /validate (agents and /validate not verified in a real run yet)
+    compat: opencode/oc_compat.py
+  - key: claude-code-local
+    needs: claude-code
+    tool: Claude Code
+    model: local model, through a gateway the team runs
+    data_stays: not-verified
+    family: local
+    reviews: true
+    wired: guard, edit warning, stop loop, checker agents, /validate
+    compat: claude-code/cc_local_compat.py
+  - key: codex-local
+    needs: codex
+    tool: Codex
+    model: local model, through a gateway the team runs
+    data_stays: not-verified
+    family: local
+    reviews: false
+    wired: guard on commands
+    compat: codex/cx_compat.py
+  - key: codex
+    needs: codex
+    tool: Codex
+    model: frontier model, by your own sign-in
+    data_stays: false
+    family: openai
+    reviews: true
+    wired: guard on commands, /validate (checkers by a new read-only Codex session or another setup, outside the session), second reviewer
+    compat: codex/cx_frontier_compat.py
+  - key: opencode-frontier
+    needs: opencode
+    tool: OpenCode
+    model: frontier model, by the provider the team chooses
+    data_stays: false
+    family: by-model
+    reviews: false
+    wired: guard, checker agents, /validate (not verified in a real run yet)
+    compat: opencode/oc_frontier_compat.py
+
+# The three ways to work, as the setup that takes each part.
+ways:
+  frontier:
+    plans: claude-code
+    builds: claude-code
+    checks: claude-code
+  hybrid:
+    plans: claude-code
+    builds: qwen-code
+    checks: claude-code
+  open-weight:
+    plans: qwen-code
+    builds: qwen-code
+    checks: qwen-code

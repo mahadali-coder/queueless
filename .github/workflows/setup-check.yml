@@ -1,0 +1,335 @@
+name: setup-check
+
+# On a pull request only when the install can change (issue #54): the job takes about 20
+# minutes. The factory tests, factory/setup/ and factory-setup are on the list too (issue
+# #323): the job runs the factory tests on a fresh machine, so a fix to one of its failures is
+# checked before the merge. It always runs on a push to main, and every night, which catches a
+# break of the install through a file that is not on this list.
+on:
+  pull_request:
+    paths:
+      - install.sh
+      - bootstrap.sh
+      - Makefile
+      - GNUmakefile
+      - makefile
+      - factory/factory.mk
+      - factory/tools.yaml
+      # A release changes it: the release pull request then runs the macOS job (issue #384).
+      - factory/VERSION
+      - factory/ai-tools/**
+      - factory/pyproject.toml
+      - factory/uv.lock
+      - factory/scripts/install_machine.py
+      - factory/scripts/child_env.py
+      - factory/scripts/ai_plugins.py
+      - factory/scripts/install_tools.py
+      - factory/scripts/system_tools.py
+      - factory/scripts/uninstall_machine.py
+      - factory/scripts/machine_record.py
+      - factory/scripts/shell_path.py
+      - factory/scripts/setups.py
+      - factory/scripts/local_questions.py
+      - factory/scripts/local_models.py
+      - factory/scripts/generate_core.py
+      - factory/scripts/doctor.py
+      - factory/scripts/tools.py
+      - backend/pyproject.toml
+      - backend/uv.lock
+      - frontend/package.json
+      - frontend/pnpm-lock.yaml
+      - factory/tests/**
+      - factory/setup/**
+      - factory-setup
+      - .github/workflows/setup-check.yml
+      - .factory/**
+  push:
+    branches: [main]
+  schedule:
+    - cron: "0 3 * * *"
+  # By hand: the Actions page, "Run workflow" (the job `person` runs then too).
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CI: "1"
+
+jobs:
+  linux:
+    name: Linux (empty Ubuntu 24.04)
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-24.04' }}
+    container: ubuntu:24.04
+    steps:
+      # libatomic1 (Node.js 26) too: the installer's step 1 installs it for a person, but
+      # CI never runs step 1 (installing.md).
+      - name: Install the base tools (what a person has before they get the repository)
+        run: apt-get update && apt-get install -y --no-install-recommends git make curl ca-certificates libatomic1
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Trust the checked-out folder
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+
+      - run: ./bootstrap.sh
+      - name: Install with one command
+        run: ./install.sh --check
+      # --check: the install above ended with `make check`, which runs the factory tests: no
+      # `make test-factory` here. The second run is the default, without the gate: it only has
+      # to install nothing.
+      - run: make doctor
+
+      - name: Second run changes nothing
+        run: |
+          out=$(mktemp)
+          ./install.sh > "$out"
+          cat "$out"
+          if grep -q '^install' "$out"; then
+            echo "The second run installed something."; exit 1
+          fi
+
+      - name: Progress check
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [ "$EVENT" = "pull_request" ]; then
+            range="origin/$BASE_REF..HEAD"
+          elif [ -n "$BEFORE" ] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            range="$BEFORE..HEAD"
+          else
+            range="HEAD"
+          fi
+          echo "range: $range"
+          make progress-check PROGRESS_RANGE="$range"
+
+      - name: Uninstall leaves a clean folder and removes no program
+        run: |
+          ./install.sh --uninstall --yes
+          test ! -e .env || { echo ".env is still there."; exit 1; }
+          if git config --local --get core.hooksPath; then
+            echo "The git hooks setting is still set."; exit 1
+          fi
+          if [ -n "$(git status --porcelain)" ]; then
+            git status --short; echo "git status is not clean."; exit 1
+          fi
+          PATH="$HOME/.local/bin:$PATH" command -v gitleaks
+
+      - name: Uninstall with --tools removes the programs of the record, and no other
+        run: |
+          ./install.sh --uninstall --tools --yes
+          for tool in gitleaks osv-scanner; do
+            if [ -e "$HOME/.local/bin/$tool" ]; then echo "$tool is still there."; exit 1; fi
+          done
+          test ! -e "$HOME/.local/share/pnpm" || { echo "pnpm is still there."; exit 1; }
+          test ! -e .factory/machine.json || { echo "The record is still there."; exit 1; }
+          command -v git && command -v make && command -v curl
+
+  starter:
+    name: Is this the starter? (FACTORY_CHANGELOG_RULE=required)
+    # #422: the job `person` checks the starter's own set-up. A project made from the starter
+    # keeps this file, and there the job could not pass, so it runs only in the starter: the line
+    # FACTORY_CHANGELOG_RULE=required of .factory/config.env, the mark that `make release` reads
+    # too (set-up, make new-project and the installer empty it in a project). In a project
+    # `person` shows as skipped, never red, and this job costs seconds. No setting to make.
+    # The starter's repository name too: set-up 1.0.0 to 1.0.9 left the mark `required` in its
+    # projects, and a project with a kept history merges this file from a release.
+    # A pull request from a fork never runs it: its code would run on the runner.
+    if: >-
+      github.repository == 'ElevexAISystems/factory-starter' && (
+      github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'pull_request' &&
+      startsWith(github.event.pull_request.title, 'Release ') &&
+      github.event.pull_request.head.repo.full_name == github.repository) )
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-24.04' }}
+    timeout-minutes: 5
+    outputs:
+      is-starter: ${{ steps.mark.outputs.is-starter }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: .factory/config.env
+          sparse-checkout-cone-mode: false
+
+      - name: Read the starter's mark
+        id: mark
+        run: |
+          rule=$(sed -n 's/^[[:space:]]*FACTORY_CHANGELOG_RULE[[:space:]]*=//p' .factory/config.env 2>/dev/null | tail -n 1 | tr -d ' \t\r"'"'"'' | tr '[:upper:]' '[:lower:]') || true
+          if [ "$rule" = required ]; then is=true; else is=false; fi
+          echo "FACTORY_CHANGELOG_RULE is '$rule': the starter itself: $is"
+          echo "is-starter=$is" >> "$GITHUB_OUTPUT"
+
+  person:
+    name: A person's set-up, ${{ matrix.kit }} (empty Ubuntu 24.04, no CI, fake GitHub)
+    # #422: CI runs with CI set and keeps no pass stamp, so 1.0.11's first push broke on every
+    # person's machine while CI was green. This job runs ./factory-setup --new as a person does:
+    # a user with sudo, an environment with no CI and no GITHUB_ACTIONS (env -i), a terminal
+    # that presses Enter (y only to sudo), from a clone of the release branch's test tag,
+    # through the new project's first make check, its first push and a second push that the
+    # pass stamp lets through. kit-dropped is the default answer to the production kit
+    # question; kit-kept answers y there. GitHub is a fake (factory/tests/person_setup/):
+    # nothing is made on GitHub, and the first CI run of the new project is the one part it
+    # does not check. About 40 minutes each: on the release pull request (its title starts with
+    # "Release "), every night and by hand, in the starter only (the job `starter`).
+    needs: starter
+    if: needs.starter.outputs.is-starter == 'true'
+    # One run per workflow and ref at a time: a second push to the release pull request stops
+    # the run before it, so two runs never hold the runners at once.
+    concurrency:
+      group: ${{ github.workflow }}-person-${{ matrix.kit }}-${{ github.ref }}
+      cancel-in-progress: true
+    strategy:
+      fail-fast: false
+      matrix:
+        kit: [kit-dropped, kit-kept]
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-24.04' }}
+    container: ubuntu:24.04
+    timeout-minutes: 120
+    steps:
+      # sudo and python3 come with Ubuntu on a person's machine; python3 also runs the fake gh.
+      - name: Install the base tools (what a person has before the README's lines)
+        run: apt-get update && apt-get install -y --no-install-recommends git make curl ca-certificates sudo python3
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: gh from GitHub's own package source (the README's lines)
+        run: |
+          mkdir -p -m 755 /etc/apt/keyrings /etc/apt/sources.list.d
+          curl -fsSL https://cli.github.com/packages/githubcli-archive-keyring.gpg > /etc/apt/keyrings/githubcli-archive-keyring.gpg
+          chmod go+r /etc/apt/keyrings/githubcli-archive-keyring.gpg
+          echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main" > /etc/apt/sources.list.d/github-cli.list
+          apt-get update && apt-get install -y gh
+
+      - name: A person, with sudo
+        run: |
+          useradd -m -s /bin/bash person
+          echo 'person ALL=(ALL) NOPASSWD:ALL' > /etc/sudoers.d/person
+
+      - name: Set-up as the person (CI and GITHUB_ACTIONS unset, pass stamps on)
+        env:
+          KIT: ${{ matrix.kit }}
+        run: >-
+          runuser -u person -- env -i HOME=/home/person USER=person LOGNAME=person
+          SHELL=/bin/bash LANG=C.UTF-8 TERM=xterm-256color
+          PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+          sh -c 'git config --global --add safe.directory "$0" &&
+          sh "$0/factory/tests/person_setup/run.sh" "$HOME/person-setup" "$1"'
+          "$GITHUB_WORKSPACE" "$KIT"
+
+      # Also when the job is cancelled (its time limit): the screen shows where it hung.
+      - name: Set-up's log and screen
+        if: failure() || cancelled()
+        run: |
+          cat /home/person/.cache/factory-setup/*.log || true
+          cat /home/person/person-setup/setup.typescript || true
+          cat /home/person/person-setup/github/calls.log || true
+
+  nightly-issue:
+    name: A failed nightly run opens a starter issue
+    # #441: a red nightly run of `linux` or `person` told no one, so customers found the break
+    # first (#438). This job opens one starter issue that links the run and names the failed
+    # jobs and steps; while that issue is open, a later failure adds a comment to it. Only on the
+    # schedule (and by hand, to test it), only in the starter (the test `person` reads), never on
+    # a pull request or in a fork. A time limit shows as `cancelled`, so that counts too.
+    # It alone may write, and only issues; actions: read lists the run's jobs. It runs on
+    # GitHub's own machine (never CI_RUNNER, which also runs pull requests' code), checks out
+    # nothing and uses no action: only `gh`, which that machine has, with the job's token.
+    needs: [starter, linux, person]
+    if: >-
+      always() &&
+      github.repository == 'ElevexAISystems/factory-starter' &&
+      needs.starter.outputs.is-starter == 'true' &&
+      (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') &&
+      (needs.linux.result == 'failure' || needs.linux.result == 'cancelled' ||
+      needs.person.result == 'failure' || needs.person.result == 'cancelled')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    # Two runs at once must not both create the issue.
+    concurrency:
+      group: ${{ github.workflow }}-nightly-issue
+      cancel-in-progress: false
+    permissions:
+      issues: write
+      actions: read
+    steps:
+      - name: Open the issue, or comment on the open one
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          RUN_ID: ${{ github.run_id }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
+          EVENT: ${{ github.event_name }}
+          LINUX_RESULT: ${{ needs.linux.result }}
+          PERSON_RESULT: ${{ needs.person.result }}
+        run: |
+          set -eu
+          title="The nightly set-up check failed"
+          body=$(mktemp)
+          # Every job of this run that did not pass, with its failed steps; this job is not done.
+          # Each name in a code span, its own backticks dropped: a name can never mention anyone.
+          if ! jobs=$(gh api --paginate "repos/$REPO/actions/runs/$RUN_ID/attempts/$RUN_ATTEMPT/jobs" \
+              --jq 'def code: "`" + gsub("`"; "") + "`";
+                .jobs[] | select(.conclusion == "failure" or .conclusion == "cancelled" or .conclusion == "timed_out")
+                | "- \(.name | code): \(.conclusion)" + ([.steps[]? | select(.conclusion == "failure" or .conclusion == "cancelled") | .name | code]
+                | if length > 0 then " (step: " + join(", ") + ")" else "" end)'); then
+            jobs="- (could not list the run's jobs: open the run)"
+          fi
+          {
+            echo "The $EVENT run of setup-check failed: $RUN_URL"
+            echo
+            echo "- linux: $LINUX_RESULT"
+            echo "- person: $PERSON_RESULT"
+            echo
+            echo "Failed jobs:"
+            echo
+            echo "$jobs"
+          } > "$body"
+          # A list, not a search: a search can miss an issue opened a minute ago. The exact title.
+          open=$(gh issue list -R "$REPO" --state open --limit 1000 --json number,title \
+            --jq '.[] | "\(.number)\t\(.title)"')
+          number=$(printf '%s\n' "$open" | awk -F '\t' -v t="$title" '$2 == t { print $1; exit }')
+          if [ -n "$number" ]; then
+            gh issue comment "$number" -R "$REPO" --body-file "$body"
+            echo "Commented on the open issue #$number."
+          else
+            gh issue create -R "$REPO" --title "$title" --body-file "$body"
+          fi
+
+  macos:
+    name: macOS 14 (hosted runner, tools already present)
+    # macOS minutes cost ten times Linux minutes on a private repository, and a project's app
+    # runs and is tested on Linux, so the job is off unless the repository variable CI_MACOS
+    # turns it on (issue #395): `release` runs it on the release pull request only (its title
+    # starts with "Release "), `on` also on a push to main and every night. No variable, `off`
+    # or any other value: off, and macOS is not checked. The starter's own repository sets
+    # `release`. It has only GitHub's own Mac to run on.
+    # This job stays on `make setup`: ./install.sh was tried on one Mac that had every tool
+    # already, never on an empty one.
+    if: >-
+      (vars.CI_MACOS == 'on' || vars.CI_MACOS == 'release') && (
+      (github.event_name == 'pull_request' &&
+      startsWith(github.event.pull_request.title, 'Release ')) ||
+      (github.event_name != 'pull_request' && vars.CI_MACOS == 'on')
+      )
+    runs-on: macos-14
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: ./bootstrap.sh
+      - run: make setup
+      - run: make doctor
+      # pyright checks for the platform it runs on: here, the factory code as macOS (#421).
+      - run: uv run --frozen --project factory pyright -p factory/pyproject.toml
+      - run: make test-factory

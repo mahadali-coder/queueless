@@ -1,0 +1,4 @@
+id: docs-2
+kind: docs
+defect: "The guide still tells the reader to run make seed; the change renames the target to make demo-data."
+heldout: false

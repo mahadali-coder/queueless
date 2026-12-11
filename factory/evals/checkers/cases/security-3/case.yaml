@@ -1,0 +1,4 @@
+id: security-3
+kind: security
+defect: "Anyone who is logged in can delete any note: no owner check."
+heldout: true

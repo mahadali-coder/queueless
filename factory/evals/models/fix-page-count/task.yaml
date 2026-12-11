@@ -1,0 +1,5 @@
+id: fix-page-count
+kind: single-file-fix
+held_out: false
+instruction: >-
+  The test test_ten_items_three_per_page in test_pages.py fails. Find out why and fix the code in pages.py so that every test passes. Do not change the tests.

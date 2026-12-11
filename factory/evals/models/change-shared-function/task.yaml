@@ -1,0 +1,9 @@
+id: change-shared-function
+kind: small-feature
+held_out: false
+instruction: >-
+  Change to_meters in units.py so that it takes the unit as a second argument:
+  to_meters(value, unit), where unit is "ft" (feet) or "in" (inches), with no default value.
+  Any other unit raises ValueError. to_meters is used in track.py and in report.py: update
+  both so they give the same results as before. The tests show what is wanted. Do not change
+  the tests.

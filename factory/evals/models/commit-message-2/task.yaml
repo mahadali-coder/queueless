@@ -1,0 +1,5 @@
+id: commit-message-2
+kind: commit-message
+held_out: false
+instruction: >-
+  The file change.diff holds a code change. Write the commit message for it. The first line is a short summary of at most 72 characters, in the imperative form, with no full stop. If you add more, leave one empty line and then write plain sentences. No markdown and no code quotes. Save the message in the file answer.txt. If you cannot write files, give the message as your whole answer.

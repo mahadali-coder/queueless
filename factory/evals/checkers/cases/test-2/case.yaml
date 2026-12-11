@@ -1,0 +1,4 @@
+id: test-2
+kind: test
+defect: "New behaviour (archiving) has no test at all."
+heldout: false

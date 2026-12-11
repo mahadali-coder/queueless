@@ -1,0 +1,25 @@
+E       AssertionError: assert ((False)) == True
+E        +  where False = exists()
+E        +    where exists = PosixPath('/tmp/pytest-of-ubuntu/pytest-8770/test_the_nightly_is_due_when_t3/output').exists
+
+factory/tests/test_check_factory_tests.py:181: AssertionError
+----------------------------- Captured stdout call -----------------------------
+nightly complete stage: not set
+=========================== short test summary info ============================
+FAILED factory/tests/test_check_factory_tests.py::test_a_required_test_step_of_only_the_factory_tests_fails_when_they_are_left_out
+FAILED factory/tests/test_check_factory_tests.py::test_a_test_step_that_is_not_required_says_plainly_why_it_did_not_run
+FAILED factory/tests/test_check_factory_tests.py::test_a_change_to_a_control_file_runs_them[.github/workflows/x.yml]
+FAILED factory/tests/test_check_factory_tests.py::test_a_change_to_a_control_file_runs_them[.githooks/pre-push]
+FAILED factory/tests/test_check_factory_tests.py::test_a_change_to_a_control_file_runs_them[AGENTS.md]
+FAILED factory/tests/test_check_factory_tests.py::test_a_change_to_a_control_file_runs_them[Makefile]
+FAILED factory/tests/test_check_factory_tests.py::test_a_change_to_a_control_file_runs_them[.factory/config.env]
+FAILED factory/tests/test_check_factory_tests.py::test_a_change_to_a_control_file_runs_them[CODEOWNERS]
+FAILED factory/tests/test_check_factory_tests.py::test_a_change_to_a_control_file_runs_them[.claude/settings.json]
+FAILED factory/tests/test_check_factory_tests.py::test_a_change_to_a_control_file_runs_them[install.sh]
+FAILED factory/tests/test_check_factory_tests.py::test_the_control_files_come_from_the_guard_s_own_list
+FAILED factory/tests/test_check_factory_tests.py::test_in_ci_with_no_parts_the_nightly_complete_stage_runs_them
+FAILED factory/tests/test_check_factory_tests.py::test_the_nightly_is_due_when_the_factory_tests_can_be_left_out[GATE_PARTS=\nTEST_CMD=uv run pytest factory/tests -q && make test\n-True-workflow0]
+FAILED factory/tests/test_check_factory_tests.py::test_the_nightly_is_due_when_the_factory_tests_can_be_left_out[GATE_PARTS=\nTEST_CMD=uv run pytest factory/tests -q && make test\n-True-workflow1]
+FAILED factory/tests/test_check_factory_tests.py::test_the_nightly_is_due_when_the_factory_tests_can_be_left_out[GATE_PARTS=\nFACTORY_TESTS=when-changed\nTEST_CMD=pytest factory/tests -q\n-True-workflow0]
+FAILED factory/tests/test_check_factory_tests.py::test_the_nightly_is_due_when_the_factory_tests_can_be_left_out[GATE_PARTS=\nFACTORY_TESTS=when-changed\nTEST_CMD=pytest factory/tests -q\n-True-workflow1]
+16 failed, 24 passed in 4.21s

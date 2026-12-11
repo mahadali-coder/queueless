@@ -1,0 +1,5 @@
+id: unit-test-3
+kind: unit-test
+held_out: false
+instruction: >-
+  Write unit tests for the functions average and most_common in tally.py. Add them to test_tally.py with the unittest module, keep the test that is there, and do not change tally.py. Cover: an average that is not a whole number, an empty list for both functions, and a tie in most_common between two items that appear equally often (the one that comes first in the list must win; try a list with one of each). At least three new tests.

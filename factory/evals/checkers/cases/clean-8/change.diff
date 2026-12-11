@@ -1,0 +1,39 @@
+--- a/app/config.py
++++ b/app/config.py
+@@ -3,6 +3,5 @@ import os
+ 
+ DATABASE_URL = os.environ.get("DATABASE_URL", "sqlite:///notes.db")
+-NOTES_PAGE_SIZE = int(os.environ.get("NOTES_PAGE_SIZE", "50"))
+--- a/app/services/notes.py
++++ b/app/services/notes.py
+@@ -1,8 +1,9 @@
+-from app.config import NOTES_PAGE_SIZE
+ from app.db import store
+ 
++PAGE_SIZE = 20
++
+ 
+ def note_page(owner: str, page: int) -> list[str]:
+-    start = page * NOTES_PAGE_SIZE
+-    return store.titles(owner, archived=False)[start:start + NOTES_PAGE_SIZE]
++    start = page * PAGE_SIZE
++    return store.titles(owner, archived=False)[start:start + PAGE_SIZE]
+--- a/tests/test_notes.py
++++ b/tests/test_notes.py
+@@ -40,3 +40,9 @@ def test_note_count():
+     assert note_count("ann") == 1
++
++
++def test_a_page_holds_20_notes():
++    for number in range(25):
++        add_note("ann", f"note {number}")
++    assert len(note_page("ann", 0)) == 20
+--- a/docs/guides/settings.md
++++ b/docs/guides/settings.md
+@@ -6,4 +6,5 @@ The app reads its settings from `.env`.
+ | Setting | What it does | Default |
+ |---|---|---|
+ | `DATABASE_URL` | Where the notes are kept | `sqlite:///notes.db` |
+-| `NOTES_PAGE_SIZE` | How many notes a page of the list shows | `50` |
++
++A page of the note list shows 20 notes.

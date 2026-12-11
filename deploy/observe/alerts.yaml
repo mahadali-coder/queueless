@@ -1,0 +1,44 @@
+# OpenObserve's alerts for the app. apply.py makes the enabled ones; each calls the destination
+# app-alerts, which sends {"alert": "<name>"} to the backend's POST /ops/alerts. The backend's
+# closed list of names equals these names plus unknown-alert (a test keeps them equal), and the
+# watch opens the issue named by issue_key.
+#
+# Each alert runs its SQL every period_minutes over the last period_minutes and fires when the
+# SQL gives threshold rows or more. apply.py fills in {stream} (--stream, the app's traces
+# stream), {service} (--service, the app's service name) and {request_p95_micros}
+# (request_p95_seconds of deploy/service.yaml, in microseconds). Attribute names are as
+# OpenObserve stores them: dots become underscores; duration is in microseconds.
+# A plain subset of YAML, so apply.py reads it with Python's standard library: one value per
+# line, a string in double quotes, null, true, false, a whole number or a plain name.
+
+- name: heartbeat
+  stream: "{stream}"
+  sql: "SELECT count(*) AS c FROM \"{stream}\""
+  period_minutes: 15
+  threshold: 1
+  issue_key: null
+  enabled: true
+
+- name: no-data
+  stream: "{stream}"
+  sql: "SELECT count(*) AS c FROM \"{stream}\" WHERE service_name = '{service}' HAVING count(*) = 0"
+  period_minutes: 30
+  threshold: 1
+  issue_key: "observe:no-data"
+  enabled: true
+
+- name: slow-request
+  stream: "{stream}"
+  sql: "SELECT approx_percentile_cont(duration, 0.95) AS p95 FROM \"{stream}\" WHERE service_name = '{service}' AND http_route IS NOT NULL HAVING approx_percentile_cont(duration, 0.95) > {request_p95_micros}"
+  period_minutes: 30
+  threshold: 1
+  issue_key: "observe:slow-request"
+  enabled: true
+
+- name: model-errors
+  stream: "{stream}"
+  sql: "SELECT count(*) AS c FROM \"{stream}\" WHERE service_name = '{service}' AND app_model_use IS NOT NULL AND error_type IS NOT NULL HAVING count(*) > 3"
+  period_minutes: 15
+  threshold: 1
+  issue_key: "observe:model-errors"
+  enabled: true

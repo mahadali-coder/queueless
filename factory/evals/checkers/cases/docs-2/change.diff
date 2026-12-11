@@ -1,0 +1,15 @@
+--- a/Makefile
++++ b/Makefile
+@@ -12,5 +12,5 @@ test:
+ 	pytest -q
+ 
+-seed:
++demo-data:
+ 	python -m app.db.load_examples
+--- a/tests/test_makefile.py
++++ b/tests/test_makefile.py
+@@ -5,4 +5,4 @@ from pathlib import Path
+ def test_the_example_target_is_there():
+     text = Path("Makefile").read_text()
+-    assert "\nseed:" in text
++    assert "\ndemo-data:" in text

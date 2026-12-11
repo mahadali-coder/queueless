@@ -1,0 +1,5 @@
+Changes
+- export.py: the CSV export now writes the header line first, with the column names
+- export.py: values with a comma are put between double quotes
+- test_export.py: tests for the header and for quoted values
+Why: the spreadsheet program read the first data row as the header and broke on commas.

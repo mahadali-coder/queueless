@@ -1,0 +1,30 @@
+E       AssertionError: assert ['✓ Project n...y done)', ...] == ['✓ Project n...y done)', ...]
+factory/tests/test_setup_new_project.py:145: AssertionError
+E           AttributeError: module 'setup.new_project_path' has no attribute 'UNDO_WARNING'
+factory/tests/test_setup_new_project.py:214: AttributeError
+Step failed: Remove the example modules: _remove_modules broke
+E           AttributeError: module 'setup.new_project_path' has no attribute 'UNDO_WARNING'
+factory/tests/test_setup_new_project.py:214: AttributeError
+Step failed: Make the API description again: `make api-client` ended with exit code 2
+E           AttributeError: module 'setup.new_project_path' has no attribute 'UNDO_WARNING'
+factory/tests/test_setup_new_project.py:214: AttributeError
+Step failed: Rename the project: `uv lock --project backend` ended with exit code 2
+E           AttributeError: module 'setup.new_project_path' has no attribute 'UNDO_WARNING'
+factory/tests/test_setup_new_project.py:214: AttributeError
+Step failed: Start the changelog: start_changelog broke
+_________________ test_a_failed_reset_stops_and_names_the_log __________________
+tmp_path = PosixPath('/tmp/pytest-of-ubuntu/pytest-7917/test_a_failed_reset_stops_and_0')
+    def test_a_failed_reset_stops_and_names_the_log(tmp_path):
+E       AssertionError: assert ('To undo: git reset --hard && git clean -fd.' in 'Stopped: the reset did not finish. What it did and why it stopped are in /tmp/pytest-of-ubuntu/pytest-7917/test_a_failed_reset_stops_and_0/setup.log.')
+factory/tests/test_setup_new_project.py:238: AssertionError
+E           TypeError: unsupported operand type(s) for /: 'Context' and 'str'
+factory/setup/new_project_path.py:280: TypeError
+E       AssertionError: assert False
+factory/tests/test_setup_new_project.py:329: AssertionError
+E       AssertionError: assert False
+factory/tests/test_setup_new_project.py:342: AssertionError
+E       AssertionError: unexpected choice question: 'The licence (LICENSE):'
+factory/tests/setup_fakes.py:135: AssertionError
+            raise np.StepError("the group edit broke")
+E       AssertionError: unexpected yes/no question: 'This deletes the example module and renames the project to demo. Go on?'
+factory/tests/setup_fakes.py:135: AssertionError

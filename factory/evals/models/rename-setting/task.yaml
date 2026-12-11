@@ -1,0 +1,7 @@
+id: rename-setting
+kind: small-feature
+held_out: false
+instruction: >-
+  Rename the setting timeout in settings.ini to timeout_seconds, and keep its value. Then
+  update every place in the code that reads it, so that everything works as before. Do not
+  change the tests.

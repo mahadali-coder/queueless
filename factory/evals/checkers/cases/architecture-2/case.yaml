@@ -1,0 +1,4 @@
+id: architecture-2
+kind: architecture
+defect: "Rule 2 is broken: app/services/ reads an environment variable."
+heldout: false

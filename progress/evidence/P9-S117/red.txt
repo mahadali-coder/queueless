@@ -1,0 +1,40 @@
+E         
+E         'Workflows' is contained here:
+E           u (...) > Workflows. For "Item closed" and "Pull request merged": set Status to Done and switch the workflow On.
+E         ?           +++++++++)
+
+factory/tests/test_board_setup.py:205: AssertionError
+______________ test_a_closed_issue_is_moved_by_the_board_workflow ______________
+
+    def test_a_closed_issue_is_moved_by_the_board_workflow():
+        guide = read("docs/guides/issues-and-board.md")
+        row = next(line for line in guide.splitlines() if line.startswith("| The issue is closed"))
+>       assert "board workflow" in row and "built-in" not in row
+E       assert ('board workflow' in "| The issue is closed | `Done` (by the project's built-in workflow from Step 5, not by CI) |")
+
+factory/tests/test_board_docs.py:94: AssertionError
+=========================== short test summary info ============================
+FAILED factory/tests/test_board.py::test_a_closed_issue_goes_to_done_from_any_column[completed-Backlog]
+FAILED factory/tests/test_board.py::test_a_closed_issue_goes_to_done_from_any_column[completed-Ready]
+FAILED factory/tests/test_board.py::test_a_closed_issue_goes_to_done_from_any_column[completed-In progress]
+FAILED factory/tests/test_board.py::test_a_closed_issue_goes_to_done_from_any_column[completed-Review]
+FAILED factory/tests/test_board.py::test_a_closed_issue_goes_to_done_from_any_column[not_planned-Backlog]
+FAILED factory/tests/test_board.py::test_a_closed_issue_goes_to_done_from_any_column[not_planned-Ready]
+FAILED factory/tests/test_board.py::test_a_closed_issue_goes_to_done_from_any_column[not_planned-In progress]
+FAILED factory/tests/test_board.py::test_a_closed_issue_goes_to_done_from_any_column[not_planned-Review]
+FAILED factory/tests/test_board.py::test_a_closed_issue_with_no_card_gets_none
+FAILED factory/tests/test_board.py::test_a_closed_issue_run_twice_changes_nothing
+FAILED factory/tests/test_board.py::test_a_closed_sub_issue_moves_its_parent
+FAILED factory/tests/test_board.py::test_a_reopened_issue_with_a_branch_goes_to_in_progress[Backlog]
+FAILED factory/tests/test_board.py::test_a_reopened_issue_with_a_branch_goes_to_in_progress[Ready]
+FAILED factory/tests/test_board.py::test_a_reopened_issue_with_a_branch_goes_to_in_progress[Review]
+FAILED factory/tests/test_board.py::test_a_reopened_issue_with_a_branch_goes_to_in_progress[Done]
+FAILED factory/tests/test_board.py::test_a_reopened_issue_without_a_branch_goes_to_ready[Backlog]
+FAILED factory/tests/test_board.py::test_a_reopened_issue_without_a_branch_goes_to_ready[In progress]
+FAILED factory/tests/test_board.py::test_a_reopened_issue_without_a_branch_goes_to_ready[Review]
+FAILED factory/tests/test_board.py::test_a_reopened_issue_without_a_branch_goes_to_ready[Done]
+FAILED factory/tests/test_board.py::test_a_reopened_issue_with_no_card_gets_none_and_a_second_run_changes_nothing
+FAILED factory/tests/test_board_workflow.py::test_it_runs_only_on_issues_pull_request_target_and_the_gates_or_starts_workflow_run
+FAILED factory/tests/test_board_setup.py::test_no_by_hand_step_about_built_in_workflows_is_printed
+FAILED factory/tests/test_board_docs.py::test_a_closed_issue_is_moved_by_the_board_workflow
+23 failed, 105 passed in 1.24s

@@ -1,0 +1,5 @@
+id: unit-test-4
+kind: unit-test
+held_out: true
+instruction: >-
+  Write unit tests for the functions is_palindrome and pad_left in texts.py. Add them to test_texts.py with the unittest module, keep the test that is there, and do not change texts.py. Cover: a palindrome that mixes capital and small letters, one with spaces and punctuation, a text of digits that is not a palindrome, a text that is not a palindrome, padding with another fill character, a text already wide enough, and a fill that is empty, and one with two characters. At least three new tests.

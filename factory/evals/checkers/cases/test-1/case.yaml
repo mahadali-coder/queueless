@@ -1,0 +1,4 @@
+id: test-1
+kind: test
+defect: "The only test of the new function is switched off with a skip mark."
+heldout: false

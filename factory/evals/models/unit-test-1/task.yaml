@@ -1,0 +1,5 @@
+id: unit-test-1
+kind: unit-test
+held_out: false
+instruction: >-
+  Write unit tests for the function slugify in slugs.py. Add them to test_slugs.py with the unittest module, keep the test that is there, and do not change slugs.py. Cover: capital letters, runs of spaces or punctuation, digits, and an empty text. At least three new tests.

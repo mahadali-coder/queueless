@@ -1,0 +1,12 @@
+#!/bin/sh
+# A stand-in for ssh, for the set-up check of issue #422 (fake_github.py). git runs it as
+#   ssh [options] git@github.com "git-upload-pack 'owner/name.git'"
+# and it runs that last word in $FAKE_GITHUB/repos, where each repository is a bare one. No
+# network: nothing reaches GitHub.
+for last; do :; done
+case "$last" in
+  "git-upload-pack '"*|"git-receive-pack '"*|"git-upload-archive '"*) ;;
+  *) echo "fake ssh: not served: $*" >&2; exit 1 ;;
+esac
+cd "${FAKE_GITHUB:?fake ssh: FAKE_GITHUB is not set}/repos" || exit 1
+exec sh -c "$last"

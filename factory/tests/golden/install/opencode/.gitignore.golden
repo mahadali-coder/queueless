@@ -1,0 +1,18 @@
+dist/
+
+# factory layer: begin. Written by factory/install; edit outside this block
+# the working files of the factory layer
+factory/.venv/
+.factory/log/
+.factory/reports/
+.factory/eval/
+.factory/jobs/
+.factory/next/
+.factory/spec-review/
+.factory/machine.json
+__pycache__/
+.opencode/
+.opencode/agents/
+opencode.json
+.factory/local.env
+# factory layer: end

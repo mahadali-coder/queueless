@@ -1,0 +1,67 @@
+# local settings and data
+.env
+.env.*
+!.env.example
+*.sqlite
+*.sqlite3
+*.db
+# the database of the app (DATABASE_PATH)
+/data/
+
+# a person's own Claude Code settings for this project
+.claude/settings.local.json
+
+# factory working files
+.factory/log/
+.factory/reports/
+.factory/eval/
+# the answers of `make job`
+.factory/jobs/
+# the task files of `make next`
+.factory/next/
+# the reviews `make spec-review` keeps
+.factory/spec-review/
+# what ./install.sh did on this machine
+.factory/machine.json
+# a draft of the record or of the local file, if a run was cut off
+.factory/*.new
+
+# recordings and screenshots made by agents
+recordings/
+*.webm
+*.mp4
+
+# build output and caches
+.venv/
+__pycache__/
+.pytest_cache/
+# The test maps of make check-changed (pytest-testmon).
+.testmon/
+node_modules/
+.next/
+.next-proxy-check/
+# Next.js writes this file at every build and at every start of `next dev`
+next-env.d.ts
+dist/
+build/
+
+# files of the local-model tools: made per machine by `make ai-tools-local`
+.factory/local.env
+.qwen/
+.opencode/
+# OpenCode's checker agents: in local mode they name the local models.
+.opencode/agents/
+.codex/hooks.json
+opencode.json
+# the gateway of this machine: its config, its key and the Claude Code settings file for it
+.factory/gateway/
+
+# test and coverage files
+*.tsbuildinfo
+coverage/
+coverage.xml
+mutants/
+test-results/
+playwright-report/
+.hypothesis/
+.coverage

@@ -1,0 +1,5 @@
+Changes
+- invoice.py: totals are now rounded to two decimals once, at the end (before, every line was rounded)
+- invoice.py: removed the helper round_line(), no longer used
+- test_invoice.py: new test with three lines of 0.333 that adds up to 1.00 and not to 0.99
+Why: invoices were one cent off in some orders.

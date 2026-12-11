@@ -1,0 +1,28 @@
+{
+  "action": "completed",
+  "workflow_run": {
+    "id": 18512345678,
+    "name": "start",
+    "path": ".github/workflows/start.yml",
+    "display_title": "Start #7",
+    "event": "push",
+    "head_branch": "7-add-login",
+    "head_sha": "9f1c2b3a4d5e6f708192a3b4c5d6e7f809a1b2c3",
+    "status": "completed",
+    "conclusion": "success",
+    "run_number": 4,
+    "run_attempt": 1,
+    "html_url": "https://github.com/example-org/widgets/actions/runs/18512345678",
+    "pull_requests": [],
+    "head_commit": {"id": "9f1c2b3a4d5e6f708192a3b4c5d6e7f809a1b2c3", "message": "Start #7"},
+    "repository": {"full_name": "example-org/widgets"},
+    "head_repository": {"full_name": "example-org/widgets", "owner": {"login": "example-org"}}
+  },
+  "workflow": {"name": "start", "path": ".github/workflows/start.yml", "state": "active"},
+  "repository": {
+    "full_name": "example-org/widgets",
+    "default_branch": "main",
+    "owner": {"login": "example-org"}
+  },
+  "sender": {"login": "dev"}
+}

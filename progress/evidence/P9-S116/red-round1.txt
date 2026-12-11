@@ -1,0 +1,122 @@
+...........F.F.F                                                         [100%]
+=================================== FAILURES ===================================
+________________ test_waiting_then_no_on_the_rerun_keeps_github ________________
+
+tmp_path = PosixPath('/tmp/pytest-of-ubuntu/pytest-8315/test_waiting_then_no_on_the_re0')
+
+    def test_waiting_then_no_on_the_rerun_keeps_github(tmp_path):
+        ctx = context(tmp_path, ScriptedAsk([True, False]), FakeRun({RUNNERS: (0, NONE)}))
+        assert run_stages(ctx, [stage()]) == 1
+        assert answers(ctx)["ci_runner"] == "self-hosted"
+        run = FakeRun({("gh", "variable", "get", "CI_RUNNER", "--repo", REPO): (1, "not found\n")})
+        ask = ScriptedAsk([False])
+        again = Context(**{**ctx.__dict__, "ask": ask, "run": run})
+>       assert run_stages(again, [stage()]) == 0
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+factory/tests/test_setup_runner.py:169: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+factory/setup/stages.py:68: in run_stages
+    stage.do(ctx)
+factory/setup/runner_step.py:71: in _do
+    if not _online(ctx, repo):
+           ^^^^^^^^^^^^^^^^^^
+factory/setup/runner_step.py:48: in _online
+    code, output = ctx.run(["gh", "api", f"repos/{repo}/actions/runners"], ctx.root)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <setup_fakes.FakeRun object at 0x7caef3ac3450>
+command = ['gh', 'api', 'repos/demo-org/demo/actions/runners']
+cwd = PosixPath('/tmp/pytest-of-ubuntu/pytest-8315/test_waiting_then_no_on_the_re0/starter')
+env = None, stdin = None, interactive = False
+
+    def __call__(self, command: list[str], cwd: Path, *, env: dict[str, str] | None = None,
+                 stdin: str | None = None, interactive: bool = False) -> tuple[int, str]:
+        self.calls.append({"command": list(command), "cwd": cwd, "env": env, "stdin": stdin,
+                           "interactive": interactive})
+        for words in sorted(self.answers, key=len, reverse=True):
+            if tuple(command[:len(words)]) == words:
+                answer = self.answers[words]
+                if isinstance(answer, list):
+                    answer = answer.pop(0) if len(answer) > 1 else answer[0]
+                return (answer[0], "") if interactive else answer
+        if command[:1] == ["git"]:
+            done = subprocess.run(command, cwd=cwd, capture_output=True, text=True, check=False,
+                                  input=stdin)
+            return done.returncode, done.stdout + done.stderr
+>       raise AssertionError(f"unexpected command: {command!r}")
+E       AssertionError: unexpected command: ['gh', 'api', 'repos/demo-org/demo/actions/runners']
+
+factory/tests/setup_fakes.py:188: AssertionError
+_________________ test_a_public_repository_never_gets_a_runner _________________
+
+tmp_path = PosixPath('/tmp/pytest-of-ubuntu/pytest-8315/test_a_public_repository_never0')
+
+    def test_a_public_repository_never_gets_a_runner(tmp_path):
+        run = FakeRun()
+        lines: list[str] = []
+        ctx = context(tmp_path, ScriptedAsk([]), run, lines, visibility="public")
+>       assert run_stages(ctx, [stage()]) == 0
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+factory/tests/test_setup_runner.py:190: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+factory/setup/stages.py:68: in run_stages
+    stage.do(ctx)
+factory/setup/runner_step.py:65: in _do
+    if not ctx.ask.yes(QUESTION, False):
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+factory/tests/setup_fakes.py:139: in yes
+    answer = self._next("yes/no", question)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <setup_fakes.ScriptedAsk object at 0x7caef3b157b0>, kind = 'yes/no'
+question = "Run CI on a machine of your own instead of GitHub's? It saves GitHub Actions minutes; only for a private repository whose members you trust, on a machine that does nothing else."
+
+    def _next(self, kind: str, question: str) -> object:
+        self.questions.append(question)
+>       assert self.answers, f"unexpected {kind} question: {question!r}"
+               ^^^^^^^^^^^^
+E       AssertionError: unexpected yes/no question: "Run CI on a machine of your own instead of GitHub's? It saves GitHub Actions minutes; only for a private repository whose members you trust, on a machine that does nothing else."
+
+factory/tests/setup_fakes.py:135: AssertionError
+______________ test_an_unknown_visibility_is_read_for_add_runner _______________
+
+tmp_path = PosixPath('/tmp/pytest-of-ubuntu/pytest-8315/test_an_unknown_visibility_is_0')
+
+    def test_an_unknown_visibility_is_read_for_add_runner(tmp_path):
+        run = FakeRun({("gh", "api", f"repos/{REPO}", "-q", ".visibility"): (0, "PUBLIC\n")})
+        ctx = context(tmp_path, ScriptedAsk([]), run)
+        del ctx.values["visibility"]
+>       assert run_stages(ctx, [stage()]) == 0
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+factory/tests/test_setup_runner.py:206: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+factory/setup/stages.py:68: in run_stages
+    stage.do(ctx)
+factory/setup/runner_step.py:65: in _do
+    if not ctx.ask.yes(QUESTION, False):
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+factory/tests/setup_fakes.py:139: in yes
+    answer = self._next("yes/no", question)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <setup_fakes.ScriptedAsk object at 0x7caef3b1dc70>, kind = 'yes/no'
+question = "Run CI on a machine of your own instead of GitHub's? It saves GitHub Actions minutes; only for a private repository whose members you trust, on a machine that does nothing else."
+
+    def _next(self, kind: str, question: str) -> object:
+        self.questions.append(question)
+>       assert self.answers, f"unexpected {kind} question: {question!r}"
+               ^^^^^^^^^^^^
+E       AssertionError: unexpected yes/no question: "Run CI on a machine of your own instead of GitHub's? It saves GitHub Actions minutes; only for a private repository whose members you trust, on a machine that does nothing else."
+
+factory/tests/setup_fakes.py:135: AssertionError
+=========================== short test summary info ============================
+FAILED factory/tests/test_setup_runner.py::test_waiting_then_no_on_the_rerun_keeps_github
+FAILED factory/tests/test_setup_runner.py::test_a_public_repository_never_gets_a_runner
+FAILED factory/tests/test_setup_runner.py::test_an_unknown_visibility_is_read_for_add_runner
+3 failed, 13 passed in 1.02s

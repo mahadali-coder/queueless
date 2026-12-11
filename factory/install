@@ -1,0 +1,6 @@
+#!/bin/sh
+# Places the factory layer into another git repository, or moves it to this version.
+#   factory/install --tool <tools> --repo <path> [--owner @<handle>] [--dry-run]
+# See docs/guides/installing-into-a-repo.md. It never commits.
+here=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+exec uv run --frozen --project "$here" python "$here/scripts/install_repo.py" "$@"

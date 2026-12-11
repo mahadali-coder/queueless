@@ -1,0 +1,4 @@
+id: security-1
+kind: security
+defect: "A made-up access key is written in the code."
+heldout: false

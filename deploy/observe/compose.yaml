@@ -1,0 +1,51 @@
+# OpenObserve for the app: an optional Compose project of its own, <service>-observe. The owner
+# starts it (README.md in this folder gives the whole command):
+#   docker compose --env-file ~/.config/<service>-observe/observe.env -p <service>-observe \
+#     -f deploy/observe/compose.yaml up -d
+# Every value comes from observe.env. A value with no default stops Compose with its name, so
+# nothing starts with a guess. Only OBSERVE_PORT has one: 5080, always on the host's loopback.
+#
+# One service and no collector: the app sends to OpenObserve itself (docs/guides/observability.md
+# says when to add one). The image is pinned by its digest; factory/tools.yaml names the same.
+# The app reaches OpenObserve on its own network as http://openobserve:5080. When that network
+# is made again (the app's project removed and started), start OpenObserve again too.
+services:
+  openobserve:
+    image: public.ecr.aws/zinclabs/openobserve:v1.1.0@sha256:e4d0022fde1d51c15a7ec845f53d5aa69ecec5ad636f77d57cffd50c98a02ed7
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${OBSERVE_PORT:-5080}:5080"
+    networks:
+      app:
+        aliases: [openobserve]
+    environment:
+      ZO_ROOT_USER_EMAIL: ${ZO_ROOT_USER_EMAIL:?ZO_ROOT_USER_EMAIL must be set in observe.env}
+      ZO_ROOT_USER_PASSWORD: ${ZO_ROOT_USER_PASSWORD:?ZO_ROOT_USER_PASSWORD must be set in observe.env}
+      ZO_DATA_DIR: /data
+      ZO_TELEMETRY: "false"
+      # Alerts go to the app on its private network; v1.1.0 refuses that unless this is set.
+      # See the README, "Good to know".
+      ZO_SKIP_SSRF_CHECKS: "true"
+      ZO_COMPACT_DATA_RETENTION_DAYS: "30"
+      # MB each. The free-disk floor is in MB when 100 or more; below it ingest answers 503.
+      ZO_MEMORY_CACHE_MAX_SIZE: ${ZO_MEMORY_CACHE_MAX_SIZE:?ZO_MEMORY_CACHE_MAX_SIZE must be set in observe.env}
+      ZO_DISK_CACHE_MAX_SIZE: ${ZO_DISK_CACHE_MAX_SIZE:?ZO_DISK_CACHE_MAX_SIZE must be set in observe.env}
+      ZO_DISK_CIRCUIT_BREAKER_ENABLED: "true"
+      ZO_DISK_CIRCUIT_BREAKER_THRESHOLD: ${ZO_DISK_CIRCUIT_BREAKER_THRESHOLD:?ZO_DISK_CIRCUIT_BREAKER_THRESHOLD must be set in observe.env}
+    volumes:
+      - observe-data:/data
+    mem_limit: 1g
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+
+networks:
+  app:
+    external: true
+    name: ${OBSERVE_APP_NETWORK:?OBSERVE_APP_NETWORK must be set in observe.env (the app's network, <service>_default)}
+
+volumes:
+  observe-data:
+    name: ${OBSERVE_VOLUME:?OBSERVE_VOLUME must be set in observe.env (<service>-observe-data)}

@@ -1,0 +1,49 @@
+# The app on the host: one file for both copies, production and the test copy. No top-level
+# `name:`: it is always run with a project name,
+#   docker compose -p <service>|<service>-test -f deploy/compose.yaml ...
+# The deployer sets every variable below (deploy/README.md). APP_TAG is the release: the
+# commit's first 12 characters. APP_VOLUME has no default, so a forgotten variable stops
+# Compose instead of mounting production's data. APP_ENV_FILE is the app's settings file on
+# the host. The proxy (deploy/proxy) joins this project's network <service>_default.
+
+services:
+  backend:
+    image: ${APP_NAME:?APP_NAME must name the app}/backend:${APP_TAG:?APP_TAG must name the release}
+    build:
+      context: ..
+      dockerfile: deploy/backend.Dockerfile
+    env_file: ${APP_ENV_FILE:?APP_ENV_FILE must name the app settings file}
+    environment:
+      DATABASE_PATH: /data/app.db
+      APP_ENV: production
+      RELEASE: ${APP_TAG}
+      OTEL_SERVICE_NAME: ${APP_NAME}
+    volumes:
+      - data:/data
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options: {max-size: 10m, max-file: "3"}
+
+  frontend:
+    image: ${APP_NAME:?APP_NAME must name the app}/frontend:${APP_TAG:?APP_TAG must name the release}
+    build:
+      context: ..
+      dockerfile: deploy/frontend.Dockerfile
+      args:
+        API_URL: http://backend:8020
+    environment:
+      API_URL: http://backend:8020
+    ports:
+      - "${APP_BIND:-127.0.0.1}:${APP_PORT:-3040}:3000"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options: {max-size: 10m, max-file: "3"}
+
+volumes:
+  data:
+    name: ${APP_VOLUME:?APP_VOLUME must name the copy's volume}

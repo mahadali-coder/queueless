@@ -1,0 +1,3 @@
+#!/bin/sh
+# Fast checks of what is staged. Not the gate: the gate is the required check in CI.
+exec factory/scripts/check.sh --commit

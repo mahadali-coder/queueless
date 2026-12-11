@@ -1,0 +1,3 @@
+{"data": {"repository": {"issue": {"comments": {"nodes": [
+  {"databaseId": 6355704262, "author": {"login": "approver-a"}, "createdAt": "2026-10-23T02:10:17Z", "lastEditedAt": "2026-10-23T02:23:59Z", "body": "<!-- factory-spec -->\n## What to build\n"}
+], "pageInfo": {"hasNextPage": true, "endCursor": "Y3Vyc29yOnYyOpHPAAAAAXrW-60="}}}}}}

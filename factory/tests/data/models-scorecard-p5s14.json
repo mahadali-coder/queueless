@@ -1,0 +1,738 @@
+{
+  "baseline": "sonnet@high",
+  "complete": true,
+  "not_run": {},
+  "models": [
+    "fast@off",
+    "fast@low",
+    "coding@off",
+    "coding@low",
+    "coding@medium",
+    "sonnet@high",
+    "sonnet@medium",
+    "sonnet@low"
+  ],
+  "repeats": 3,
+  "tasks": {
+    "count": 20,
+    "per_kind": {
+      "commit-message": 4,
+      "pr-summary": 4,
+      "unit-test": 4,
+      "single-file-fix": 4,
+      "small-feature": 4
+    }
+  },
+  "held_out": {
+    "count": 5,
+    "tasks": [
+      "add-low-stock",
+      "commit-message-4",
+      "fix-wrap-words",
+      "summary-4",
+      "unit-test-4"
+    ],
+    "success_rate": {
+      "fast@off": 0.8667,
+      "fast@low": 0.9333,
+      "coding@off": 1.0,
+      "coding@low": 0.9333,
+      "coding@medium": 0.8667,
+      "sonnet@high": 1.0,
+      "sonnet@medium": 1.0,
+      "sonnet@low": 1.0
+    }
+  },
+  "kinds": {
+    "commit-message": {
+      "tasks": 4,
+      "models": {
+        "fast@off": {
+          "runs": 12,
+          "passed": 12,
+          "success_rate": 1.0,
+          "tasks_failing_all": [],
+          "median_seconds": 6.55,
+          "cost_usd": null,
+          "thresholds": {
+            "success_rate": true,
+            "no_task_fails_all": true,
+            "median_time": true,
+            "keeps_kind": true,
+            "missed": []
+          }
+        },
+        "fast@low": {
+          "runs": 12,
+          "passed": 12,
+          "success_rate": 1.0,
+          "tasks_failing_all": [],
+          "median_seconds": 6.5,
+          "cost_usd": null,
+          "thresholds": {
+            "success_rate": true,
+            "no_task_fails_all": true,
+            "median_time": true,
+            "keeps_kind": true,
+            "missed": []
+          }
+        },
+        "coding@off": {
+          "runs": 12,
+          "passed": 12,
+          "success_rate": 1.0,
+          "tasks_failing_all": [],
+          "median_seconds": 18.65,
+          "cost_usd": null,
+          "thresholds": {
+            "success_rate": true,
+            "no_task_fails_all": true,
+            "median_time": false,
+            "keeps_kind": false,
+            "missed": [
+              "median time"
+            ]
+          }
+        },
+        "coding@low": {
+          "runs": 12,
+          "passed": 11,
+          "success_rate": 0.9167,
+          "tasks_failing_all": [],
+          "median_seconds": 15.3,
+          "cost_usd": null,
+          "thresholds": {
+            "success_rate": true,
+            "no_task_fails_all": true,
+            "median_time": true,
+            "keeps_kind": true,
+            "missed": []
+          }
+        },
+        "coding@medium": {
+          "runs": 12,
+          "passed": 12,
+          "success_rate": 1.0,
+          "tasks_failing_all": [],
+          "median_seconds": 31.8,
+          "cost_usd": null,
+          "thresholds": {
+            "success_rate": true,
+            "no_task_fails_all": true,
+            "median_time": false,
+            "keeps_kind": false,
+            "missed": [
+              "median time"
+            ]
+          }
+        },
+        "sonnet@high": {
+          "runs": 12,
+          "passed": 12,
+          "success_rate": 1.0,
+          "tasks_failing_all": [],
+          "median_seconds": 8.25,
+          "cost_usd": 0.8067,
+          "thresholds": {
+            "baseline": true
+          }
+        },
+        "sonnet@medium": {
+          "runs": 12,
+          "passed": 12,
+          "success_rate": 1.0,
+          "tasks_failing_all": [],
+          "median_seconds": 10.2,
+          "cost_usd": 0.807,
+          "thresholds": {
+            "success_rate": true,
+            "no_task_fails_all": true,
+            "median_time": true,
+            "keeps_kind": true,
+            "missed": []
+          }
+        },
+        "sonnet@low": {
+          "runs": 12,
+          "passed": 12,
+          "success_rate": 1.0,
+          "tasks_failing_all": [],
+          "median_seconds": 8.3,
+          "cost_usd": 0.8042,
+          "thresholds": {
+            "success_rate": true,
+            "no_task_fails_all": true,
+            "median_time": true,
+            "keeps_kind": true,
+            "missed": []
+          }
+        }
+      }
+    },
+    "pr-summary": {
+      "tasks": 4,
+      "models": {
+        "fast@off": {
+          "runs": 12,
+          "passed": 11,
+          "success_rate": 0.9167,
+          "tasks_failing_all": [],
+          "median_seconds": 7.0,
+          "cost_usd": null,
+          "thresholds": {
+            "success_rate": true,
+            "no_task_fails_all": true,
+            "median_time": true,
+            "keeps_kind": true,
+            "missed": []
+          }
+        },
+        "fast@low": {
+          "runs": 12,
+          "passed": 11,
+          "success_rate": 0.9167,
+          "tasks_failing_all": [],
+          "median_seconds": 7.3,
+          "cost_usd": null,
+          "thresholds": {
+            "success_rate": true,
+            "no_task_fails_all": true,
+            "median_time": true,
+            "keeps_kind": true,
+            "missed": []
+          }
+        },
+        "coding@off": {
+          "runs": 12,
+          "passed": 9,
+          "success_rate": 0.75,
+          "tasks_failing_all": [],
+          "median_seconds": 18.5,
+          "cost_usd": null,
+          "thresholds": {
+            "success_rate": false,
+            "no_task_fails_all": true,
+            "median_time": true,
+            "keeps_kind": false,
+            "missed": [
+              "success rate"
+            ]
+          }
+        },
+        "coding@low": {
+          "runs": 12,
+          "passed": 10,
+          "success_rate": 0.8333,
+          "tasks_failing_all": [],
+          "median_seconds": 14.35,
+          "cost_usd": null,
+          "thresholds": {
+            "success_rate": true,
+            "no_task_fails_all": true,
+            "median_time": true,
+            "keeps_kind": true,
+            "missed": []
+          }
+        },
+        "coding@medium": {
+          "runs": 12,
+          "passed": 10,
+          "success_rate": 0.8333,
+          "tasks_failing_all": [],
+          "median_seconds": 21.55,
+          "cost_usd": null,
+          "thresholds": {
+            "success_rate": true,
+            "no_task_fails_all": true,
+            "median_time": true,
+            "keeps_kind": true,
+            "missed": []
+          }
+        },
+        "sonnet@high": {
+          "runs": 12,
+          "passed": 11,
+          "success_rate": 0.9167,
+          "tasks_failing_all": [],
+          "median_seconds": 12.3,
+          "cost_usd": 0.8269,
+          "thresholds": {
+            "baseline": true
+          }
+        },
+        "sonnet@medium": {
+          "runs": 12,
+          "passed": 12,
+          "success_rate": 1.0,
+          "tasks_failing_all": [],
+          "median_seconds": 12.55,
+          "cost_usd": 0.8223,
+          "thresholds": {
+            "success_rate": true,
+            "no_task_fails_all": true,
+            "median_time": true,
+            "keeps_kind": true,
+            "missed": []
+          }
+        },
+        "sonnet@low": {
+          "runs": 12,
+          "passed": 12,
+          "success_rate": 1.0,
+          "tasks_failing_all": [],
+          "median_seconds": 10.2,
+          "cost_usd": 0.8207,
+          "thresholds": {
+            "success_rate": true,
+            "no_task_fails_all": true,
+            "median_time": true,
+            "keeps_kind": true,
+            "missed": []
+          }
+        }
+      }
+    },
+    "unit-test": {
+      "tasks": 4,
+      "models": {
+        "fast@off": {
+          "runs": 12,
+          "passed": 10,
+          "success_rate": 0.8333,
+          "tasks_failing_all": [],
+          "median_seconds": 16.25,
+          "cost_usd": null,
+          "thresholds": {
+            "success_rate": false,
+            "no_task_fails_all": true,
+            "median_time": true,
+            "keeps_kind": false,
+            "missed": [
+              "success rate"
+            ]
+          }
+        },
+        "fast@low": {
+          "runs": 12,
+          "passed": 9,
+          "success_rate": 0.75,
+          "tasks_failing_all": [],
+          "median_seconds": 14.5,
+          "cost_usd": null,
+          "thresholds": {
+            "success_rate": false,
+            "no_task_fails_all": true,
+            "median_time": true,
+            "keeps_kind": false,
+            "missed": [
+              "success rate"
+            ]
+          }
+        },
+        "coding@off": {
+          "runs": 12,
+          "passed": 12,
+          "success_rate": 1.0,
+          "tasks_failing_all": [],
+          "median_seconds": 25.3,
+          "cost_usd": null,
+          "thresholds": {
+            "success_rate": true,
+            "no_task_fails_all": true,
+            "median_time": false,
+            "keeps_kind": false,
+            "missed": [
+              "median time"
+            ]
+          }
+        },
+        "coding@low": {
+          "runs": 12,
+          "passed": 12,
+          "success_rate": 1.0,
+          "tasks_failing_all": [],
+          "median_seconds": 45.55,
+          "cost_usd": null,
+          "thresholds": {
+            "success_rate": true,
+            "no_task_fails_all": true,
+            "median_time": false,
+            "keeps_kind": false,
+            "missed": [
+              "median time"
+            ]
+          }
+        },
+        "coding@medium": {
+          "runs": 12,
+          "passed": 12,
+          "success_rate": 1.0,
+          "tasks_failing_all": [],
+          "median_seconds": 48.55,
+          "cost_usd": null,
+          "thresholds": {
+            "success_rate": true,
+            "no_task_fails_all": true,
+            "median_time": false,
+            "keeps_kind": false,
+            "missed": [
+              "median time"
+            ]
+          }
+        },
+        "sonnet@high": {
+          "runs": 12,
+          "passed": 12,
+          "success_rate": 1.0,
+          "tasks_failing_all": [],
+          "median_seconds": 11.65,
+          "cost_usd": 0.9251,
+          "thresholds": {
+            "baseline": true
+          }
+        },
+        "sonnet@medium": {
+          "runs": 12,
+          "passed": 12,
+          "success_rate": 1.0,
+          "tasks_failing_all": [],
+          "median_seconds": 11.9,
+          "cost_usd": 0.8972,
+          "thresholds": {
+            "success_rate": true,
+            "no_task_fails_all": true,
+            "median_time": true,
+            "keeps_kind": true,
+            "missed": []
+          }
+        },
+        "sonnet@low": {
+          "runs": 12,
+          "passed": 12,
+          "success_rate": 1.0,
+          "tasks_failing_all": [],
+          "median_seconds": 11.5,
+          "cost_usd": 0.8902,
+          "thresholds": {
+            "success_rate": true,
+            "no_task_fails_all": true,
+            "median_time": true,
+            "keeps_kind": true,
+            "missed": []
+          }
+        }
+      }
+    },
+    "single-file-fix": {
+      "tasks": 4,
+      "models": {
+        "fast@off": {
+          "runs": 12,
+          "passed": 12,
+          "success_rate": 1.0,
+          "tasks_failing_all": [],
+          "median_seconds": 18.3,
+          "cost_usd": null,
+          "thresholds": {
+            "success_rate": true,
+            "no_task_fails_all": true,
+            "median_time": true,
+            "keeps_kind": true,
+            "missed": []
+          }
+        },
+        "fast@low": {
+          "runs": 12,
+          "passed": 12,
+          "success_rate": 1.0,
+          "tasks_failing_all": [],
+          "median_seconds": 17.1,
+          "cost_usd": null,
+          "thresholds": {
+            "success_rate": true,
+            "no_task_fails_all": true,
+            "median_time": true,
+            "keeps_kind": true,
+            "missed": []
+          }
+        },
+        "coding@off": {
+          "runs": 12,
+          "passed": 12,
+          "success_rate": 1.0,
+          "tasks_failing_all": [],
+          "median_seconds": 25.1,
+          "cost_usd": null,
+          "thresholds": {
+            "success_rate": true,
+            "no_task_fails_all": true,
+            "median_time": true,
+            "keeps_kind": true,
+            "missed": []
+          }
+        },
+        "coding@low": {
+          "runs": 12,
+          "passed": 12,
+          "success_rate": 1.0,
+          "tasks_failing_all": [],
+          "median_seconds": 29.0,
+          "cost_usd": null,
+          "thresholds": {
+            "success_rate": true,
+            "no_task_fails_all": true,
+            "median_time": false,
+            "keeps_kind": false,
+            "missed": [
+              "median time"
+            ]
+          }
+        },
+        "coding@medium": {
+          "runs": 12,
+          "passed": 12,
+          "success_rate": 1.0,
+          "tasks_failing_all": [],
+          "median_seconds": 46.1,
+          "cost_usd": null,
+          "thresholds": {
+            "success_rate": true,
+            "no_task_fails_all": true,
+            "median_time": false,
+            "keeps_kind": false,
+            "missed": [
+              "median time"
+            ]
+          }
+        },
+        "sonnet@high": {
+          "runs": 12,
+          "passed": 12,
+          "success_rate": 1.0,
+          "tasks_failing_all": [],
+          "median_seconds": 12.8,
+          "cost_usd": 1.011,
+          "thresholds": {
+            "baseline": true
+          }
+        },
+        "sonnet@medium": {
+          "runs": 12,
+          "passed": 12,
+          "success_rate": 1.0,
+          "tasks_failing_all": [],
+          "median_seconds": 12.1,
+          "cost_usd": 0.8687,
+          "thresholds": {
+            "success_rate": true,
+            "no_task_fails_all": true,
+            "median_time": true,
+            "keeps_kind": true,
+            "missed": []
+          }
+        },
+        "sonnet@low": {
+          "runs": 12,
+          "passed": 12,
+          "success_rate": 1.0,
+          "tasks_failing_all": [],
+          "median_seconds": 11.2,
+          "cost_usd": 0.852,
+          "thresholds": {
+            "success_rate": true,
+            "no_task_fails_all": true,
+            "median_time": true,
+            "keeps_kind": true,
+            "missed": []
+          }
+        }
+      }
+    },
+    "small-feature": {
+      "tasks": 4,
+      "models": {
+        "fast@off": {
+          "runs": 12,
+          "passed": 10,
+          "success_rate": 0.8333,
+          "tasks_failing_all": [],
+          "median_seconds": 25.95,
+          "cost_usd": null,
+          "thresholds": {
+            "success_rate": false,
+            "no_task_fails_all": true,
+            "median_time": false,
+            "keeps_kind": false,
+            "missed": [
+              "success rate",
+              "median time"
+            ]
+          }
+        },
+        "fast@low": {
+          "runs": 12,
+          "passed": 11,
+          "success_rate": 0.9167,
+          "tasks_failing_all": [],
+          "median_seconds": 18.9,
+          "cost_usd": null,
+          "thresholds": {
+            "success_rate": true,
+            "no_task_fails_all": true,
+            "median_time": true,
+            "keeps_kind": true,
+            "missed": []
+          }
+        },
+        "coding@off": {
+          "runs": 12,
+          "passed": 12,
+          "success_rate": 1.0,
+          "tasks_failing_all": [],
+          "median_seconds": 26.9,
+          "cost_usd": null,
+          "thresholds": {
+            "success_rate": true,
+            "no_task_fails_all": true,
+            "median_time": false,
+            "keeps_kind": false,
+            "missed": [
+              "median time"
+            ]
+          }
+        },
+        "coding@low": {
+          "runs": 12,
+          "passed": 11,
+          "success_rate": 0.9167,
+          "tasks_failing_all": [],
+          "median_seconds": 41.2,
+          "cost_usd": null,
+          "thresholds": {
+            "success_rate": true,
+            "no_task_fails_all": true,
+            "median_time": false,
+            "keeps_kind": false,
+            "missed": [
+              "median time"
+            ]
+          }
+        },
+        "coding@medium": {
+          "runs": 12,
+          "passed": 10,
+          "success_rate": 0.8333,
+          "tasks_failing_all": [],
+          "median_seconds": 51.65,
+          "cost_usd": null,
+          "thresholds": {
+            "success_rate": false,
+            "no_task_fails_all": true,
+            "median_time": false,
+            "keeps_kind": false,
+            "missed": [
+              "success rate",
+              "median time"
+            ]
+          }
+        },
+        "sonnet@high": {
+          "runs": 12,
+          "passed": 12,
+          "success_rate": 1.0,
+          "tasks_failing_all": [],
+          "median_seconds": 12.6,
+          "cost_usd": 0.9577,
+          "thresholds": {
+            "baseline": true
+          }
+        },
+        "sonnet@medium": {
+          "runs": 12,
+          "passed": 12,
+          "success_rate": 1.0,
+          "tasks_failing_all": [],
+          "median_seconds": 15.0,
+          "cost_usd": 0.9247,
+          "thresholds": {
+            "success_rate": true,
+            "no_task_fails_all": true,
+            "median_time": true,
+            "keeps_kind": true,
+            "missed": []
+          }
+        },
+        "sonnet@low": {
+          "runs": 12,
+          "passed": 12,
+          "success_rate": 1.0,
+          "tasks_failing_all": [],
+          "median_seconds": 12.15,
+          "cost_usd": 0.9189,
+          "thresholds": {
+            "success_rate": true,
+            "no_task_fails_all": true,
+            "median_time": true,
+            "keeps_kind": true,
+            "missed": []
+          }
+        }
+      }
+    }
+  },
+  "reasons": {
+    "fast@off": {
+      "runs": 60,
+      "set-up": 0,
+      "runner": 0,
+      "check": 5
+    },
+    "fast@low": {
+      "runs": 60,
+      "set-up": 0,
+      "runner": 1,
+      "check": 4
+    },
+    "coding@off": {
+      "runs": 60,
+      "set-up": 0,
+      "runner": 0,
+      "check": 3
+    },
+    "coding@low": {
+      "runs": 60,
+      "set-up": 0,
+      "runner": 0,
+      "check": 4
+    },
+    "coding@medium": {
+      "runs": 60,
+      "set-up": 0,
+      "runner": 0,
+      "check": 4
+    },
+    "sonnet@high": {
+      "runs": 60,
+      "set-up": 0,
+      "runner": 0,
+      "check": 1
+    },
+    "sonnet@medium": {
+      "runs": 60,
+      "set-up": 0,
+      "runner": 0,
+      "check": 0
+    },
+    "sonnet@low": {
+      "runs": 60,
+      "set-up": 0,
+      "runner": 0,
+      "check": 0
+    }
+  },
+  "cost": {
+    "estimate": true,
+    "note": "An estimate in US dollars. A frontier cell is Claude Code's own figure for each run, at API prices, which counts the cache; when a run gives none, the input and output tokens times the price list of the day shown (the cache not counted). It is not the bill. A local model has no price here.",
+    "prices_read_on": "2026-10-14"
+  }
+}

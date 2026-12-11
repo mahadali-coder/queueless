@@ -1,0 +1,206 @@
+FFFFFFFFFFF                                                              [100%]
+=================================== FAILURES ===================================
+__________________ test_the_stage_comes_after_the_macos_stage __________________
+
+    def test_the_stage_comes_after_the_macos_stage():
+        titles = [one.title for one in gs.github_stages()]
+>       assert titles.index("CI runner") == titles.index("macOS CI job") + 1
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       ValueError: 'CI runner' is not in list
+
+factory/tests/test_setup_runner.py:40: ValueError
+______________ test_no_keeps_github_runners_and_sets_no_variable _______________
+
+tmp_path = PosixPath('/tmp/pytest-of-ubuntu/pytest-8175/test_no_keeps_github_runners_a0')
+
+    def test_no_keeps_github_runners_and_sets_no_variable(tmp_path):
+        ask = ScriptedAsk([False])
+        run = FakeRun()
+        ctx = context(tmp_path, ask, run)
+>       assert run_stages(ctx, [stage()]) == 0
+                                ^^^^^^^
+
+factory/tests/test_setup_runner.py:47: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def stage():
+>       return next(one for one in gs.github_stages() if one.title == "CI runner")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       StopIteration
+
+factory/tests/test_setup_runner.py:25: StopIteration
+________ test_yes_with_an_online_runner_sets_the_variable_for_the_repo _________
+
+tmp_path = PosixPath('/tmp/pytest-of-ubuntu/pytest-8175/test_yes_with_an_online_runner0')
+
+    def test_yes_with_an_online_runner_sets_the_variable_for_the_repo(tmp_path):
+        ask = ScriptedAsk([True])
+        run = FakeRun({RUNNERS: (0, ONLINE), ("gh", "variable", "set"): (0, "")})
+        ctx = context(tmp_path, ask, run)
+>       assert run_stages(ctx, [stage()]) == 0
+                                ^^^^^^^
+
+factory/tests/test_setup_runner.py:59: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def stage():
+>       return next(one for one in gs.github_stages() if one.title == "CI runner")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       StopIteration
+
+factory/tests/test_setup_runner.py:25: StopIteration
+________________ test_yes_with_no_runner_prints_steps_and_waits ________________
+
+tmp_path = PosixPath('/tmp/pytest-of-ubuntu/pytest-8175/test_yes_with_no_runner_prints0')
+
+    def test_yes_with_no_runner_prints_steps_and_waits(tmp_path):
+        ask = ScriptedAsk([True, False])
+        run = FakeRun({RUNNERS: (0, NONE)})
+        lines: list[str] = []
+        ctx = context(tmp_path, ask, run, lines)
+>       assert run_stages(ctx, [stage()]) == 1
+                                ^^^^^^^
+
+factory/tests/test_setup_runner.py:70: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def stage():
+>       return next(one for one in gs.github_stages() if one.title == "CI runner")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       StopIteration
+
+factory/tests/test_setup_runner.py:25: StopIteration
+____________________ test_an_offline_runner_does_not_count _____________________
+
+tmp_path = PosixPath('/tmp/pytest-of-ubuntu/pytest-8175/test_an_offline_runner_does_no0')
+
+    def test_an_offline_runner_does_not_count(tmp_path):
+        run = FakeRun({RUNNERS: (0, OFFLINE)})
+>       assert run_stages(context(tmp_path, ScriptedAsk([True, False]), run), [stage()]) == 1
+                                                                               ^^^^^^^
+
+factory/tests/test_setup_runner.py:83: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def stage():
+>       return next(one for one in gs.github_stages() if one.title == "CI runner")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       StopIteration
+
+factory/tests/test_setup_runner.py:25: StopIteration
+___________________ test_online_after_the_steps_checks_again ___________________
+
+tmp_path = PosixPath('/tmp/pytest-of-ubuntu/pytest-8175/test_online_after_the_steps_ch0')
+
+    def test_online_after_the_steps_checks_again(tmp_path):
+        ask = ScriptedAsk([True, True])
+        run = FakeRun({RUNNERS: [(0, NONE), (0, ONLINE)], ("gh", "variable", "set"): (0, "")})
+>       assert run_stages(context(tmp_path, ask, run), [stage()]) == 0
+                                                        ^^^^^^^
+
+factory/tests/test_setup_runner.py:89: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def stage():
+>       return next(one for one in gs.github_stages() if one.title == "CI runner")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       StopIteration
+
+factory/tests/test_setup_runner.py:25: StopIteration
+_______________ test_a_second_run_asks_nothing_for_either_answer _______________
+
+tmp_path = PosixPath('/tmp/pytest-of-ubuntu/pytest-8175/test_a_second_run_asks_nothing0')
+
+    def test_a_second_run_asks_nothing_for_either_answer(tmp_path):
+        ctx = context(tmp_path, ScriptedAsk([False]), FakeRun())
+>       assert run_stages(ctx, [stage()]) == 0
+                                ^^^^^^^
+
+factory/tests/test_setup_runner.py:96: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def stage():
+>       return next(one for one in gs.github_stages() if one.title == "CI runner")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       StopIteration
+
+factory/tests/test_setup_runner.py:25: StopIteration
+___________________ test_a_failed_runner_list_stops_plainly ____________________
+
+tmp_path = PosixPath('/tmp/pytest-of-ubuntu/pytest-8175/test_a_failed_runner_list_stop0')
+
+    def test_a_failed_runner_list_stops_plainly(tmp_path):
+        run = FakeRun({RUNNERS: (1, "HTTP 403\n")})
+        lines: list[str] = []
+>       assert run_stages(context(tmp_path, ScriptedAsk([True]), run, lines), [stage()]) == 2
+                                                                               ^^^^^^^
+
+factory/tests/test_setup_runner.py:118: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def stage():
+>       return next(one for one in gs.github_stages() if one.title == "CI runner")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       StopIteration
+
+factory/tests/test_setup_runner.py:25: StopIteration
+____________________ test_no_command_or_line_holds_a_token _____________________
+
+tmp_path = PosixPath('/tmp/pytest-of-ubuntu/pytest-8175/test_no_command_or_line_holds_0')
+
+    def test_no_command_or_line_holds_a_token(tmp_path):
+        run = FakeRun({RUNNERS: (0, NONE)})
+        lines: list[str] = []
+>       run_stages(context(tmp_path, ScriptedAsk([True, False]), run, lines), [stage()])
+                                                                               ^^^^^^^
+
+factory/tests/test_setup_runner.py:125: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def stage():
+>       return next(one for one in gs.github_stages() if one.title == "CI runner")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       StopIteration
+
+factory/tests/test_setup_runner.py:25: StopIteration
+________________________ test_summary_for_both_answers _________________________
+
+    def test_summary_for_both_answers():
+        own = "\n".join(summary_lines({**BASE, "ci_runner": "self-hosted"}))
+        done, not_yet = own.split("Waiting for you:")[0], own.split("Not set yet:")[1]
+>       assert "CI runs on your own runner (CI_RUNNER=self-hosted)." in done
+E       AssertionError: assert 'CI runs on your own runner (CI_RUNNER=self-hosted).' in 'All set.\nDone:\n  The project demo on GitHub: demo-org/demo, with the set-up issue #1.\n  The first commit (step P12...its first CI run passed.\n  The labels are made, the board is made and the token you made is stored (BOARD_TOKEN).\n\n'
+
+factory/tests/test_setup_runner.py:140: AssertionError
+_____________________ test_add_runner_runs_only_this_stage _____________________
+
+tmp_path = PosixPath('/tmp/pytest-of-ubuntu/pytest-8175/test_add_runner_runs_only_this0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x72dae13df230>
+
+    def test_add_runner_runs_only_this_stage(tmp_path, monkeypatch):
+        seen = []
+        monkeypatch.setattr(setup_main, "run_stages",
+                            lambda ctx, stages: seen.append([s.title for s in stages]) or 0)
+>       assert setup_main.main(["--add", "runner"], ask=ScriptedAsk([]), run=FakeRun()) == 0
+E       AssertionError: assert 2 == 0
+E        +  where 2 = <function main at 0x72dae19a13a0>(['--add', 'runner'], ask=<setup_fakes.ScriptedAsk object at 0x72dae1948e50>, run=<setup_fakes.FakeRun object at 0x72dae1948f50>)
+E        +    where <function main at 0x72dae19a13a0> = setup_main.main
+E        +    and   <setup_fakes.ScriptedAsk object at 0x72dae1948e50> = ScriptedAsk([])
+E        +    and   <setup_fakes.FakeRun object at 0x72dae1948f50> = FakeRun()
+
+factory/tests/test_setup_runner.py:153: AssertionError
+----------------------------- Captured stdout call -----------------------------
+Setting up runner is not built yet. It is on the list in issue #292.
+=========================== short test summary info ============================
+FAILED factory/tests/test_setup_runner.py::test_the_stage_comes_after_the_macos_stage
+FAILED factory/tests/test_setup_runner.py::test_no_keeps_github_runners_and_sets_no_variable
+FAILED factory/tests/test_setup_runner.py::test_yes_with_an_online_runner_sets_the_variable_for_the_repo
+FAILED factory/tests/test_setup_runner.py::test_yes_with_no_runner_prints_steps_and_waits
+FAILED factory/tests/test_setup_runner.py::test_an_offline_runner_does_not_count
+FAILED factory/tests/test_setup_runner.py::test_online_after_the_steps_checks_again
+FAILED factory/tests/test_setup_runner.py::test_a_second_run_asks_nothing_for_either_answer
+FAILED factory/tests/test_setup_runner.py::test_a_failed_runner_list_stops_plainly
+FAILED factory/tests/test_setup_runner.py::test_no_command_or_line_holds_a_token
+FAILED factory/tests/test_setup_runner.py::test_summary_for_both_answers - As...
+FAILED factory/tests/test_setup_runner.py::test_add_runner_runs_only_this_stage
+11 failed in 0.54s

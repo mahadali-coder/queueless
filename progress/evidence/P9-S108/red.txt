@@ -1,0 +1,25 @@
+==================================== ERRORS ====================================
+_________________ ERROR collecting tests/test_setup_github.py __________________
+ImportError while importing test module '/home/ubuntu/elevexai/fs-wt/304/factory/tests/test_setup_github.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+../../../.local/share/uv/python/cpython-3.13.16-linux-x86_64-gnu/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+factory/tests/test_setup_github.py:8: in <module>
+    from setup import github_steps as gs
+E   ImportError: cannot import name 'github_steps' from 'setup' (/home/ubuntu/elevexai/fs-wt/304/factory/setup/__init__.py)
+=========================== short test summary info ============================
+ERROR factory/tests/test_setup_github.py
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+1 error in 0.26s
+
+# Second red: main.py does not run the GitHub stages yet
+E             
+E             At index 0 diff: 'README and docs' != 'GitHub repository'
+E             Use -v to get more diff
+
+factory/tests/test_setup_github.py:420: AssertionError
+=========================== short test summary info ============================
+FAILED factory/tests/test_setup_github.py::test_new_runs_the_github_stages_after_the_local_ones
+1 failed, 17 passed in 2.61s

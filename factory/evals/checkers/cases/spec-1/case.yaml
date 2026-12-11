@@ -1,0 +1,4 @@
+id: spec-1
+kind: spec
+defect: "The length limit of the second acceptance point is not built."
+heldout: false

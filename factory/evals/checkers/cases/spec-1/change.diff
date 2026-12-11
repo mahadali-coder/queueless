@@ -1,0 +1,23 @@
+--- a/app/services/notes.py
++++ b/app/services/notes.py
+@@ -1,5 +1,11 @@
+ from app.db import store
+ 
+ 
++class EmptyTitle(ValueError):
++    pass
++
++
+ def add_note(owner: str, title: str) -> int:
++    if not title.strip():
++        raise EmptyTitle(title)
+     return store.insert(owner, title)
+--- a/tests/test_notes.py
++++ b/tests/test_notes.py
+@@ -9,3 +9,8 @@ def test_add_note_returns_an_id():
+     assert add_note("ann", "milk") > 0
++
++
++def test_an_empty_title_is_refused():
++    with pytest.raises(EmptyTitle):
++        add_note("ann", "   ")

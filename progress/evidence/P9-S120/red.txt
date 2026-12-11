@@ -1,0 +1,48 @@
+== 1. Real-values test, first run (before any fix): the copy of the tree with setup's values
+E             FAILED factory/tests/test_setup_docs.py::test_readme_start_here_names_factory_setup
+E             1 failed, 149 passed, 21 skipped in 52.58s
+FAILED tests/test_project_values.py::test_the_tests_that_read_filled_files_pass_on_a_project
+1 failed, 1 passed in 65.06s (0:01:05)
+
+== 1b. Same test with G's change to test_labels.py reverted (git show 63b3c4a^:factory/tests/test_labels.py), after the README fix
+E             FAILED factory/tests/test_labels.py::test_config_has_queue_settings - Asserti...
+E             1 failed, 148 passed, 22 skipped in 26.71s
+FAILED tests/test_project_values.py::test_the_tests_that_read_filled_files_pass_on_a_project
+1 failed, 1 passed in 39.04s
+
+== 1c. All three test files of G (#321) as they were before it
+E             FAILED factory/tests/test_labels.py::test_config_has_queue_settings - Asserti...
+E             FAILED factory/tests/test_setup_starter_text.py::test_set_codeowners_changes_every_rule_and_no_comment
+E             FAILED factory/tests/test_setup_starter_text.py::test_set_service_owners_changes_owner_and_alert_owner_only
+E             FAILED factory/tests/test_setup_starter_text.py::test_set_service_owner_table_changes_the_two_cells
+E             4 failed, 145 passed, 22 skipped in 26.27s
+FAILED tests/test_project_values.py::test_the_tests_that_read_filled_files_pass_on_a_project
+1 failed, 1 passed in 38.40s
+
+== 2. setup-check on pull requests (before the change)
+E           AssertionError: factory/tests/**
+E           assert 'factory/tests/**' in ['install.sh', 'bootstrap.sh', 'Makefile', 'GNUmakefile', 'makefile', 'factory/factory.mk', ...]
+1 failed, 24 deselected in 0.14s
+
+== 3. Guard (before the change)
+FAILED tests/test_guard_academy.py::test_a_pytest_option_after_the_command_is_not_uvs[uv run --frozen --project factory pytest -q -p no:cacheprovider --rootdir /scratch-area/copy /scratch-area/copy]
+FAILED tests/test_guard_academy.py::test_a_pytest_option_after_the_command_is_not_uvs[uv run --frozen --project factory pytest -q -p no:cacheprovider factory/tests]
+FAILED tests/test_guard_academy.py::test_a_pytest_option_after_the_command_is_not_uvs[uv run --locked --project factory pytest -pno:cacheprovider factory/tests]
+FAILED tests/test_guard_academy.py::test_a_pytest_option_after_the_command_is_not_uvs[uv --project factory run --frozen pytest -p no:cacheprovider]
+FAILED tests/test_guard_academy.py::test_git_in_another_worktree_stays_blocked_and_says_how_to_look[git -C /scratch-area/other-worktree log-GIT_LOCATION_REASON]
+FAILED tests/test_guard_academy.py::test_git_in_another_worktree_stays_blocked_and_says_how_to_look[git --git-dir=/scratch-area/other/.git log-GIT_LOCATION_REASON]
+FAILED tests/test_guard_academy.py::test_git_in_another_worktree_stays_blocked_and_says_how_to_look[git -C /scratch-area/other-worktree commit -m x-GIT_LOCATION_REASON]
+FAILED tests/test_guard_academy.py::test_git_in_another_worktree_stays_blocked_and_says_how_to_look[cd /scratch-area/other-worktree && git log-GIT_AWAY_REASON]
+FAILED tests/test_guard_academy.py::test_git_in_another_worktree_stays_blocked_and_says_how_to_look[cd /scratch-area/other-worktree && git show HEAD-GIT_AWAY_REASON]
+9 failed, 17 passed in 1.21s
+
+== 3c. ai-tool-setup.md: the patch way (before the change)
+E           AssertionError: patch
+E           assert 'patch' in '\n\nThe guard blocks an agent from writing control files (see `AGENTS.md`). When you, a person, want the agent to cha...the same variable (in `env` of `.claude/settings.json`, `.claude/settings.local.json` or `~/.claude/settings.json`).\n'
+1 failed, 25 passed in 3.24s
+
+== 4. routing line (before the change)
+E       AssertionError: not run  routing (8 ms)
+E       assert False
+E        +  where False = <built-in method startswith of str object at 0x72def308bbf0>('not run  routing (optional: no model scorecard yet, see make eval-models) (')
+E        +    where <built-in method startswith of str object at 0x72def308bbf0> = 'not run  routing (8 ms)'.startswith

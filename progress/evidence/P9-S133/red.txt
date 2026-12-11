@@ -1,0 +1,39 @@
+# 1: the setup test in a copy that looks set up; first red run (before the fix)
+E         E       IndexError: list index out of range
+E         factory/tests/test_setup_new_project.py:439: IndexError
+E         FAILED factory/tests/test_setup_new_project.py::test_new_runs_the_machine_stages_then_the_local_ones
+E         1 failed, 15 passed in 1.31s
+FAILED tests/test_project_values.py::test_the_tests_that_call_setup_main_pass_in_a_project_that_is_set_up
+1 failed in 4.12s
+
+# 2: make doctor and the caddy image; first red run (caddy's check prints docker's JSON)
+E                 At index 0 diff: 'caddy@sha256:504a44d7d74bd2bc28a66afc4774912fc21223ca8a67734af1c54ab2f999b489' != '--format'
+E                 Use -v to get more diff
+E                 At index 0 diff: '33.967060949' != '2.11.7'
+E                 Use -v to get more diff
+FAILED tests/test_real_tool_list.py::test_every_image_check_prints_its_own_version_only
+FAILED tests/test_real_tool_list.py::test_doctor_shows_a_pulled_image_with_its_version
+2 failed, 23 passed in 1.28s
+
+# 3: CHANGELOG_RECORD=off; first red run (the rule's line is a warning of lint)
+FAILED tests/test_check_modes.py::test_with_the_changelog_record_off_the_changelog_is_not_run_with_the_reason
+FAILED tests/test_check_modes.py::test_a_changelog_record_value_that_is_not_on_or_off_is_named_in_the_reason
+FAILED tests/test_product_check.py::test_with_the_changelog_record_off_the_rule_is_not_run_and_lint_says_nothing[off]
+FAILED tests/test_product_check.py::test_with_the_changelog_record_off_the_rule_is_not_run_and_lint_says_nothing[None]
+FAILED tests/test_product_check.py::test_a_changelog_record_value_that_is_not_on_or_off_lets_lint_say_nothing
+5 failed, 140 passed in 44.97s
+
+# 4: the check says why the factory's tests run when the base is the starter's main; first red run
+FAILED tests/test_check_factory_tests.py::test_before_the_first_push_the_check_says_the_base_is_the_starter
+FAILED tests/test_check_factory_tests.py::test_on_an_upgrade_branch_the_check_says_the_starter_brings_a_version
+2 failed, 65 passed in 7.77s
+
+# 5: make new-project's Next list and the guide name make setup and ./install.sh; first red run
+FAILED tests/test_new_project.py::test_the_next_steps_start_with_make_setup_for_the_hooks
+FAILED tests/test_new_project.py::test_the_guide_says_what_to_run_before_make_new_project
+2 failed, 2 passed, 141 deselected in 0.88s
+
+# Fix round 1: the note during make new-project's own gate, and its new wording; first red run
+FAILED tests/test_check_factory_tests.py::test_before_the_first_push_the_check_says_the_base_is_the_starter
+FAILED tests/test_check_factory_tests.py::test_during_make_new_project_s_own_gate_the_note_reads_the_working_tree
+2 failed, 66 passed in 37.11s

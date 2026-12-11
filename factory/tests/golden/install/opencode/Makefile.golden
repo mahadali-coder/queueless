@@ -1,0 +1,6 @@
+build:
+	@echo built
+
+# factory layer: begin. Written by factory/install; edit outside this block
+include factory/factory.mk
+# factory layer: end

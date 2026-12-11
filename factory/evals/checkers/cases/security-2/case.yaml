@@ -1,0 +1,4 @@
+id: security-2
+kind: security
+defect: "User text is put straight into an SQL query."
+heldout: false

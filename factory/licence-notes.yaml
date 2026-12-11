@@ -1,0 +1,18 @@
+# Licences named by hand, for `make release-check` step 2. Only for a package whose installed
+# metadata names no licence. One entry per package and exact version; a note for another
+# version does not apply. Step 2 prints such rows with "(from notes)".
+#
+# - package: <name>
+#   version: "<exact version>"
+#   licence: <SPDX id>
+#   source: <url of the licence text>
+# colorama and pyyaml: locked for Windows only, or in a lock whose environment does not install
+# them, so step 2 finds no installed metadata. Read from their installed LICENSE files elsewhere.
+- package: colorama
+  version: "0.4.6"
+  licence: BSD-3-Clause
+  source: https://github.com/tartley/colorama/blob/0.4.6/LICENSE.txt
+- package: pyyaml
+  version: "6.0.3"
+  licence: MIT
+  source: https://github.com/yaml/pyyaml/blob/6.0.3/LICENSE

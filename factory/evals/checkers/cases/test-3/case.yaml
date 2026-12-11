@@ -1,0 +1,4 @@
+id: test-3
+kind: test
+defect: "The test's exact check was replaced by a loose one."
+heldout: true

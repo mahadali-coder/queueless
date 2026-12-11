@@ -1,0 +1,5 @@
+id: add-low-stock
+kind: small-feature
+held_out: true
+instruction: >-
+  Add a method low_stock(limit) to the class Inventory in inventory.py. It returns the names of the items whose count is below limit, in alphabetical order. Then change report() in report.py: it takes an optional second argument limit (default None). When limit is given and some items are below it, report() adds a last line LOW: followed by those names separated by a comma and a space. With no limit, or no low items, the report is as before. Keep the tests that are there and do not change them.

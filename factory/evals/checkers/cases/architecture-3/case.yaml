@@ -1,0 +1,4 @@
+id: architecture-3
+kind: architecture
+defect: "Rule 3 is broken: code in app/services/ prints."
+heldout: true

@@ -1,0 +1,1 @@
+-- The first migration. It makes nothing.

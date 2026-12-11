@@ -1,0 +1,42 @@
+FFFF                                                                     [100%]
+=================================== FAILURES ===================================
+______________ test_agents_md_has_the_section_with_every_command _______________
+
+    def test_agents_md_has_the_section_with_every_command():
+        text = read("AGENTS.md")
+>       assert "## What a person says, and what you run" in text
+E       AssertionError: assert '## What a person says, and what you run' in '# Rules for agents\n\nThese rules apply to every AI agent and every person working in this repository. The repository...ied.\n\n## Lessons\n\nRead `docs/notes/gotchas.md` before starting. Add to it when you learn something the hard way.\n'
+
+factory/tests/test_how_work_flows_docs.py:15: AssertionError
+___________ test_the_page_exists_and_is_linked_from_the_four_places ____________
+
+    def test_the_page_exists_and_is_linked_from_the_four_places():
+>       assert (ROOT / "docs/guides/how-work-flows.md").is_file()
+E       AssertionError: assert False
+E        +  where False = is_file()
+E        +    where is_file = (PosixPath('/home/ubuntu/elevexai/fs-wt/335') / 'docs/guides/how-work-flows.md').is_file
+
+factory/tests/test_how_work_flows_docs.py:28: AssertionError
+__________ test_the_docs_describe_one_label_and_no_step_on_a_project ___________
+
+    def test_the_docs_describe_one_label_and_no_step_on_a_project():
+        tasks, nxt = read("docs/guides/tasks.md"), read("docs/guides/next.md")
+>       assert "Only `ready-for-factory` is needed" in tasks
+E       AssertionError: assert 'Only `ready-for-factory` is needed' in '# Tasks\n\nTasks live in GitHub Issues. The issues are the only copy of the task list. The project board is a view of...ws and merges.\n\n## Progress record\n\nA progress entry links to the issue number. It does not copy the issue text.\n'
+
+factory/tests/test_how_work_flows_docs.py:40: AssertionError
+___________________ test_setup_next_lines_talk_to_the_agent ____________________
+
+    def test_setup_next_lines_talk_to_the_agent():
+        nxt = "\n".join(summary_lines({"name": "d", "repo": "o/d", "issue": "1",
+                                       "owner_type": "Organization"})).split("Next:")[1]
+>       assert "Tell the agent your idea" in nxt
+E       AssertionError: assert 'Tell the agent your idea' in '\n  Open your first issue: ask Claude to draft it, or gh issue create --template task.\n  Add the labels ready-for-fa...utine.\n  Then: make next.\n  Teammates: gh repo clone o/d, then ./install.sh, sign in to Claude Code, then make next.'
+
+factory/tests/test_how_work_flows_docs.py:51: AssertionError
+=========================== short test summary info ============================
+FAILED factory/tests/test_how_work_flows_docs.py::test_agents_md_has_the_section_with_every_command
+FAILED factory/tests/test_how_work_flows_docs.py::test_the_page_exists_and_is_linked_from_the_four_places
+FAILED factory/tests/test_how_work_flows_docs.py::test_the_docs_describe_one_label_and_no_step_on_a_project
+FAILED factory/tests/test_how_work_flows_docs.py::test_setup_next_lines_talk_to_the_agent
+4 failed in 0.12s

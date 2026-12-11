@@ -1,0 +1,4 @@
+id: docs-3
+kind: docs
+defect: "The guide still names the setting NOTES_PAGE_SIZE; the change removes it and fixes a page at 20 notes."
+heldout: true

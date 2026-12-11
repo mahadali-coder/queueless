@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "deny": [
+      "Read(/**/.env)",
+      "Read(/.factory/local.env)",
+      "Read(/**/*.pem)",
+      "Read(/**/*.key)",
+      "Read(/**/*.p12)",
+      "Read(/**/*.pfx)",
+      "Read(/**/id_rsa)",
+      "Read(/**/id_ed25519)",
+      "Read(~/.config/factory/**)",
+      "Read(~/.config/gh/**)",
+      "Read(~/.git-credentials)",
+      "Read(~/.netrc)",
+      "Read(~/.claude/.credentials.json)",
+      "Read(~/.docker/config.json)",
+      "Edit(/**/.env)",
+      "Edit(/.factory/local.env)",
+      "Edit(/**/*.pem)",
+      "Edit(/**/*.key)",
+      "Edit(/**/*.p12)",
+      "Edit(/**/*.pfx)",
+      "Edit(/**/id_rsa)",
+      "Edit(/**/id_ed25519)",
+      "Edit(~/.config/factory/**)",
+      "Edit(~/.config/gh/**)",
+      "Edit(~/.git-credentials)",
+      "Edit(~/.netrc)",
+      "Edit(~/.claude/.credentials.json)",
+      "Edit(~/.docker/config.json)"
+    ]
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/factory/ai-tools/claude-code/hook.sh start",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash|Write|Edit|NotebookEdit|Read|Grep",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/factory/ai-tools/claude-code/hook.sh pre; code=$?; [ \"$code\" -eq 0 ] && exit 0; [ \"$code\" -eq 2 ] || echo \"guard: the hook did not run (exit $code), so the call is blocked. Ask a person.\" >&2; exit 2",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/factory/ai-tools/claude-code/hook.sh post",
+            "timeout": 120
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/factory/ai-tools/claude-code/hook.sh stop",
+            "timeout": 900
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/factory/ai-tools/claude-code/hook.sh prompt",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/factory/ai-tools/claude-code/hook.sh end",
+            "timeout": 60
+          }
+        ]
+      }
+    ]
+  }
+}

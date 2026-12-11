@@ -1,0 +1,300 @@
+name: spec-review
+
+# The spec review of a pull request (issue #347): the spec and docs checkers read the change,
+# and the commit status `factory/spec-review` on the head commit says what they found. Two
+# jobs, split at the rights boundary, as in watch.yml:
+# - `read` reads the code only and holds the model secrets, in one step. It runs main's
+#   spec_review_read.py on the change and never a command of the change, and keeps review.json
+#   (which names the PR and its base branch) as the artifact spec-review-<PR>-<head sha>.
+# - `judge` holds no model secret and may write commit statuses only. It runs main's
+#   spec_review_judge.py with plain python3 on that artifact, the PR's comments (an approver's
+#   override) and main's .factory/config.env, and posts the status.
+# A comment on the PR runs the judge alone, from main's copy, on the newest review of the head.
+# The event is pull_request, never pull_request_target: that one gives secrets to a run that
+# checks out the change. A fork's PR is not read: the judge says a person reviews it.
+# Off until the owner sets the repository variable SPEC_REVIEW_ENABLED to yes: until then
+# nothing runs and no status is posted.
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+  issue_comment:
+    types: [created]
+
+permissions: {}
+
+# One group per PR and per event: a new push stops the review of the older one, and a comment
+# never stops a review (its judge waits for it instead).
+concurrency:
+  group: spec-review-${{ github.event.pull_request.number || github.event.issue.number }}-${{ github.event_name }}
+  cancel-in-progress: true
+
+jobs:
+  read:
+    name: read
+    # Only a PR into the default branch: a PR at the same head into another branch must never
+    # post on that head (ruling C1a). A fork's PR is not read.
+    if: github.event_name == 'pull_request' && vars.SPEC_REVIEW_ENABLED == 'yes' && github.event.pull_request.base.ref == github.event.repository.default_branch && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-24.04' }}
+    container: ubuntu:24.04@sha256:68ee22004a9109b44973313b02ff7b1de250f1de0f5ecb628d73f579aaff33ac
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - name: Install the base tools
+        run: apt-get update && apt-get install -y --no-install-recommends git curl ca-certificates
+
+      # The whole history, so the base commit is there for base...head. No token is kept.
+      - name: The change
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: work
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      # The script, its prompts and its settings come from main, so a change cannot weaken its
+      # own review.
+      - name: The scripts from main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: gate
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+
+      - name: Trust the checked-out folders
+        run: git config --global --add safe.directory '*'
+
+      - name: Install uv
+        working-directory: gate
+        run: |
+          curl -LsSf "https://astral.sh/uv/$(sed -n 's/^UV_VERSION := //p' factory/factory.mk)/install.sh" | sh
+
+      # The source of a `No spec change:` line. Passed as a file, never pasted into a shell line.
+      - name: The PR description
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: printf '%s\n' "$PR_BODY" > "$RUNNER_TEMP/pr-body.txt"
+
+      # The only step with the model secrets. uv runs main's project in main's folder; the
+      # change is only read, through --root.
+      - name: Read the change
+        working-directory: gate
+        env:
+          CHECKER_MODEL_URL: ${{ secrets.CHECKER_MODEL_URL }}
+          CHECKER_MODEL_NAME: ${{ secrets.CHECKER_MODEL_NAME }}
+          CHECKER_MODEL_KEY: ${{ secrets.CHECKER_MODEL_KEY }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          AUTHOR: ${{ github.event.pull_request.user.login }}
+          PR: ${{ github.event.pull_request.number }}
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
+        run: |
+          export PATH="$HOME/.local/bin:$PATH"
+          case "$PR" in ''|*[!0-9]*) echo "::error::not a PR number"; exit 1 ;; esac
+          if [ ! -f factory/scripts/spec_review_read.py ]; then
+            echo "::error title=spec-review::main has no spec_review_read.py yet"
+            exit 1
+          fi
+          uv run --frozen --project factory python factory/scripts/spec_review_read.py \
+            --root ../work --base "$BASE_SHA" --head "$HEAD_SHA" --author "$AUTHOR" \
+            --pr "$PR" --base-ref "$BASE_REF" \
+            --pr-body-file "$RUNNER_TEMP/pr-body.txt" --out "$RUNNER_TEMP/review.json"
+
+      - name: Keep the review
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: spec-review-${{ github.event.pull_request.number }}-${{ github.event.pull_request.head.sha }}
+          path: ${{ runner.temp }}/review.json
+          retention-days: 30
+          if-no-files-found: ignore
+          overwrite: true
+
+  judge:
+    name: judge
+    needs: [read]
+    # After `read`, also when it failed or was skipped (a fork's PR); or alone, on a PR comment.
+    # Only for a PR into the default branch; on a comment, step `pr` checks the base.
+    if: ${{ !cancelled() && vars.SPEC_REVIEW_ENABLED == 'yes' && ((github.event_name == 'pull_request' && github.event.pull_request.base.ref == github.event.repository.default_branch) || (github.event_name == 'issue_comment' && github.event.issue.pull_request)) }}
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-24.04' }}
+    container: ubuntu:24.04@sha256:68ee22004a9109b44973313b02ff7b1de250f1de0f5ecb628d73f579aaff33ac
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      statuses: write
+      pull-requests: read
+      actions: read
+    steps:
+      - name: Install the base tools
+        run: apt-get update && apt-get install -y --no-install-recommends python3 gh git ca-certificates
+
+      - name: The scripts from main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: gate
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+
+      # The head commit, the base branch and whether the head comes from a fork: from the event
+      # on a push, from GitHub on a comment (a comment's event names no commit). The base branch
+      # goes to a file, never to a step output.
+      - name: The pull request
+        id: pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          PR: ${{ github.event.pull_request.number || github.event.issue.number }}
+          EVENT_HEAD: ${{ github.event.pull_request.head.sha }}
+          EVENT_HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          EVENT_BASE_REF: ${{ github.event.pull_request.base.ref }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          case "$PR" in ''|*[!0-9]*) echo "::error::not a PR number"; exit 1 ;; esac
+          if [ "$EVENT" = "pull_request" ]; then
+            head="$EVENT_HEAD" repo="$EVENT_HEAD_REPO" base_ref="$EVENT_BASE_REF"
+          else
+            found=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" --jq '.head.sha + " " + (.head.repo.full_name // "-") + " " + .base.ref')
+            head="${found%% *}" rest="${found#* }"
+            repo="${rest%% *}" base_ref="${rest#* }"
+          fi
+          # A PR into another branch gets no status at all (ruling C1a).
+          if [ "$base_ref" != "$DEFAULT_BRANCH" ]; then
+            echo "::notice title=spec-review::this PR goes into another branch than the default branch: no spec review"
+            echo "skip=yes" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          # Exactly 40 lowercase hex characters: a newline or anything else stops here.
+          case "$head" in ''|*[!0-9a-f]*) echo "::error::the head is not a commit"; exit 1 ;; esac
+          if [ "${#head}" -ne 40 ]; then echo "::error::the head is not a commit"; exit 1; fi
+          printf '%s' "$base_ref" > "$RUNNER_TEMP/base-ref"
+          fork=no
+          if [ "$(printf '%s' "$repo" | tr 'A-Z' 'a-z')" != "$(printf '%s' "$GITHUB_REPOSITORY" | tr 'A-Z' 'a-z')" ]; then
+            fork=yes
+          fi
+          echo "pr=$PR" >> "$GITHUB_OUTPUT"
+          echo "head=$head" >> "$GITHUB_OUTPUT"
+          echo "fork=$fork" >> "$GITHUB_OUTPUT"
+
+      # Which review the judge reads. On a push: this run's own. On a comment: the newest run of
+      # this workflow on a pull_request of this repository for the head whose pull_requests is
+      # exactly this PR into the default branch (spec_review_ci.py trusted-run), and only its
+      # artifact spec-review-<PR>-<head>; while it
+      # still runs, the judge waits for it, up to 20 minutes, and then leaves the status to it.
+      - name: The run of the review
+        id: run
+        if: steps.pr.outputs.skip != 'yes' && steps.pr.outputs.fork != 'yes'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          PR: ${{ steps.pr.outputs.pr }}
+          HEAD: ${{ steps.pr.outputs.head }}
+        run: |
+          if [ "$EVENT" = "pull_request" ]; then
+            echo "from=this" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          runs="$RUNNER_TEMP/review-runs.json"
+          for try in $(seq 1 40); do
+            gh api --paginate "repos/$GITHUB_REPOSITORY/actions/workflows/spec-review.yml/runs?event=pull_request&head_sha=$HEAD&per_page=100" > "$runs"
+            found=$(python3 gate/factory/scripts/spec_review_ci.py trusted-run "$runs" --head "$HEAD" --repo "$GITHUB_REPOSITORY" --pr "$PR" --default-branch "$DEFAULT_BRANCH")
+            id="${found%% *}" status="${found#* }"
+            if [ "$id" = "none" ] || [ "$id" = "untied" ] || [ "$status" = "completed" ]; then break; fi
+            sleep 30
+          done
+          if [ "$id" = "none" ]; then
+            echo "from=none" >> "$GITHUB_OUTPUT"
+          elif [ "$id" = "untied" ]; then
+            echo "from=untied" >> "$GITHUB_OUTPUT"
+          elif [ "$status" = "completed" ]; then
+            echo "from=run" >> "$GITHUB_OUTPUT"
+            echo "id=$id" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice title=spec-review::the review of this commit still runs; it posts the status"
+            echo "from=busy" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: The review, from this run
+        if: steps.pr.outputs.skip != 'yes' && steps.run.outputs.from == 'this'
+        continue-on-error: true
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: spec-review-${{ steps.pr.outputs.pr }}-${{ steps.pr.outputs.head }}
+          path: ${{ runner.temp }}/review
+
+      - name: The review, from the run of the head
+        if: steps.pr.outputs.skip != 'yes' && steps.run.outputs.from == 'run'
+        continue-on-error: true
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: spec-review-${{ steps.pr.outputs.pr }}-${{ steps.pr.outputs.head }}
+          path: ${{ runner.temp }}/review
+          run-id: ${{ steps.run.outputs.id }}
+          github-token: ${{ github.token }}
+
+      # A review run that left no review.json is a failure (the path is given, the file is
+      # missing); no review run yet is pending (no path); runs that none ties to exactly this PR
+      # into the default branch are a failure (--untied). The review must name this PR and its
+      # base branch. pushed-at is the newest pull_request run of the head tied to this PR, so a
+      # head pushed again needs a new override. On a comment,
+      # a head whose spec-review.yml is not main's is a failure: its own run made the review.
+      # A fork PR's own run has a read-only token, so it posts nothing: a comment posts.
+      # Overrides go to the job summary.
+      - name: Judge and post the status
+        if: steps.pr.outputs.skip != 'yes' && steps.run.outputs.from != 'busy'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          PR: ${{ steps.pr.outputs.pr }}
+          HEAD: ${{ steps.pr.outputs.head }}
+          FORK: ${{ steps.pr.outputs.fork }}
+          FROM: ${{ steps.run.outputs.from }}
+        run: |
+          tmp="$RUNNER_TEMP"
+          BASE_REF=$(cat "$tmp/base-ref")
+          gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$PR/comments?per_page=100" > "$tmp/comment-pages.json"
+          python3 gate/factory/scripts/spec_review_ci.py comments "$tmp/comment-pages.json" > "$tmp/comments.json"
+          gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs?event=pull_request&head_sha=$HEAD&per_page=100" > "$tmp/head-runs.json"
+          pushed=$(python3 gate/factory/scripts/spec_review_ci.py pushed-at "$tmp/head-runs.json" --head "$HEAD" --pr "$PR" --default-branch "$DEFAULT_BRANCH" || true)
+          # The description as it is now: a `No spec change:` line added after the push counts.
+          gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" --jq '.body // ""' > "$tmp/pr-body.txt"
+          set -- --comments "$tmp/comments.json" --pushed-at "$pushed" --head "$HEAD" \
+            --pr "$PR" --base-ref "$BASE_REF" --pr-body-file "$tmp/pr-body.txt" \
+            --config gate/.factory/config.env --summary "$GITHUB_STEP_SUMMARY"
+          if [ "$EVENT" = "issue_comment" ]; then
+            if ! gh api -H "Accept: application/vnd.github.raw" \
+                "repos/$GITHUB_REPOSITORY/contents/.github/workflows/spec-review.yml?ref=$HEAD" > "$tmp/head-workflow.yml" \
+              || ! cmp -s "$tmp/head-workflow.yml" gate/.github/workflows/spec-review.yml; then
+              set -- "$@" --workflow-edited
+            fi
+          fi
+          if [ "$FORK" = "yes" ]; then
+            set -- "$@" --fork
+          elif [ "$FROM" = "untied" ]; then
+            set -- "$@" --untied
+          elif [ "$FROM" != "none" ]; then
+            set -- "$tmp/review/review.json" "$@"
+          fi
+          python3 gate/factory/scripts/spec_review_judge.py "$@" > "$tmp/judged.json"
+          python3 gate/factory/scripts/spec_review_ci.py status-body "$tmp/judged.json" \
+            --url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" > "$tmp/status.json"
+          cat "$tmp/status.json"
+          if [ "$FORK" = "yes" ] && [ "$EVENT" = "pull_request" ]; then
+            echo "::notice title=spec-review::a fork PR's own run cannot post the status; a comment on the PR posts it"
+            exit 0
+          fi
+          gh api -X POST "repos/$GITHUB_REPOSITORY/statuses/$HEAD" --input "$tmp/status.json" > /dev/null
+
+      # Any step above that failed (GitHub, a script, the tools) leaves a failure, never no
+      # status: a missing status counts as not passed, but it can sit beside an older success.
+      - name: A broken judge posts failure
+        if: failure() && steps.pr.outputs.head != '' && (steps.pr.outputs.fork != 'yes' || github.event_name == 'issue_comment')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD: ${{ steps.pr.outputs.head }}
+        run: |
+          gh api -X POST "repos/$GITHUB_REPOSITORY/statuses/$HEAD" -f state=failure \
+            -f context=factory/spec-review -f description="the spec review judge failed" \
+            -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" > /dev/null

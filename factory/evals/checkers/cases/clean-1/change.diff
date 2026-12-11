@@ -1,0 +1,23 @@
+--- a/app/services/notes.py
++++ b/app/services/notes.py
+@@ -30,3 +30,11 @@ def note_count(owner: str) -> int:
+     return len(store.titles(owner, archived=False))
++
++
++def pin_note(owner: str, note_id: int) -> None:
++    store.set_pinned(owner, note_id, True)
++
++
++def is_pinned(owner: str, note_id: int) -> bool:
++    return store.get(owner, note_id).pinned
+--- a/tests/test_notes.py
++++ b/tests/test_notes.py
+@@ -36,3 +36,10 @@ def test_note_count():
+     assert note_count("ann") == 1
++
++
++def test_a_note_is_pinned_after_pin_note():
++    note_id = add_note("ann", "milk")
++    assert is_pinned("ann", note_id) is False
++    pin_note("ann", note_id)
++    assert is_pinned("ann", note_id) is True

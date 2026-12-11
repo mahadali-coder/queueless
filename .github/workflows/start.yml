@@ -1,0 +1,26 @@
+name: start
+
+# A push to a branch other than main: the work on an issue has started (`make start`, see
+# docs/guides/issues-and-board.md). This workflow only ends. When it has ended, board.yml runs
+# on its `workflow_run`, from main's copy and with BOARD_TOKEN, and moves the card of the issue
+# that the branch names (`<n>-<short name>`) to In progress.
+#
+# A push runs the branch's own copy of this file, so it must never hold a token: no right, no
+# secret, no checkout. The name `start` is what board.yml waits for: keep it.
+
+on:
+  push:
+    branches-ignore: [main]
+
+permissions: {}
+
+jobs:
+  start:
+    name: start
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-24.04' }}
+    steps:
+      - name: Say which branch was pushed
+        env:
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          echo "start: $BRANCH"

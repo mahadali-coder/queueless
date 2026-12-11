@@ -1,0 +1,6 @@
+Changes
+- login.py: after 5 wrong passwords in 10 minutes the account is locked for 15 minutes
+- login.py: the lock message does not say whether the user name exists
+- settings.py: new settings MAX_TRIES and LOCK_MINUTES
+- test_login.py: tests for the lock and for the message
+Why: someone tried thousands of passwords against one account.

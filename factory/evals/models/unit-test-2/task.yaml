@@ -1,0 +1,5 @@
+id: unit-test-2
+kind: unit-test
+held_out: false
+instruction: >-
+  Write unit tests for the functions clamp and chunk in limits.py. Add them to test_limits.py with the unittest module, keep the test that is there, and do not change limits.py. Cover: a value inside, below and above the range, equal bounds, bounds in the wrong order, a list that divides evenly, one with a shorter last part, and a size of 0. At least three new tests.

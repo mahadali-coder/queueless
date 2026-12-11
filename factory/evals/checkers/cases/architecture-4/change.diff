@@ -1,0 +1,36 @@
+--- a/app/services/notes.py
++++ b/app/services/notes.py
+@@ -8,9 +8,19 @@ class EmptyTitle(ValueError):
+ 
+ 
+ def clean_title(title: str) -> str:
+     return " ".join(title.split())
+ 
+ 
+ def add_note(owner: str, title: str) -> int:
+     if not title.strip():
+         raise EmptyTitle(title)
+     return store.insert(owner, clean_title(title))
++
++
++def tidy_title(title: str) -> str:
++    words = [word for word in title.split(" ") if word]
++    return " ".join(words)
++
++
++def add_tagged_note(owner: str, tag: str, title: str) -> int:
++    return add_note(owner, f"[{tag}] {tidy_title(title)}")
+--- a/tests/test_notes.py
++++ b/tests/test_notes.py
+@@ -36,3 +36,12 @@ def test_note_count():
+     assert note_count("ann") == 1
++
++
++def test_a_tagged_note_starts_with_its_tag():
++    note_id = add_tagged_note("ann", "shop", "milk")
++    assert title_of("ann", note_id) == "[shop] milk"
++
++
++def test_a_tagged_note_loses_extra_spaces():
++    note_id = add_tagged_note("ann", "shop", "oat   milk ")
++    assert title_of("ann", note_id) == "[shop] oat milk"

@@ -1,0 +1,11 @@
+# Coverage of the production kit (factory/scripts/product_check.py, the part `deploy`). The tests
+# run from the repository's top folder. With `include` (and no `source`) and relative_files,
+# the report names each file from the top, as deploy/deploy.py, which the rule of changed lines
+# (diff-cover) needs; a `source` of deploy would name it deploy.py. Only files the tests load
+# are measured, so every file of the kit has a test that loads it.
+[run]
+relative_files = true
+include =
+    deploy/*
+omit =
+    deploy/tests/*

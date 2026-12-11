@@ -1,0 +1,11 @@
+--- a/app/services/notes.py
++++ b/app/services/notes.py
+@@ -4,5 +4,9 @@ from app.db import store
+ 
+ def list_notes(owner: str) -> list[str]:
+-    return store.titles(owner)
++    return store.titles(owner, archived=False)
++
++
++def archive_note(owner: str, note_id: int) -> None:
++    store.set_archived(owner, note_id, True)

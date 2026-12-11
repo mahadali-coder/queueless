@@ -1,0 +1,9 @@
+Real-looking owners/approvers/BILLING set in the worktree; tests as before the fix:
+FAILED factory/tests/test_labels.py::test_config_has_queue_settings - Asserti...
+FAILED factory/tests/test_setup_starter_text.py::test_set_codeowners_changes_every_rule_and_no_comment
+FAILED factory/tests/test_setup_starter_text.py::test_set_service_owners_changes_owner_and_alert_owner_only
+FAILED factory/tests/test_setup_starter_text.py::test_set_service_owner_table_changes_the_two_cells
+FAILED factory/tests/test_setup_starter_text.py::test_get_setting_reads_the_first_uncommented_line
+FAILED factory/tests/test_setup_starter_text.py::test_set_setting_uncomments_below_a_commented_example
+FAILED factory/tests/test_report.py::test_the_starter_ships_both_settings_empty_and_the_guide_names_them
+7 failed, 48 passed in 0.88s

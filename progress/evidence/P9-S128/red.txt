@@ -1,0 +1,437 @@
+.........................................F............FFFFFFFF.......... [ 41%]
+........................................................................ [ 82%]
+.............FFF.FFFFFFFF.F....                                          [100%]
+=================================== FAILURES ===================================
+________________ test_make_next_hands_only_command_line_values _________________
+
+tmp_path = PosixPath('/tmp/pytest-of-ubuntu/pytest-8559/test_make_next_hands_only_comm0')
+
+    def test_make_next_hands_only_command_line_values(tmp_path):
+        import json
+        import os
+        import shutil
+    
+        from make_helpers import copy_makefiles
+        if shutil.which("make") is None:
+            pytest.skip("make is not installed")
+        copy_makefiles(tmp_path)
+        (tmp_path / "show.py").write_text("import json, sys; print(json.dumps(sys.argv[1:]))")
+        env = {k: v for k, v in os.environ.items() if k not in ("MAKEFLAGS", "MAKELEVEL", "MFLAGS")}
+    
+        def make(*words, extra=None):
+            done = subprocess.run(["make", "-s", "next", f"FACTORY_RUN=python3 {tmp_path / 'show.py'}",
+                                   *words], cwd=tmp_path, capture_output=True, text=True,
+                                  env={**env, **(extra or {})}, check=False)
+            assert done.returncode == 0, done.stderr
+            return json.loads(done.stdout.splitlines()[-1])
+        script = "factory/scripts/next_task.py"
+>       assert make()[1:] == [script, "--why=", "--free=", "--n=", "--show-help="]
+E       AssertionError: assert ['factory/scr...--show-help='] == ['factory/scr...--show-help=']
+E         
+E         At index 3 diff: '--show-help=' != '--n='
+E         Right contains one more item: '--show-help='
+E         Use -v to get more diff
+
+factory/tests/test_next_task.py:704: AssertionError
+________________________ test_n_offers_only_that_issue _________________________
+
+reader = <test_next_task.Reader object at 0x78f809e7ce10>
+root = PosixPath('/tmp/pytest-of-ubuntu/pytest-8559/test_n_offers_only_that_issue0/project')
+capsys = <_pytest.capture.CaptureFixture object at 0x78f809e7d3b0>
+
+    def test_n_offers_only_that_issue(reader, root, capsys):
+        reader.add(make_issue(7))
+        reader.add(make_issue(8), approved("21"))
+        ask = answers(False)
+>       code, run = _next_n(reader, root, 8, ask)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+factory/tests/test_next_task.py:847: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+factory/tests/test_next_task.py:839: in _next_n
+    return next_task.main(["--n", str(n)], run=run, reader=reader, ask=ask or answers(False),
+factory/scripts/next_task.py:542: in main
+    args = parser.parse_args(argv)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+../../../.local/share/uv/python/cpython-3.13.16-linux-x86_64-gnu/lib/python3.13/argparse.py:1930: in parse_args
+    self.error(msg)
+../../../.local/share/uv/python/cpython-3.13.16-linux-x86_64-gnu/lib/python3.13/argparse.py:2686: in error
+    self.exit(2, _('%(prog)s: error: %(message)s\n') % args)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = ArgumentParser(prog='make next', usage=None, description="`make next`: take the next approved task (Package A design 3...<reason>`.\n", formatter_class=<class 'argparse.RawDescriptionHelpFormatter'>, conflict_handler='error', add_help=True)
+status = 2, message = 'make next: error: unrecognized arguments: --n 8\n'
+
+    def exit(self, status=0, message=None):
+        if message:
+            self._print_message(message, _sys.stderr)
+>       _sys.exit(status)
+E       SystemExit: 2
+
+../../../.local/share/uv/python/cpython-3.13.16-linux-x86_64-gnu/lib/python3.13/argparse.py:2673: SystemExit
+----------------------------- Captured stderr call -----------------------------
+usage: make next [-h] [--why WHY] [--free FREE] [--show-help SHOW_HELP]
+make next: error: unrecognized arguments: --n 8
+____ test_n_for_an_issue_that_is_not_offered_prints_the_reason_and_exits_2 _____
+
+reader = <test_next_task.Reader object at 0x78f809e7cff0>
+root = PosixPath('/tmp/pytest-of-ubuntu/pytest-8559/test_n_for_an_issue_that_is_no0/project')
+capsys = <_pytest.capture.CaptureFixture object at 0x78f809e7d1d0>
+
+    def test_n_for_an_issue_that_is_not_offered_prints_the_reason_and_exits_2(reader, root, capsys):
+        reader.add(make_issue(7, labels=("ready-for-factory", "judgment", "risk-low")))
+        ask = answers(True)
+>       code, run = _next_n(reader, root, 7, ask)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+factory/tests/test_next_task.py:857: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+factory/tests/test_next_task.py:839: in _next_n
+    return next_task.main(["--n", str(n)], run=run, reader=reader, ask=ask or answers(False),
+factory/scripts/next_task.py:542: in main
+    args = parser.parse_args(argv)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+../../../.local/share/uv/python/cpython-3.13.16-linux-x86_64-gnu/lib/python3.13/argparse.py:1930: in parse_args
+    self.error(msg)
+../../../.local/share/uv/python/cpython-3.13.16-linux-x86_64-gnu/lib/python3.13/argparse.py:2686: in error
+    self.exit(2, _('%(prog)s: error: %(message)s\n') % args)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = ArgumentParser(prog='make next', usage=None, description="`make next`: take the next approved task (Package A design 3...<reason>`.\n", formatter_class=<class 'argparse.RawDescriptionHelpFormatter'>, conflict_handler='error', add_help=True)
+status = 2, message = 'make next: error: unrecognized arguments: --n 7\n'
+
+    def exit(self, status=0, message=None):
+        if message:
+            self._print_message(message, _sys.stderr)
+>       _sys.exit(status)
+E       SystemExit: 2
+
+../../../.local/share/uv/python/cpython-3.13.16-linux-x86_64-gnu/lib/python3.13/argparse.py:2673: SystemExit
+----------------------------- Captured stderr call -----------------------------
+usage: make next [-h] [--why WHY] [--free FREE] [--show-help SHOW_HELP]
+make next: error: unrecognized arguments: --n 7
+_________________ test_n_for_a_closed_or_unknown_issue_exits_2 _________________
+
+reader = <test_next_task.Reader object at 0x78f809e7d130>
+root = PosixPath('/tmp/pytest-of-ubuntu/pytest-8559/test_n_for_a_closed_or_unknown0/project')
+capsys = <_pytest.capture.CaptureFixture object at 0x78f80a408dd0>
+
+    def test_n_for_a_closed_or_unknown_issue_exits_2(reader, root, capsys):
+        closed = make_issue(7)
+        closed["state"] = "closed"
+        reader.add(closed)
+        reader.issues[7]["labels"] = []                       # a closed issue is not read as ready
+>       code, _ = _next_n(reader, root, 7)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^
+
+factory/tests/test_next_task.py:869: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+factory/tests/test_next_task.py:839: in _next_n
+    return next_task.main(["--n", str(n)], run=run, reader=reader, ask=ask or answers(False),
+factory/scripts/next_task.py:542: in main
+    args = parser.parse_args(argv)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+../../../.local/share/uv/python/cpython-3.13.16-linux-x86_64-gnu/lib/python3.13/argparse.py:1930: in parse_args
+    self.error(msg)
+../../../.local/share/uv/python/cpython-3.13.16-linux-x86_64-gnu/lib/python3.13/argparse.py:2686: in error
+    self.exit(2, _('%(prog)s: error: %(message)s\n') % args)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = ArgumentParser(prog='make next', usage=None, description="`make next`: take the next approved task (Package A design 3...<reason>`.\n", formatter_class=<class 'argparse.RawDescriptionHelpFormatter'>, conflict_handler='error', add_help=True)
+status = 2, message = 'make next: error: unrecognized arguments: --n 7\n'
+
+    def exit(self, status=0, message=None):
+        if message:
+            self._print_message(message, _sys.stderr)
+>       _sys.exit(status)
+E       SystemExit: 2
+
+../../../.local/share/uv/python/cpython-3.13.16-linux-x86_64-gnu/lib/python3.13/argparse.py:2673: SystemExit
+----------------------------- Captured stderr call -----------------------------
+usage: make next [-h] [--why WHY] [--free FREE] [--show-help SHOW_HELP]
+make next: error: unrecognized arguments: --n 7
+_________________________ test_n_takes_the_issue_on_y __________________________
+
+reader = <test_next_task.Reader object at 0x78f809e7df90>
+root = PosixPath('/tmp/pytest-of-ubuntu/pytest-8559/test_n_takes_the_issue_on_y0/project')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x78f809e6bb60>
+capsys = <_pytest.capture.CaptureFixture object at 0x78f809ffdad0>
+
+    def test_n_takes_the_issue_on_y(reader, root, monkeypatch, capsys):
+        reader.add(make_issue(7))
+        reader.add(make_issue(8), approved("21"))
+        started = []
+        monkeypatch.setattr(start_work, "start", lambda *a, **k: started.append(a) or "8-task-8")
+        run = Run().on("gh api user", (0, "approver-a\n"))
+>       code, _ = _next_n(reader, root, 8, answers(True), run)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+factory/tests/test_next_task.py:883: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+factory/tests/test_next_task.py:839: in _next_n
+    return next_task.main(["--n", str(n)], run=run, reader=reader, ask=ask or answers(False),
+factory/scripts/next_task.py:542: in main
+    args = parser.parse_args(argv)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+../../../.local/share/uv/python/cpython-3.13.16-linux-x86_64-gnu/lib/python3.13/argparse.py:1930: in parse_args
+    self.error(msg)
+../../../.local/share/uv/python/cpython-3.13.16-linux-x86_64-gnu/lib/python3.13/argparse.py:2686: in error
+    self.exit(2, _('%(prog)s: error: %(message)s\n') % args)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = ArgumentParser(prog='make next', usage=None, description="`make next`: take the next approved task (Package A design 3...<reason>`.\n", formatter_class=<class 'argparse.RawDescriptionHelpFormatter'>, conflict_handler='error', add_help=True)
+status = 2, message = 'make next: error: unrecognized arguments: --n 8\n'
+
+    def exit(self, status=0, message=None):
+        if message:
+            self._print_message(message, _sys.stderr)
+>       _sys.exit(status)
+E       SystemExit: 2
+
+../../../.local/share/uv/python/cpython-3.13.16-linux-x86_64-gnu/lib/python3.13/argparse.py:2673: SystemExit
+----------------------------- Captured stderr call -----------------------------
+usage: make next [-h] [--why WHY] [--free FREE] [--show-help SHOW_HELP]
+make next: error: unrecognized arguments: --n 8
+___________________________ test_n_must_be_a_number ____________________________
+
+root = PosixPath('/tmp/pytest-of-ubuntu/pytest-8559/test_n_must_be_a_number0/project')
+capsys = <_pytest.capture.CaptureFixture object at 0x78f809b9ff50>
+
+    def test_n_must_be_a_number(root, capsys):
+>       code = next_task.main(["--n", "abc"], run=Run(), reader=Reader(), ask=answers(), root=root,
+                              which=lambda name: "/bin/x", repo=REPO)
+
+factory/tests/test_next_task.py:890: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+factory/scripts/next_task.py:542: in main
+    args = parser.parse_args(argv)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+../../../.local/share/uv/python/cpython-3.13.16-linux-x86_64-gnu/lib/python3.13/argparse.py:1930: in parse_args
+    self.error(msg)
+../../../.local/share/uv/python/cpython-3.13.16-linux-x86_64-gnu/lib/python3.13/argparse.py:2686: in error
+    self.exit(2, _('%(prog)s: error: %(message)s\n') % args)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = ArgumentParser(prog='make next', usage=None, description="`make next`: take the next approved task (Package A design 3...<reason>`.\n", formatter_class=<class 'argparse.RawDescriptionHelpFormatter'>, conflict_handler='error', add_help=True)
+status = 2, message = 'make next: error: unrecognized arguments: --n abc\n'
+
+    def exit(self, status=0, message=None):
+        if message:
+            self._print_message(message, _sys.stderr)
+>       _sys.exit(status)
+E       SystemExit: 2
+
+../../../.local/share/uv/python/cpython-3.13.16-linux-x86_64-gnu/lib/python3.13/argparse.py:2673: SystemExit
+----------------------------- Captured stderr call -----------------------------
+usage: make next [-h] [--why WHY] [--free FREE] [--show-help SHOW_HELP]
+make next: error: unrecognized arguments: --n abc
+____________________________ test_n_is_in_the_usage ____________________________
+
+capsys = <_pytest.capture.CaptureFixture object at 0x78f809f318d0>
+
+    def test_n_is_in_the_usage(capsys):
+        with pytest.raises(SystemExit):
+            next_task.main(["--help"])
+>       assert "make next N=<n>" in capsys.readouterr().out
+E       assert 'make next N=<n>' in 'usage: make next [-h] [--why WHY] [--free FREE] [--show-help SHOW_HELP]\n\n`make next`: take the next approved task (...e FREE           <n>: give issue n back\n  --show-help SHOW_HELP\n                        any value: print this text\n'
+E        +  where 'usage: make next [-h] [--why WHY] [--free FREE] [--show-help SHOW_HELP]\n\n`make next`: take the next approved task (...e FREE           <n>: give issue n back\n  --show-help SHOW_HELP\n                        any value: print this text\n' = CaptureResult(out="usage: make next [-h] [--why WHY] [--free FREE] [--show-help SHOW_HELP]\n\n`make next`: take the ne...        <n>: give issue n back\n  --show-help SHOW_HELP\n                        any value: print this text\n", err='').out
+E        +    where CaptureResult(out="usage: make next [-h] [--why WHY] [--free FREE] [--show-help SHOW_HELP]\n\n`make next`: take the ne...        <n>: give issue n back\n  --show-help SHOW_HELP\n                        any value: print this text\n", err='') = readouterr()
+E        +      where readouterr = <_pytest.capture.CaptureFixture object at 0x78f809f318d0>.readouterr
+
+factory/tests/test_next_task.py:898: AssertionError
+_____________ test_only_ready_for_factory_is_shown_as_a_build_step _____________
+
+reader = <test_next_task.Reader object at 0x78f809e7def0>
+
+    def test_only_ready_for_factory_is_shown_as_a_build_step(reader):
+        reader.add(make_issue(7, labels=("ready-for-factory",)), READY_ONLY)
+        chosen = next_task.offer(reader, CFG, REPO, answers(True), viewer="approver-a")
+>       assert chosen is not None and chosen.step == "build"
+E       assert (None is not None)
+
+factory/tests/test_next_task.py:904: AssertionError
+----------------------------- Captured stdout call -----------------------------
+no more ready issues (make next WHY=yes says why the others wait)
+_______________________ test_a_project_task_has_no_step ________________________
+
+reader = <test_next_task.Reader object at 0x78f809e7efd0>
+tmp_path = PosixPath('/tmp/pytest-of-ubuntu/pytest-8559/test_a_project_task_has_no_ste0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x78f80a325550>
+
+    def test_a_project_task_has_no_step(reader, tmp_path, monkeypatch):
+        body = BODY.replace("Step: P1-S{n}", "")
+        reader.add(make_issue(7, body=body))
+        chosen = next_task.offer(reader, PROJECT, REPO, answers(True), viewer="approver-a")
+>       assert chosen is not None and chosen.step_id is None
+E       assert (None is not None)
+
+factory/tests/test_next_task.py:911: AssertionError
+----------------------------- Captured stdout call -----------------------------
+no more ready issues (make next WHY=yes says why the others wait)
+________ test_only_ready_for_factory_is_offered_as_routine_and_risk_low ________
+
+    def test_only_ready_for_factory_is_offered_as_routine_and_risk_low():
+        verdict = check(issue(labels=("ready-for-factory",)), FakeReader(timeline=READY_ONLY))
+>       assert verdict.ready and verdict.step == "build"
+E       AssertionError: assert (False)
+E        +  where False = Verdict(ready=False, reason='not labelled `routine`', step=None, approved_by=None, approved_at=None, step_id=None, done_command=None, spec_comment_id=None, issue=7, from_production=False).ready
+
+factory/tests/test_next_readiness.py:646: AssertionError
+________ test_no_risk_label_is_risk_low_and_checked_against_queue_risks ________
+
+    def test_no_risk_label_is_risk_low_and_checked_against_queue_risks():
+        only_medium = QueueConfig.from_env_text("QUEUE_APPROVERS=approver-a\nQUEUE_RISKS=risk-medium\n"
+                                                "STEP_RECORD=on\n")
+        verdict = check(issue(labels=("ready-for-factory",)), FakeReader(timeline=READY_ONLY),
+                        cfg=only_medium)
+>       assert not verdict.ready and verdict.reason == "`risk-low` is not in QUEUE_RISKS"
+E       AssertionError: assert (not False and 'not labelled `routine`' == '`risk-low` i...n QUEUE_RISKS'
+E        +  where False = Verdict(ready=False, reason='not labelled `routine`', step=None, approved_by=None, approved_at=None, step_id=None, done_command=None, spec_comment_id=None, issue=7, from_production=False).ready
+E         
+E         - `risk-low` is not in QUEUE_RISKS
+E         + not labelled `routine`)
+
+factory/tests/test_next_readiness.py:654: AssertionError
+_________ test_a_risk_high_label_is_not_offered_with_the_default_risks _________
+
+    def test_a_risk_high_label_is_not_offered_with_the_default_risks():
+        verdict = check(issue(labels=("ready-for-factory", "risk-high")),
+                        FakeReader(timeline=READY_ONLY))
+>       assert not verdict.ready and verdict.reason == "`risk-high` is not in QUEUE_RISKS"
+E       AssertionError: assert (not False and 'not labelled `routine`' == '`risk-high` ...n QUEUE_RISKS'
+E        +  where False = Verdict(ready=False, reason='not labelled `routine`', step=None, approved_by=None, approved_at=None, step_id=None, done_command=None, spec_comment_id=None, issue=7, from_production=False).ready
+E         
+E         - `risk-high` is not in QUEUE_RISKS
+E         + not labelled `routine`)
+
+factory/tests/test_next_readiness.py:660: AssertionError
+______ test_a_kind_label_added_after_approval_by_a_non_approver_stops_it _______
+
+    def test_a_kind_label_added_after_approval_by_a_non_approver_stops_it():
+        timeline = [*READY_ONLY, ev("labeled", "routine", actor="other-a",
+                                    at="2026-10-20T10:05:00Z")]
+        verdict = check(issue(labels=("ready-for-factory", "routine")), FakeReader(timeline=timeline))
+        assert not verdict.ready
+>       assert verdict.reason == ("label `routine` changed by a non-approver: "
+                                  "an approver sets the labels again")
+E       AssertionError: assert '`routine` wa...sets it again' == 'label `routi... labels again'
+E         
+E         - label `routine` changed by a non-approver: an approver sets the labels again
+E         + `routine` was not set by an approver: an approver sets it again
+
+factory/tests/test_next_readiness.py:674: AssertionError
+______ test_a_risk_label_added_after_approval_by_a_non_approver_stops_it _______
+
+    def test_a_risk_label_added_after_approval_by_a_non_approver_stops_it():
+        timeline = [*READY_ONLY, ev("labeled", "risk-low", actor="other-a",
+                                    at="2026-10-20T10:05:00Z")]
+        verdict = check(issue(labels=("ready-for-factory", "risk-low")),
+                        FakeReader(timeline=timeline))
+>       assert not verdict.ready and "changed by a non-approver" in verdict.reason
+E       AssertionError: assert (not False and 'changed by a non-approver' in 'not labelled `routine`')
+E        +  where False = Verdict(ready=False, reason='not labelled `routine`', step=None, approved_by=None, approved_at=None, step_id=None, done_command=None, spec_comment_id=None, issue=7, from_production=False).ready
+E        +  and   'not labelled `routine`' = Verdict(ready=False, reason='not labelled `routine`', step=None, approved_by=None, approved_at=None, step_id=None, done_command=None, spec_comment_id=None, issue=7, from_production=False).reason
+
+factory/tests/test_next_readiness.py:683: AssertionError
+_ test_kind_and_risk_labels_added_before_approval_by_a_non_approver_are_accepted _
+
+    def test_kind_and_risk_labels_added_before_approval_by_a_non_approver_are_accepted():
+        timeline = [ev("labeled", "routine", actor="other-a", at="2026-10-20T09:00:00Z"),
+                    ev("labeled", "risk-low", actor="other-a", at="2026-10-20T09:01:00Z"),
+                    *READY_ONLY]
+        verdict = check(issue(), FakeReader(timeline=timeline))
+>       assert verdict.ready
+E       AssertionError: assert False
+E        +  where False = Verdict(ready=False, reason='`routine` was not set by an approver: an approver sets it again', step=None, approved_by=None, approved_at=None, step_id=None, done_command=None, spec_comment_id=None, issue=7, from_production=False).ready
+
+factory/tests/test_next_readiness.py:691: AssertionError
+______________ test_ready_for_factory_must_be_set_by_an_approver _______________
+
+    def test_ready_for_factory_must_be_set_by_an_approver():
+        verdict = check(issue(labels=("ready-for-factory",)),
+                        FakeReader(timeline=[ev("labeled", "ready-for-factory", actor="other-a")]))
+        assert not verdict.ready
+>       assert verdict.reason == ("`ready-for-factory` was not set by an approver: "
+                                  "an approver sets it again")
+E       AssertionError: assert 'not labelled `routine`' == '`ready-for-f...sets it again'
+E         
+E         - `ready-for-factory` was not set by an approver: an approver sets it again
+E         + not labelled `routine`
+
+factory/tests/test_next_readiness.py:698: AssertionError
+____________ test_the_cut_off_is_the_ready_event_not_a_later_label _____________
+
+    def test_the_cut_off_is_the_ready_event_not_a_later_label():
+        # The body was edited after ready-for-factory but before a later routine label: still stops.
+        timeline = [*READY_ONLY, ev("labeled", "routine", at="2026-10-20T10:30:00Z")]
+        verdict = check(issue(), FakeReader(timeline=timeline, edited="2026-10-20T10:10:00Z"))
+>       assert not verdict.ready and verdict.reason.startswith("edited after approval")
+E       AssertionError: assert (not True)
+E        +  where True = Verdict(ready=True, reason='ready', step='build', approved_by='approver-a', approved_at='2026-10-20T10:30:00Z', step_id='P1-S1', done_command='make test', spec_comment_id=None, issue=7, from_production=False).ready
+
+factory/tests/test_next_readiness.py:706: AssertionError
+_________________ test_spec_approved_does_not_move_the_cut_off _________________
+
+    def test_spec_approved_does_not_move_the_cut_off():
+        timeline = [*READY_ONLY, ev("labeled", "spec-first", at="2026-10-20T10:01:00Z"),
+                    ev("labeled", "spec-approved", at="2026-10-22T10:00:00Z")]
+        verdict = check(spec_issue(), FakeReader(timeline=timeline, edited="2026-10-21T09:00:00Z",
+                                                 comments=[comment(11)]))
+>       assert not verdict.ready and verdict.reason.startswith("edited after approval")
+E       AssertionError: assert (not False and False)
+E        +  where False = Verdict(ready=False, reason='`routine` has no labeled event: the timeline does not add up', step=None, approved_by=None, approved_at=None, step_id=None, done_command=None, spec_comment_id=None, issue=7, from_production=False).ready
+E        +  and   False = <built-in method startswith of str object at 0x78f80a4bc500>('edited after approval')
+E        +    where <built-in method startswith of str object at 0x78f80a4bc500> = '`routine` has no labeled event: the timeline does not add up'.startswith
+E        +      where '`routine` has no labeled event: the timeline does not add up' = Verdict(ready=False, reason='`routine` has no labeled event: the timeline does not add up', step=None, approved_by=None, approved_at=None, step_id=None, done_command=None, spec_comment_id=None, issue=7, from_production=False).reason
+
+factory/tests/test_next_readiness.py:718: AssertionError
+_______ test_without_step_record_no_step_line_is_needed_and_step_is_none _______
+
+    def test_without_step_record_no_step_line_is_needed_and_step_is_none():
+        body = BODY.replace("Step: P1-S1", "")
+        verdict = check(issue(body=body), cfg=PROJECT)
+>       assert verdict.ready and verdict.step_id is None
+E       AssertionError: assert (False)
+E        +  where False = Verdict(ready=False, reason='no Step: line', step=None, approved_by=None, approved_at=None, step_id=None, done_command=None, spec_comment_id=None, issue=7, from_production=False).ready
+
+factory/tests/test_next_readiness.py:726: AssertionError
+____________ test_without_step_record_a_done_step_is_not_looked_up _____________
+
+    def test_without_step_record_a_done_step_is_not_looked_up():
+        verdict = check(reader=FakeReader(index="P1-S1\n"), cfg=PROJECT)
+>       assert verdict.ready and verdict.step_id is None
+E       AssertionError: assert (False)
+E        +  where False = Verdict(ready=False, reason='step P1-S1 is already done on main', step=None, approved_by=None, approved_at=None, step_id=None, done_command=None, spec_comment_id=None, issue=7, from_production=False).ready
+
+factory/tests/test_next_readiness.py:731: AssertionError
+________________ test_step_record_off_is_read_from_the_settings ________________
+
+    def test_step_record_off_is_read_from_the_settings():
+>       assert not PROJECT.step_record
+                   ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'QueueConfig' object has no attribute 'step_record'
+
+factory/tests/test_next_readiness.py:740: AttributeError
+=========================== short test summary info ============================
+FAILED factory/tests/test_next_task.py::test_make_next_hands_only_command_line_values
+FAILED factory/tests/test_next_task.py::test_n_offers_only_that_issue - Syste...
+FAILED factory/tests/test_next_task.py::test_n_for_an_issue_that_is_not_offered_prints_the_reason_and_exits_2
+FAILED factory/tests/test_next_task.py::test_n_for_a_closed_or_unknown_issue_exits_2
+FAILED factory/tests/test_next_task.py::test_n_takes_the_issue_on_y - SystemE...
+FAILED factory/tests/test_next_task.py::test_n_must_be_a_number - SystemExit: 2
+FAILED factory/tests/test_next_task.py::test_n_is_in_the_usage - assert 'make...
+FAILED factory/tests/test_next_task.py::test_only_ready_for_factory_is_shown_as_a_build_step
+FAILED factory/tests/test_next_task.py::test_a_project_task_has_no_step - ass...
+FAILED factory/tests/test_next_readiness.py::test_only_ready_for_factory_is_offered_as_routine_and_risk_low
+FAILED factory/tests/test_next_readiness.py::test_no_risk_label_is_risk_low_and_checked_against_queue_risks
+FAILED factory/tests/test_next_readiness.py::test_a_risk_high_label_is_not_offered_with_the_default_risks
+FAILED factory/tests/test_next_readiness.py::test_a_kind_label_added_after_approval_by_a_non_approver_stops_it
+FAILED factory/tests/test_next_readiness.py::test_a_risk_label_added_after_approval_by_a_non_approver_stops_it
+FAILED factory/tests/test_next_readiness.py::test_kind_and_risk_labels_added_before_approval_by_a_non_approver_are_accepted
+FAILED factory/tests/test_next_readiness.py::test_ready_for_factory_must_be_set_by_an_approver
+FAILED factory/tests/test_next_readiness.py::test_the_cut_off_is_the_ready_event_not_a_later_label
+FAILED factory/tests/test_next_readiness.py::test_spec_approved_does_not_move_the_cut_off
+FAILED factory/tests/test_next_readiness.py::test_without_step_record_no_step_line_is_needed_and_step_is_none
+FAILED factory/tests/test_next_readiness.py::test_without_step_record_a_done_step_is_not_looked_up
+FAILED factory/tests/test_next_readiness.py::test_step_record_off_is_read_from_the_settings
+21 failed, 154 passed in 2.46s

@@ -1,0 +1,173 @@
+............FFF.F..................................................FFF.. [ 97%]
+..                                                                       [100%]
+=================================== FAILURES ===================================
+_ test_the_build_prompt_asks_for_step_and_changelog_files_only_when_the_task_file_says_so _
+
+    def test_the_build_prompt_asks_for_step_and_changelog_files_only_when_the_task_file_says_so():
+        build = (ROOT / "factory" / "next" / "build-prompt.md").read_text()
+>       assert "{if STEP_RECORD}" in build and "{if CHANGELOG_RECORD}" in build
+E       assert ('{if STEP_RECORD}' in "You build one task of this repository: issue #{issue}. A person started this run with `make next` and watches it.\n\n...nt, link that spec comment and copy its acceptance points into the body.\n9. Print the pull request's link and stop.\n")
+
+factory/tests/test_next_task.py:364: AssertionError
+_ test_the_rendered_build_prompt_has_no_step_and_no_changelog_when_both_are_off _
+
+reader = <test_next_task.Reader object at 0x7e66892282f0>
+
+    def test_the_rendered_build_prompt_has_no_step_and_no_changelog_when_both_are_off(reader):
+        # Issue #333: a project keeps no step record; the prompt must not name a step at all.
+        reader.add(make_issue(7))
+        chosen = next_task.offer(reader, CFG, REPO, answers(True), viewer="approver-a")
+        task = Path("/w/.factory/next/issue-7.md")
+        for records in (None, {"STEP_RECORD": "off", "CHANGELOG_RECORD": "off"}):
+>           text = next_task.prompt_text("build", chosen, task, records)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           TypeError: prompt_text() takes 3 positional arguments but 4 were given
+
+factory/tests/test_next_task.py:377: TypeError
+----------------------------- Captured stdout call -----------------------------
+#7 Task 7
+  labels: ready-for-factory, risk-low, routine
+  step: P1-S7   build step
+  done command: make test
+  --- the issue, as written ---
+  | ## What to build
+  | 
+  | A small thing.
+  | 
+  | ## How we know it is done
+  | 
+  | `make test`
+  | 
+  | Step: P1-S7
+0 more ready, 0 skipped (make next WHY=yes says why)
+________ test_the_rendered_build_prompt_asks_for_each_record_that_is_on ________
+
+reader = <test_next_task.Reader object at 0x7e66891dcf30>
+
+    def test_the_rendered_build_prompt_asks_for_each_record_that_is_on(reader):
+        reader.add(make_issue(7))
+        chosen = next_task.offer(reader, CFG, REPO, answers(True), viewer="approver-a")
+        task = Path("/w/.factory/next/issue-7.md")
+>       both = next_task.prompt_text("build", chosen, task, {"STEP_RECORD": "on",
+                                                             "CHANGELOG_RECORD": "on"})
+E       TypeError: prompt_text() takes 3 positional arguments but 4 were given
+
+factory/tests/test_next_task.py:390: TypeError
+----------------------------- Captured stdout call -----------------------------
+#7 Task 7
+  labels: ready-for-factory, risk-low, routine
+  step: P1-S7   build step
+  done command: make test
+  --- the issue, as written ---
+  | ## What to build
+  | 
+  | A small thing.
+  | 
+  | ## How we know it is done
+  | 
+  | `make test`
+  | 
+  | Step: P1-S7
+0 more ready, 0 skipped (make next WHY=yes says why)
+_______________ test_with_no_step_record_the_start_gets_no_step ________________
+
+reader = <test_next_task.Reader object at 0x7e6689abf4d0>
+tmp_path = PosixPath('/tmp/pytest-of-ubuntu/pytest-8699/test_with_no_step_record_the_s0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7e668921fbb0>
+
+    def test_with_no_step_record_the_start_gets_no_step(reader, tmp_path, monkeypatch):
+        reader.add(make_issue(7))
+        chosen = next_task.offer(reader, CFG, REPO, answers(True), viewer="approver-a")
+        issue, verdict, spec = next_task.recheck(reader, CFG, REPO, chosen, viewer="approver-a")
+        starts = []
+        monkeypatch.setattr(start_work, "start", lambda *a, **k: starts.append(a) or "7-task-7")
+        next_task.run_build(verdict, tmp_path, Run(), issue, spec, environ={})
+>       assert starts[0][3] is None
+E       AssertionError: assert 'P1-S7' is None
+
+factory/tests/test_next_task.py:425: AssertionError
+----------------------------- Captured stdout call -----------------------------
+#7 Task 7
+  labels: ready-for-factory, risk-low, routine
+  step: P1-S7   build step
+  done command: make test
+  --- the issue, as written ---
+  | ## What to build
+  | 
+  | A small thing.
+  | 
+  | ## How we know it is done
+  | 
+  | `make test`
+  | 
+  | Step: P1-S7
+0 more ready, 0 skipped (make next WHY=yes says why)
+_________ test_the_reader_gives_on_only_for_on[STEP_RECORD=yes\n-off] __________
+
+tmp_path = PosixPath('/tmp/pytest-of-ubuntu/pytest-8699/test_the_reader_gives_on_only_2')
+text = 'STEP_RECORD=yes\n', expected = 'off'
+
+    @pytest.mark.parametrize("text, expected", [
+        ("STEP_RECORD=on\n", "on"), ("STEP_RECORD=off\n", "off"), ("STEP_RECORD=yes\n", "off"),
+        ("STEP_RECORD=onn\n", "off"), ("STEP_RECORD=ON\n", "off"), ("", "off"),
+        ("STEP_RECORD='on'\n", "on"), ("STEP_RECORD= on \n", "on")])
+    def test_the_reader_gives_on_only_for_on(tmp_path, text, expected):
+        # As next_task.py reads it (L2): only the value `on` is on; missing, off or a typo is off.
+        (tmp_path / ".factory").mkdir()
+        (tmp_path / ".factory" / "config.env").write_text(text)
+>       assert progress_check.record_setting(tmp_path, "STEP_RECORD") == expected
+E       AssertionError: assert 'on' == 'off'
+E         
+E         - off
+E         + on
+
+factory/tests/test_record_settings.py:34: AssertionError
+_________ test_the_reader_gives_on_only_for_on[STEP_RECORD=onn\n-off] __________
+
+tmp_path = PosixPath('/tmp/pytest-of-ubuntu/pytest-8699/test_the_reader_gives_on_only_3')
+text = 'STEP_RECORD=onn\n', expected = 'off'
+
+    @pytest.mark.parametrize("text, expected", [
+        ("STEP_RECORD=on\n", "on"), ("STEP_RECORD=off\n", "off"), ("STEP_RECORD=yes\n", "off"),
+        ("STEP_RECORD=onn\n", "off"), ("STEP_RECORD=ON\n", "off"), ("", "off"),
+        ("STEP_RECORD='on'\n", "on"), ("STEP_RECORD= on \n", "on")])
+    def test_the_reader_gives_on_only_for_on(tmp_path, text, expected):
+        # As next_task.py reads it (L2): only the value `on` is on; missing, off or a typo is off.
+        (tmp_path / ".factory").mkdir()
+        (tmp_path / ".factory" / "config.env").write_text(text)
+>       assert progress_check.record_setting(tmp_path, "STEP_RECORD") == expected
+E       AssertionError: assert 'on' == 'off'
+E         
+E         - off
+E         + on
+
+factory/tests/test_record_settings.py:34: AssertionError
+__________ test_the_reader_gives_on_only_for_on[STEP_RECORD=ON\n-off] __________
+
+tmp_path = PosixPath('/tmp/pytest-of-ubuntu/pytest-8699/test_the_reader_gives_on_only_4')
+text = 'STEP_RECORD=ON\n', expected = 'off'
+
+    @pytest.mark.parametrize("text, expected", [
+        ("STEP_RECORD=on\n", "on"), ("STEP_RECORD=off\n", "off"), ("STEP_RECORD=yes\n", "off"),
+        ("STEP_RECORD=onn\n", "off"), ("STEP_RECORD=ON\n", "off"), ("", "off"),
+        ("STEP_RECORD='on'\n", "on"), ("STEP_RECORD= on \n", "on")])
+    def test_the_reader_gives_on_only_for_on(tmp_path, text, expected):
+        # As next_task.py reads it (L2): only the value `on` is on; missing, off or a typo is off.
+        (tmp_path / ".factory").mkdir()
+        (tmp_path / ".factory" / "config.env").write_text(text)
+>       assert progress_check.record_setting(tmp_path, "STEP_RECORD") == expected
+E       AssertionError: assert 'on' == 'off'
+E         
+E         - off
+E         + on
+
+factory/tests/test_record_settings.py:34: AssertionError
+=========================== short test summary info ============================
+FAILED factory/tests/test_next_task.py::test_the_build_prompt_asks_for_step_and_changelog_files_only_when_the_task_file_says_so
+FAILED factory/tests/test_next_task.py::test_the_rendered_build_prompt_has_no_step_and_no_changelog_when_both_are_off
+FAILED factory/tests/test_next_task.py::test_the_rendered_build_prompt_asks_for_each_record_that_is_on
+FAILED factory/tests/test_next_task.py::test_with_no_step_record_the_start_gets_no_step
+FAILED factory/tests/test_record_settings.py::test_the_reader_gives_on_only_for_on[STEP_RECORD=yes\n-off]
+FAILED factory/tests/test_record_settings.py::test_the_reader_gives_on_only_for_on[STEP_RECORD=onn\n-off]
+FAILED factory/tests/test_record_settings.py::test_the_reader_gives_on_only_for_on[STEP_RECORD=ON\n-off]
+7 failed, 67 passed in 0.71s

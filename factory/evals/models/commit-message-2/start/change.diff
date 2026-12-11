@@ -1,0 +1,11 @@
+--- a/parser.py
++++ b/parser.py
+@@ -3,7 +3,10 @@
+ def parse_lines(text):
+     rows = []
+     for line in text.split("\n"):
++        if not line.strip():
++            continue
+         key, value = line.split("=", 1)
+         rows.append((key.strip(), value.strip()))
+     return rows

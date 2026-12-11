@@ -1,0 +1,12 @@
+{
+  "tool": "qwen-code",
+  "tested_version": "0.25.0",
+  "plugins": [],
+  "mcp_servers": [],
+  "generated": {
+    "by": "make ai-tools-local",
+    "committed": false,
+    "files": [".qwen/settings.json", ".qwen/agents/", ".qwen/skills/validate/SKILL.md",
+              ".qwen/skills/factory/"]
+  }
+}

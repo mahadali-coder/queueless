@@ -1,0 +1,16 @@
+# factory layer: begin. Written by factory/install; edit outside this block
+# Control files: a change to any of these needs the owner's approval.
+/factory/                         @example-owner
+/.github/                         @example-owner
+/.githooks/                       @example-owner
+/.factory/config.env              @example-owner
+/.factory/installed.json          @example-owner
+/.factory/gitleaks.toml           @example-owner
+/.factory/gitleaks-baseline.json  @example-owner
+/AGENTS.md                        @example-owner
+/Makefile                         @example-owner
+/GNUmakefile                      @example-owner
+/makefile                         @example-owner
+/CODEOWNERS                       @example-owner
+/.claude/                         @example-owner
+# factory layer: end

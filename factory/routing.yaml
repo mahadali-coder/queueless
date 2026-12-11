@@ -1,0 +1,75 @@
+# Which job goes to which level (make job). See docs/guides/local-models.md,
+# "Which model does which job". `make routes` shows the table in force.
+#
+# This file names levels and setting names only. Which model each level uses is one line of
+# .factory/config.env each (the ROUTE_ lines), so a team changes a model there and no code.
+# A model never chooses its own level: these fixed rules do.
+
+# The five levels. runner: script (no AI), local (a local model, by role) or frontier (a hosted
+# model, by alias). role, model, cap and effort name a line of .factory/config.env. A hosted
+# level's model line may name a local role (coding, fast) instead: that level then runs on the
+# local model, with no cap and the local effort words (a full-local project). The line picks
+# the model of the level, never the level.
+levels:
+  T0: {runner: script}
+  T1: {runner: local, role: ROUTE_T1_ROLE, effort: ROUTE_T1_EFFORT}
+  T2: {runner: local, role: ROUTE_T2_ROLE, effort: ROUTE_T2_EFFORT,
+       max_output_tokens: 8192}
+  T3: {runner: frontier, model: ROUTE_T3_MODEL, cap: ROUTE_T3_CAP_USD,
+       effort: ROUTE_T3_EFFORT}
+  T4: {runner: frontier, model: ROUTE_T4_MODEL, cap: ROUTE_T4_CAP_USD,
+       effort: ROUTE_T4_EFFORT}
+
+# Each kind of job and its level, for a job marked `routine`. A job with no mark, or marked
+# `judgment`, runs at T4 whatever its kind. To move a kind, change its level here.
+# `make check` compares the kinds kept local with the model scorecard (routing.check). A kind
+# that missed a threshold moves up one level: unit-test and single-file-fix did, T2 to T3.
+# A kind the scorecard does not measure is not kept local: docs and log-sorting (T1 in the
+# spec) and first-review and test-check (T2 in the spec) run at T3 until a scorecard judges them.
+kinds:
+  format: T0
+  lint-fix: T0
+  commit-message: T1
+  pr-summary: T1
+  docs: T3
+  log-sorting: T3
+  unit-test: T3
+  single-file-fix: T3
+  first-review: T3
+  test-check: T3
+  small-feature: T3
+  multi-file-change: T3
+  spec-check: T4
+  security-check: T4
+  planning: T4
+  architecture: T4
+
+# The spec and security checkers never run below this level, whatever `kinds` says. In a
+# project that works the fully open-weight way (ROUTE_OPEN_WEIGHT=yes) there is no frontier
+# model: they run at `open_weight_checkers` instead, and the job says so.
+checkers: [spec-check, security-check]
+checkers_floor: T4
+open_weight_checkers: T2
+
+# A checker that may run on a setup of another model family than the tool you build with.
+# The setting (a setup key of factory/ai-tools/setups.yaml, reviews: true) is a line of
+# .factory/config.env; empty means off, and the checker runs in the session. /validate then
+# asks that setup with `factory/scripts/validate.sh ask`. See docs/guides/checkers.md.
+checker_vendor: {setting: CHECKER_VENDOR, checkers: [security-check]}
+
+# A job moves up one level only on a clear failure: its check still failing after this many
+# local attempts, lint still failing, or more files touched than this. The next level gets the
+# failure output. A hosted level never goes back down; a level on a local role moves as T1, T2.
+move_up:
+  local_attempts: 2
+  max_files: 3
+
+# When a local model does not answer (refused, timed out, an error, or not in its tool's form),
+# the job runs once on this frontier model instead, and the event says `fallback: true`. With
+# the line set to none no hosted model runs: the attempt fails (`fallback: false`).
+fallback: {model: ROUTE_FALLBACK_MODEL, cap: ROUTE_FALLBACK_CAP_USD, effort: ROUTE_FALLBACK_EFFORT}
+
+# The program of each kind at T0. The input file is added at the end.
+scripts:
+  format: [uv, run, --frozen, --project, factory, ruff, format]
+  lint-fix: [uv, run, --frozen, --project, factory, ruff, check, --fix]

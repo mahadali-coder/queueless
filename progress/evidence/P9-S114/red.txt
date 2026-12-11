@@ -1,0 +1,109 @@
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+factory/tests/test_remove_example.py:8: in <module>
+    import remove_example as rx
+E   ModuleNotFoundError: No module named 'remove_example'
+=========================== short test summary info ============================
+ERROR factory/tests/test_remove_example.py
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+1 error in 0.18s
+_________________ test_a_failed_reset_stops_and_names_the_log __________________
+tmp_path = PosixPath('/tmp/pytest-of-ubuntu/pytest-8187/test_a_failed_reset_stops_and_0')
+    def test_a_failed_reset_stops_and_names_the_log(tmp_path):
+            first = changed.splitlines()[0][3:] if changed.strip() else "git status failed"
+            first = changed.splitlines()[0][3:] if changed.strip() else "git status failed"
+            first = changed.splitlines()[0][3:] if changed.strip() else "git status failed"
+______________ test_a_failed_ci_run_names_its_link_and_the_issue _______________
+tmp_path = PosixPath('/tmp/pytest-of-ubuntu/pytest-8187/test_a_failed_ci_run_names_its0')
+    def test_a_failed_ci_run_names_its_link_and_the_issue(tmp_path):
+tmp_path = PosixPath('/tmp/pytest-of-ubuntu/pytest-8187/test_a_failed_ci_run_names_its0')
+E        +  where 2 = run_stages(Context(root=PosixPath('/tmp/pytest-of-ubuntu/pytest-8187/test_a_failed_ci_run_names_its0/starter'), ask=<setup_fakes.... values={'name': 'demo'}, log=PosixPath('/tmp/pytest-of-ubuntu/pytest-8187/test_a_failed_ci_run_names_its0/setup.log')), [Stage(title='Project name', done=<function _name_done at 0x7a046c80d1c0>, do=<function _name_do.<locals>.do at 0x7a04...age(title='Production kit', done=<function _kit_done at 0x7a046c80d9e0>, do=<function _kit_do at 0x7a046c80da80>), ...])
+E        +    where Context(root=PosixPath('/tmp/pytest-of-ubuntu/pytest-8187/test_a_failed_ci_run_names_its0/starter'), ask=<setup_fakes.... values={'name': 'demo'}, log=PosixPath('/tmp/pytest-of-ubuntu/pytest-8187/test_a_failed_ci_run_names_its0/setup.log')) = context(PosixPath('/tmp/pytest-of-ubuntu/pytest-8187/test_a_failed_ci_run_names_its0/starter'), <setup_fakes.ScriptedAsk object at 0x7a046c1ea0f0>, <setup_fakes.FakeRun object at 0x7a046c1eae10>)
+    @pytest.mark.parametrize("line", ["....F...", "== test failed ==", "passed 12 tests",
+_______ test_the_gate_pattern_leaves_out_other_lines[== test failed ==] ________
+line = '== test failed =='
+    @pytest.mark.parametrize("line", ["....F...", "== test failed ==", "passed 12 tests",
+________ test_the_gate_pattern_leaves_out_other_lines[passed 12 tests] _________
+line = 'passed 12 tests'
+    @pytest.mark.parametrize("line", ["....F...", "== test failed ==", "passed 12 tests",
+    @pytest.mark.parametrize("line", ["....F...", "== test failed ==", "passed 12 tests",
+    @pytest.mark.parametrize("line", ["....F...", "== test failed ==", "passed 12 tests",
+    @pytest.mark.parametrize("line", ["....F...", "== test failed ==", "passed 12 tests",
+FAILED factory/tests/test_new_project.py::test_a_kept_reset_leaves_the_example_and_still_renames
+FAILED factory/tests/test_new_project.py::test_keep_examples_on_the_command_line
+FAILED factory/tests/test_new_project.py::test_the_makefile_passes_keep_examples_only_when_asked
+FAILED factory/tests/test_starter_only.py::test_is_starter_reads_the_backend_name
+FAILED factory/tests/test_starter_only.py::test_the_marked_tests_skip_in_a_project_tree
+FAILED factory/tests/test_setup_new_project.py::test_a_full_local_run_leaves_the_expected_tree
+FAILED factory/tests/test_setup_new_project.py::test_a_second_run_asks_nothing_already_answered
+FAILED factory/tests/test_setup_new_project.py::test_resume_after_each_stage[1]
+FAILED factory/tests/test_setup_new_project.py::test_resume_after_each_stage[2]
+FAILED factory/tests/test_setup_new_project.py::test_resume_after_each_stage[3]
+FAILED factory/tests/test_setup_new_project.py::test_resume_after_each_stage[4]
+FAILED factory/tests/test_setup_new_project.py::test_resume_after_each_stage[5]
+FAILED factory/tests/test_setup_new_project.py::test_resume_after_each_stage[6]
+FAILED factory/tests/test_setup_new_project.py::test_resume_after_each_stage[7]
+FAILED factory/tests/test_setup_new_project.py::test_resume_after_each_stage[8]
+FAILED factory/tests/test_setup_new_project.py::test_a_failed_reset_stops_and_names_the_log
+FAILED factory/tests/test_setup_new_project.py::test_refusing_the_reset_changes_nothing
+FAILED factory/tests/test_setup_new_project.py::test_both_kept_answers_survive_a_whole_second_run
+FAILED factory/tests/test_setup_new_project.py::test_the_reset_gets_the_child_environment
+FAILED factory/tests/test_setup_new_project.py::test_the_log_is_for_its_owner_only
+FAILED factory/tests/test_setup_new_project.py::test_the_keep_question_defaults_to_yes_and_is_saved
+FAILED factory/tests/test_setup_new_project.py::test_no_to_keep_is_saved_and_removes_the_example
+FAILED factory/tests/test_setup_new_project.py::test_a_kept_second_run_asks_nothing
+FAILED factory/tests/test_setup_new_project.py::test_the_reset_from_setup_runs_no_gate_and_says_when_the_checks_run
+FAILED factory/tests/test_setup_new_project.py::test_a_half_done_kept_reset_stops_with_the_undo_line[uv lock-True]
+FAILED factory/tests/test_setup_new_project.py::test_a_half_done_kept_reset_stops_with_the_undo_line[start_changelog-True]
+FAILED factory/tests/test_setup_new_project.py::test_a_half_done_kept_reset_stops_with_the_undo_line[start_step_index-False]
+FAILED factory/tests/test_setup_new_project.py::test_a_kept_reset_made_by_hand_is_done_not_halfway
+FAILED factory/tests/test_setup_first_push.py::test_the_commit_holds_refs_and_step_lines_and_sits_on_the_starter_history
+FAILED factory/tests/test_setup_first_push.py::test_lock_and_api_files_changed_by_the_reset_are_expected
+FAILED factory/tests/test_setup_first_push.py::test_an_unexpected_change_stops_before_the_commit
+FAILED factory/tests/test_setup_first_push.py::test_a_long_list_shows_twenty_and_the_rest_as_a_count
+FAILED factory/tests/test_setup_first_push.py::test_no_to_the_commit_commits_nothing
+FAILED factory/tests/test_setup_first_push.py::test_a_missing_step_index_mark_is_put_back
+FAILED factory/tests/test_setup_first_push.py::test_an_empty_step_index_stops_before_the_push[# a note\n]
+FAILED factory/tests/test_setup_first_push.py::test_an_empty_step_index_stops_before_the_push[# The starter's own steps (kept, so that a merge of starter updates passes the progress check). Do not add steps here: each step is a file in progress/steps/<step ID>.md.\n]
+FAILED factory/tests/test_setup_first_push.py::test_an_empty_step_index_stops_before_the_push[P20-S1\n# The starter's own steps (kept, so that a merge of starter updates passes the progress check). Do not add steps here: each step is a file in progress/steps/<step ID>.md.\n]
+FAILED factory/tests/test_setup_first_push.py::test_the_push_uses_an_empty_gate_base
+FAILED factory/tests/test_setup_first_push.py::test_an_existing_remote_main_stops_the_push
+FAILED factory/tests/test_setup_first_push.py::test_no_ci_run_reads_the_actions_policy[policy0-GitHub Actions is off]
+FAILED factory/tests/test_setup_first_push.py::test_no_ci_run_reads_the_actions_policy[policy1-limited to selected actions]
+FAILED factory/tests/test_setup_first_push.py::test_no_ci_run_reads_the_actions_policy[policy2-within 3 minutes]
+FAILED factory/tests/test_setup_first_push.py::test_a_failed_ci_run_names_its_link_and_the_issue
+FAILED factory/tests/test_setup_first_push.py::test_a_second_run_after_the_push_only_checks_ci
+FAILED factory/tests/test_setup_first_push.py::test_the_whole_path_twice_is_quiet_the_second_time
+FAILED factory/tests/test_setup_first_push.py::test_a_run_after_the_first_pull_request_merged_asks_and_writes_nothing
+FAILED factory/tests/test_setup_first_push.py::test_a_run_in_a_teammates_clone_asks_and_writes_nothing
+FAILED factory/tests/test_setup_first_push.py::test_the_local_stages_after_a_merge_ask_and_write_nothing
+FAILED factory/tests/test_setup_first_push.py::test_a_changelog_entry_after_the_first_commit_is_not_a_half_done_reset
+FAILED factory/tests/test_setup_first_push.py::test_the_push_is_done_once_origin_main_holds_the_first_commit
+FAILED factory/tests/test_setup_first_push.py::test_a_squashed_history_asks_and_writes_nothing
+FAILED factory/tests/test_setup_first_push.py::test_a_shallow_clone_asks_and_writes_nothing
+FAILED factory/tests/test_setup_first_push.py::test_the_reset_never_runs_or_advises_a_reset_on_a_renamed_project
+FAILED factory/tests/test_setup_first_push.py::test_a_run_with_the_persons_own_commit_on_top_asks_and_writes_nothing
+FAILED factory/tests/test_setup_first_push.py::test_the_first_commit_with_a_kept_example_passes
+FAILED factory/tests/test_setup_first_push.py::test_the_push_shows_the_gate_steps_and_names_the_log
+FAILED factory/tests/test_setup_first_push.py::test_the_gate_pattern_takes_the_step_lines[start    lint]
+FAILED factory/tests/test_setup_first_push.py::test_the_gate_pattern_takes_the_step_lines[pass     lint (6014 ms)]
+FAILED factory/tests/test_setup_first_push.py::test_the_gate_pattern_takes_the_step_lines[fail     test (12 ms)]
+FAILED factory/tests/test_setup_first_push.py::test_the_gate_pattern_takes_the_step_lines[skipped  mutation (0 ms)]
+FAILED factory/tests/test_setup_first_push.py::test_the_gate_pattern_takes_the_step_lines[not run  scorecard (0 ms)]
+FAILED factory/tests/test_setup_first_push.py::test_the_gate_pattern_leaves_out_other_lines[....F...]
+FAILED factory/tests/test_setup_first_push.py::test_the_gate_pattern_leaves_out_other_lines[== test failed ==]
+FAILED factory/tests/test_setup_first_push.py::test_the_gate_pattern_leaves_out_other_lines[passed 12 tests]
+FAILED factory/tests/test_setup_first_push.py::test_the_gate_pattern_leaves_out_other_lines[pass the token=abc to it]
+FAILED factory/tests/test_setup_first_push.py::test_the_gate_pattern_leaves_out_other_lines[TOKEN=x pass]
+FAILED factory/tests/test_setup_first_push.py::test_the_gate_pattern_leaves_out_other_lines[]
+FAILED factory/tests/test_setup_first_push.py::test_the_ci_wait_says_the_time_and_the_elapsed_time
+FAILED factory/tests/test_setup_run.py::test_step_lines_reach_the_screen_and_the_dots_do_not
+FAILED factory/tests/test_setup_run.py::test_a_slow_child_gets_one_line_every_30_seconds
+FAILED factory/tests/test_setup_run.py::test_the_label_names_the_wait_before_any_step_line
+FAILED factory/tests/test_setup_run.py::test_a_quick_child_shows_no_heartbeat
+FAILED factory/tests/test_setup_run.py::test_the_exit_code_and_stdin_pass_through
+FAILED factory/tests/test_setup_run.py::test_a_missing_program_is_code_127 - ...
+FAILED factory/tests/test_setup_run.py::test_the_default_screen_is_print - Ty...
+FAILED factory/tests/test_setup_summary.py::test_summary_names_the_kept_example_once_under_not_set_yet
+FAILED factory/tests/test_setup_github.py::test_replaced_columns_ask_nothing_about_workflows
+FAILED factory/tests/test_setup_github.py::test_the_token_lines_split_repository_and_organization_permissions
+78 failed, 197 passed in 43.97s

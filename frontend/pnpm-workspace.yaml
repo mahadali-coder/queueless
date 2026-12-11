@@ -1,0 +1,2 @@
+# Packages must be at least seven days old (10080 minutes) before pnpm takes them.
+minimumReleaseAge: 10080

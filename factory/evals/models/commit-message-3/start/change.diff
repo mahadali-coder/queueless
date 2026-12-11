@@ -1,0 +1,18 @@
+--- a/timer.py
++++ b/timer.py
+@@ -4,5 +4,5 @@
+ class Timer:
+     def start(self):
+         self.began = time.monotonic()
+ 
+-    def elapsed(self):
++    def elapsed_seconds(self):
+         return time.monotonic() - self.began
+--- a/main.py
++++ b/main.py
+@@ -9,4 +9,4 @@
+ timer = Timer()
+ timer.start()
+ run_jobs()
+-print("took", timer.elapsed())
++print("took", timer.elapsed_seconds())

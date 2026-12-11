@@ -1,0 +1,131 @@
+{
+  "files": {
+    ".claude/agents/architecture-checker.md": {
+      "kind": "generated",
+      "sha256": "<sha256>"
+    },
+    ".claude/agents/docs-checker.md": {
+      "kind": "generated",
+      "sha256": "<sha256>"
+    },
+    ".claude/agents/security-checker.md": {
+      "kind": "generated",
+      "sha256": "<sha256>"
+    },
+    ".claude/agents/spec-checker.md": {
+      "kind": "generated",
+      "sha256": "<sha256>"
+    },
+    ".claude/agents/test-checker.md": {
+      "kind": "generated",
+      "sha256": "<sha256>"
+    },
+    ".claude/settings.json": {
+      "kind": "generated",
+      "sha256": "<sha256>"
+    },
+    ".claude/skills/factory/SKILL.md": {
+      "kind": "generated",
+      "sha256": "<sha256>"
+    },
+    ".claude/skills/factory/first-day.md": {
+      "kind": "generated",
+      "sha256": "<sha256>"
+    },
+    ".claude/skills/factory/gate.md": {
+      "kind": "generated",
+      "sha256": "<sha256>"
+    },
+    ".claude/skills/factory/models.md": {
+      "kind": "generated",
+      "sha256": "<sha256>"
+    },
+    ".claude/skills/factory/next-day.md": {
+      "kind": "generated",
+      "sha256": "<sha256>"
+    },
+    ".claude/skills/factory/setup.md": {
+      "kind": "generated",
+      "sha256": "<sha256>"
+    },
+    ".claude/skills/factory/specs.md": {
+      "kind": "generated",
+      "sha256": "<sha256>"
+    },
+    ".claude/skills/factory/troubleshooting.md": {
+      "kind": "generated",
+      "sha256": "<sha256>"
+    },
+    ".claude/skills/validate/SKILL.md": {
+      "kind": "generated",
+      "sha256": "<sha256>"
+    },
+    ".factory/config.env": {
+      "kind": "seed",
+      "sha256": "<sha256>"
+    },
+    ".factory/gitleaks.toml": {
+      "kind": "seed",
+      "sha256": "<sha256>"
+    },
+    ".github/workflows/factory-check.yml": {
+      "kind": "generated",
+      "sha256": "<sha256>"
+    },
+    ".github/workflows/factory-nightly.yml": {
+      "kind": "generated",
+      "sha256": "<sha256>"
+    },
+    ".github/workflows/spec-drift.yml": {
+      "kind": "generated",
+      "sha256": "<sha256>"
+    },
+    ".github/workflows/spec-review.yml": {
+      "kind": "generated",
+      "sha256": "<sha256>"
+    },
+    ".gitignore": {
+      "kind": "block",
+      "sha256": "<sha256>"
+    },
+    "AGENTS.md": {
+      "kind": "block",
+      "sha256": "<sha256>"
+    },
+    "AGENTS.md#map": {
+      "kind": "seed",
+      "sha256": "<sha256>"
+    },
+    "CLAUDE.md": {
+      "kind": "block",
+      "sha256": "<sha256>"
+    },
+    "CODEOWNERS": {
+      "kind": "block",
+      "sha256": "<sha256>"
+    },
+    "Makefile": {
+      "kind": "block",
+      "sha256": "<sha256>"
+    },
+    "changelog.d/README.md": {
+      "kind": "seed",
+      "sha256": "<sha256>"
+    },
+    "factory/ai-tools/claude-code.json": {
+      "kind": "generated",
+      "sha256": "<sha256>"
+    },
+    "progress/steps/README.md": {
+      "kind": "seed",
+      "sha256": "<sha256>"
+    }
+  },
+  "new_files": {},
+  "owner": "@example-owner",
+  "starter_commit": "<commit>",
+  "tools": [
+    "claude-code"
+  ],
+  "version": "1.0.16"
+}

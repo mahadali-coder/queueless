@@ -1,0 +1,53 @@
+FFF.                                                                     [100%]
+=================================== FAILURES ===================================
+___________________ test_name_problems_match_the_reset_rule ____________________
+
+tmp_path = PosixPath('/tmp/pytest-of-ubuntu/pytest-7788/test_name_problems_match_the_r0')
+
+    def test_name_problems_match_the_reset_rule(tmp_path):
+>       assert np.name_problems("demo") == []
+               ^^^^^^^^^^^^^^^^
+E       AttributeError: module 'new_project' has no attribute 'name_problems'. Did you mean: 'entry_problems'?
+
+factory/tests/test_new_project.py:1015: AttributeError
+_______________ test_a_good_run_ends_with_the_kept_history_steps _______________
+
+tmp_path = PosixPath('/tmp/pytest-of-ubuntu/pytest-7788/test_a_good_run_ends_with_the_0')
+capsys = <_pytest.capture.CaptureFixture object at 0x707cb56cfb60>
+
+    def test_a_good_run_ends_with_the_kept_history_steps(tmp_path, capsys):
+        root, _, code = good_run(tmp_path)
+        lines = capsys.readouterr().out.strip().splitlines()
+        assert code == 0
+        undo = lines.index("To undo: git reset --hard && git clean -fd")
+        after = lines[undo + 1:]
+        assert after == np.next_lines("demo")
+>       assert after[0] == ("Next: run ./factory-setup to finish (it does the steps below), "
+                            "or do them by hand.")
+E       AssertionError: assert 'Next: give t...s, not yours.' == 'Next: run ./...them by hand.'
+E         
+E         - Next: run ./factory-setup to finish (it does the steps below), or do them by hand.
+E         + Next: give the project its own history. The commits of the starter name the starter's steps, not yours.
+
+factory/tests/test_new_project.py:1036: AssertionError
+_____ test_the_guide_has_every_command_of_the_next_steps_in_the_same_order _____
+
+    def test_the_guide_has_every_command_of_the_next_steps_in_the_same_order():
+        part = by_hand()
+        numbered = re.findall(r"^\d+\. .*$", part, re.MULTILINE)
+        assert [int(line.split(".")[0]) for line in numbered] == list(range(1, len(numbered) + 1))
+        commands = [line.split(". ", 1)[1] for line in np.next_lines("<name>")
+                    if re.match(GIT_STEP, line)]
+>       assert commands == [c.replace("demo", "<name>") for c in KEPT_COMMANDS]
+E       AssertionError: assert ['git checkou...anch -M main'] == ['git add -A'... origin main']
+E         
+E         At index 0 diff: 'git checkout --orphan start' != 'git add -A'
+E         Right contains one more item: 'CHECK_BASE= git push -u origin main'
+E         Use -v to get more diff
+
+factory/tests/test_new_project.py:1064: AssertionError
+=========================== short test summary info ============================
+FAILED factory/tests/test_new_project.py::test_name_problems_match_the_reset_rule
+FAILED factory/tests/test_new_project.py::test_a_good_run_ends_with_the_kept_history_steps
+FAILED factory/tests/test_new_project.py::test_the_guide_has_every_command_of_the_next_steps_in_the_same_order
+3 failed, 1 passed, 132 deselected in 2.43s

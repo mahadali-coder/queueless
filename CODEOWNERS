@@ -1,0 +1,20 @@
+# Control files. A change to any of these needs approval from the owner.
+/factory/             @mahadali-coder
+/.github/             @mahadali-coder
+/.githooks/           @mahadali-coder
+/.factory/config.env  @mahadali-coder
+/AGENTS.md            @mahadali-coder
+/Makefile             @mahadali-coder
+/GNUmakefile          @mahadali-coder
+/makefile             @mahadali-coder
+/bootstrap.sh         @mahadali-coder
+/install.sh           @mahadali-coder
+/factory-setup        @mahadali-coder
+/CODEOWNERS           @mahadali-coder
+/.claude/             @mahadali-coder
+/.agents/             @mahadali-coder
+/.codex/              @mahadali-coder
+/deploy/              @mahadali-coder
+# The project's own secret-scan settings (docs/guides/the-gate.md, "The secret scan").
+/.factory/gitleaks.toml           @mahadali-coder
+/.factory/gitleaks-baseline.json  @mahadali-coder

@@ -1,0 +1,15 @@
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/home/ubuntu/elevexai/fs-wt/298/factory/.venv/bin/python', '-m', 'pytest', '-q', '-p', 'no:cac...ED factory::test_readme_tables_match_service_yaml - AssertionError: owner\n20 failed, 88 passed in 1.09s\n', stderr='').returncode
+
+factory/tests/test_starter_only.py:90: AssertionError
+=============================== warnings summary ===============================
+tests/test_starter_only.py::test_the_marker_is_registered_without_a_warning
+  /home/ubuntu/elevexai/fs-wt/298/factory/tests/test_starter_only.py:95: PytestUnknownMarkWarning: Unknown pytest.mark.starter_only - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    assert pytest.mark.starter_only is not None
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED factory/tests/test_starter_only.py::test_deploy_is_starter_matches - A...
+FAILED factory/tests/test_starter_only.py::test_the_marked_tests_skip_in_a_project_tree
+2 failed, 2 passed, 1 warning in 2.16s

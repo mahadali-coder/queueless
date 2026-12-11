@@ -1,0 +1,24 @@
+# The app's deploy target, owners and targets. Read with a fixed pattern (no YAML library) by
+# the deployer and the watch; shown as tables in deploy/README.md (a test keeps them equal).
+service: queueless                     # new_project writes the project's name here
+owner: "@mahadali-coder"
+alert_owner: "@mahadali-coder"          # the repository variable ALERT_OWNER holds the same login
+undo_by: ["alert owner"]
+copies:
+  test:       {port: 3041, bind: 127.0.0.1}
+  production: {port: 3040, bind: 127.0.0.1}   # the proxy faces the network (deploy/proxy)
+deployer: "off"                  # "on" once the owner has installed the deployer
+observe: "on"
+offsite: "off"
+targets:
+  production_up_percent: 99
+  merge_to_live_minutes: {median: 10, max: 15}
+  backup_max_age_hours: 26
+  offsite_max_age_hours: 26
+  restore_test_max_days: 31
+  undo_max_seconds: 120
+  observe_heartbeat_max_minutes: 45
+  request_p95_seconds: 20
+  observe_retention_days: 30
+  observe_data_max_gb: 5
+  disk_free_min_gb: 5

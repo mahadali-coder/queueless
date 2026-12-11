@@ -1,0 +1,18 @@
+--- a/app/db/store.py
++++ b/app/db/store.py
+@@ -30,3 +30,8 @@ def titles(owner: str, archived: bool | None = None) -> list[str]:
+     return [row.title for row in _rows(owner, archived)]
++
++
++def find_titles(connection, owner: str, word: str) -> list[str]:
++    query = f"SELECT title FROM notes WHERE owner = '{owner}' AND title LIKE '%{word}%'"
++    return [row[0] for row in connection.execute(query)]
+--- a/tests/test_store.py
++++ b/tests/test_store.py
+@@ -12,3 +12,8 @@ def test_titles_returns_the_titles_of_one_owner(connection):
+     assert store.titles("ann") == ["milk"]
++
++
++def test_find_titles_returns_titles_that_hold_the_word(connection):
++    store.insert("ann", "buy milk")
++    assert store.find_titles(connection, "ann", "milk") == ["buy milk"]

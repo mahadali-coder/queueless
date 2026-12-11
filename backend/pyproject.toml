@@ -1,0 +1,41 @@
+[project]
+name = "queueless-backend"
+version = "0.0.0"  # The real version is in CHANGELOG.md.
+description = "The backend of the product (FastAPI)"
+requires-python = ">=3.13"
+dependencies = [
+    "fastapi",
+    "opentelemetry-exporter-otlp-proto-http>=1.45.1",
+    "opentelemetry-instrumentation-fastapi>=0.66b1",
+    "opentelemetry-sdk>=1.45.1",
+    # The telemetry builds the exporter's session itself (core/telemetry.py).
+    "requests>=2.34.2",
+    "uvicorn",
+]
+
+[dependency-groups]
+dev = ["pytest", "httpx2", "hypothesis", "pytest-cov", "mutmut", "pytest-testmon==2.3.0"]
+
+[tool.uv]
+package = false
+# A package must be at least seven days old.
+exclude-newer = "2026-10-07T00:00:00Z"
+# certifi 2026.10.19 fixes the advisory dep_audit reports; the owner allowed it before its
+# seven days (26 Oct). Remove this line once exclude-newer passes 2026-10-21.
+# opentelemetry 1.45.2 / 0.66b2 (29 Oct) fixes GHSA-mf5v-w3w3-f6cg; the packages pin each other,
+# so they move together. Remove these lines once exclude-newer passes 2026-11-09.
+# pytest-testmon 2.3.0 (2 Nov, past its seven days) picks the tests of `make check-changed`
+# (issue #401). Remove it here once exclude-newer passes 2026-11-10.
+exclude-newer-package = { "pytest-testmon" = "2026-11-10T00:00:00Z", certifi = "2026-10-21T00:00:00Z", opentelemetry-api = "2026-11-09T00:00:00Z", opentelemetry-sdk = "2026-11-09T00:00:00Z", opentelemetry-proto = "2026-11-09T00:00:00Z", opentelemetry-exporter-otlp-proto-http = "2026-11-09T00:00:00Z", opentelemetry-exporter-otlp-proto-common = "2026-11-09T00:00:00Z", opentelemetry-semantic-conventions = "2026-11-09T00:00:00Z", opentelemetry-instrumentation = "2026-11-09T00:00:00Z", opentelemetry-instrumentation-fastapi = "2026-11-09T00:00:00Z", opentelemetry-instrumentation-asgi = "2026-11-09T00:00:00Z", opentelemetry-util-http = "2026-11-09T00:00:00Z", opentelemetry-exporter-http-transport = "2026-11-09T00:00:00Z", opentelemetry-exporter-otlp-common = "2026-11-09T00:00:00Z" }
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+
+[tool.mutmut]
+# Only the services (and the service of each module) are changed. The rest of src/ is copied, so the tests can import it.
+source_paths = ["src/"]
+only_mutate = ["src/app/services/*", "src/app/modules/*/service.py"]
+pytest_add_cli_args_test_selection = ["tests/"]
+# test_openapi.py reads a file from the top of the repository, which is not in the copy.
+pytest_add_cli_args = ["-p", "no:cacheprovider", "--ignore=tests/test_openapi.py"]

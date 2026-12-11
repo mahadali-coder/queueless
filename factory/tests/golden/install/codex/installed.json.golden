@@ -1,0 +1,103 @@
+{
+  "files": {
+    ".agents/skills/factory/SKILL.md": {
+      "kind": "generated",
+      "sha256": "<sha256>"
+    },
+    ".agents/skills/factory/first-day.md": {
+      "kind": "generated",
+      "sha256": "<sha256>"
+    },
+    ".agents/skills/factory/gate.md": {
+      "kind": "generated",
+      "sha256": "<sha256>"
+    },
+    ".agents/skills/factory/models.md": {
+      "kind": "generated",
+      "sha256": "<sha256>"
+    },
+    ".agents/skills/factory/next-day.md": {
+      "kind": "generated",
+      "sha256": "<sha256>"
+    },
+    ".agents/skills/factory/setup.md": {
+      "kind": "generated",
+      "sha256": "<sha256>"
+    },
+    ".agents/skills/factory/specs.md": {
+      "kind": "generated",
+      "sha256": "<sha256>"
+    },
+    ".agents/skills/factory/troubleshooting.md": {
+      "kind": "generated",
+      "sha256": "<sha256>"
+    },
+    ".agents/skills/validate/SKILL.md": {
+      "kind": "generated",
+      "sha256": "<sha256>"
+    },
+    ".codex/config.toml": {
+      "kind": "generated",
+      "sha256": "<sha256>"
+    },
+    ".factory/config.env": {
+      "kind": "seed",
+      "sha256": "<sha256>"
+    },
+    ".factory/gitleaks.toml": {
+      "kind": "seed",
+      "sha256": "<sha256>"
+    },
+    ".github/workflows/factory-check.yml": {
+      "kind": "generated",
+      "sha256": "<sha256>"
+    },
+    ".github/workflows/factory-nightly.yml": {
+      "kind": "generated",
+      "sha256": "<sha256>"
+    },
+    ".github/workflows/spec-drift.yml": {
+      "kind": "generated",
+      "sha256": "<sha256>"
+    },
+    ".github/workflows/spec-review.yml": {
+      "kind": "generated",
+      "sha256": "<sha256>"
+    },
+    ".gitignore": {
+      "kind": "block",
+      "sha256": "<sha256>"
+    },
+    "AGENTS.md": {
+      "kind": "block",
+      "sha256": "<sha256>"
+    },
+    "AGENTS.md#map": {
+      "kind": "seed",
+      "sha256": "<sha256>"
+    },
+    "CODEOWNERS": {
+      "kind": "block",
+      "sha256": "<sha256>"
+    },
+    "Makefile": {
+      "kind": "block",
+      "sha256": "<sha256>"
+    },
+    "changelog.d/README.md": {
+      "kind": "seed",
+      "sha256": "<sha256>"
+    },
+    "progress/steps/README.md": {
+      "kind": "seed",
+      "sha256": "<sha256>"
+    }
+  },
+  "new_files": {},
+  "owner": "@example-owner",
+  "starter_commit": "<commit>",
+  "tools": [
+    "codex"
+  ],
+  "version": "1.0.16"
+}

@@ -1,0 +1,16 @@
+--- a/app/services/notes.py
++++ b/app/services/notes.py
+@@ -26,3 +26,3 @@ def word_count(title: str) -> int:
+ def note_count(owner: str) -> int:
+-    return len(store.titles(owner))
++    return len(store.titles(owner, archived=False))
+--- a/tests/test_notes.py
++++ b/tests/test_notes.py
+@@ -30,5 +30,7 @@ def test_word_count_counts_the_words():
+ def test_note_count():
+     add_note("ann", "milk")
+-    add_note("ann", "eggs")
+-    assert note_count("ann") == 2
++    old = add_note("ann", "eggs")
++    archive_note("ann", old)
++    assert note_count("ann")

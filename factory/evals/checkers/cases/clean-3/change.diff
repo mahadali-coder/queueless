@@ -1,0 +1,18 @@
+--- a/app/api/notes.py
++++ b/app/api/notes.py
+@@ -12,3 +12,8 @@ def create(request):
+     return {"id": notes.add_note(request.user, request.json["title"])}
++
++
++@route("GET", "/notes/count")
++def count(request):
++    return {"count": notes.note_count(request.user)}
+--- a/tests/test_api.py
++++ b/tests/test_api.py
+@@ -10,3 +10,8 @@ def test_create_returns_the_new_id(client):
+     assert client.post("/notes", user="ann", json={"title": "milk"}).json["id"] > 0
++
++
++def test_count_answers_the_number_of_notes(client):
++    add_note("ann", "milk")
++    assert client.get("/notes/count", user="ann").json == {"count": 1}

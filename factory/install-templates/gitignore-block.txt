@@ -1,0 +1,10 @@
+# the working files of the factory layer
+factory/.venv/
+.factory/log/
+.factory/reports/
+.factory/eval/
+.factory/jobs/
+.factory/next/
+.factory/spec-review/
+.factory/machine.json
+__pycache__/

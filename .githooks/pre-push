@@ -1,0 +1,11 @@
+#!/bin/sh
+# The check before the push. Not the gate: the gate is the full check in CI (`make check` runs it
+# here). PRE_PUSH_STAGE in .factory/config.env (or this machine's .factory/local.env) chooses the
+# stage: `fast` (the default: secret scan, progress, issue link, lint, type check and the tests
+# the change affects) or `full` (every check).
+# git gives the remote's name ($1) and the URL it pushes to ($2) and, on standard input, one
+# line per ref it pushes. A push that brings no new code (only deletes, empty commits, or tags
+# of commits the remote has, as `git ls-remote` of that URL says) skips the check, and so does
+# a push of the exact commit a passed `make check` judged; one line says why
+# (factory/scripts/push_check.py, factory/scripts/pass_stamp.py).
+exec factory/scripts/check.sh --pre-push --url "$2"

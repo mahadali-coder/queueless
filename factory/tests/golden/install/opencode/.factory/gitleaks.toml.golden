@@ -1,0 +1,9 @@
+# This project's own additions to the secret scan (docs/guides/the-gate.md, "The secret scan").
+# The gate adds them to the factory's settings in factory/gitleaks.toml. Only [[allowlists]]
+# tables are taken here. The installer wrote this file once and never changes it.
+# CI reads this file from the default branch, so a change to it counts from its merge on.
+#
+# Example: let the made-up keys in every testdata/ folder through.
+# [[allowlists]]
+# description = "Made-up keys of the tests"
+# paths = ['''(^|/)testdata/''']

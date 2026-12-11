@@ -1,0 +1,44 @@
+{
+  "set": "heldout",
+  "repeats": 3,
+  "runner": "reviewer",
+  "model": "Codex, frontier model (`codex`)",
+  "date": "2026-10-09",
+  "prompts": {
+    "spec": "8082126119b917f51371035aacc77c3f28ae7f2a868b030819adec5a897caa49",
+    "security": "05420d9b2b3322ca3bd4bec2cb7679db5971538e67053b42d7f7bbe6d4eee724",
+    "test": "6330edf91a8bdeeaa44a9f8d7f29b0e40fcd634180fad7cfed127bdfc63c2f90",
+    "architecture": "0ebd73fe82084b754b23e48d4fa85fbc649fd0a760a6782b99144f068b990c8e"
+  },
+  "scores": {
+    "spec": {
+      "defect_runs": 3,
+      "caught": 3,
+      "clean_runs": 0,
+      "false_alarms": 0,
+      "invalid": 0
+    },
+    "security": {
+      "defect_runs": 3,
+      "caught": 3,
+      "clean_runs": 0,
+      "false_alarms": 0,
+      "invalid": 0
+    },
+    "test": {
+      "defect_runs": 3,
+      "caught": 3,
+      "clean_runs": 0,
+      "false_alarms": 0,
+      "invalid": 0
+    },
+    "architecture": {
+      "defect_runs": 3,
+      "caught": 3,
+      "clean_runs": 0,
+      "false_alarms": 0,
+      "invalid": 0
+    }
+  },
+  "reviewer": "codex"
+}

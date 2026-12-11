@@ -1,0 +1,5 @@
+Changes
+- cache.py: entries now expire after 60 seconds (before they stayed until a restart)
+- cache.py: new function purge() removes the expired entries
+- test_cache.py: three tests for the expiry
+Why: users saw old prices for hours after a price change.

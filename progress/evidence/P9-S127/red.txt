@@ -1,0 +1,44 @@
+# First red run, P9-S127 (before any code). The command:
+# uv run --locked --project factory pytest factory/tests/test_check_factory_tests.py factory/tests/test_check_pre_push.py factory/tests/test_check_quick.py factory/tests/test_new_project.py -q
+# The long failure bodies are cut; the short summary of pytest follows.
+=========================== short test summary info ============================
+FAILED factory/tests/test_check_factory_tests.py::test_a_change_outside_factory_does_not_run_the_factory_tests
+FAILED factory/tests/test_check_factory_tests.py::test_a_missing_setting_means_when_changed
+FAILED factory/tests/test_check_factory_tests.py::test_a_test_cmd_of_only_the_factory_tests_is_not_run_and_never_a_pass
+FAILED factory/tests/test_check_factory_tests.py::test_an_unknown_value_stops_the_gate
+FAILED factory/tests/test_check_factory_tests.py::test_a_test_cmd_the_gate_cannot_split_runs_whole[pytest backend/tests -q]
+FAILED factory/tests/test_check_factory_tests.py::test_the_real_test_cmd_of_the_starter_splits
+FAILED factory/tests/test_check_factory_tests.py::test_the_starter_itself_always_runs_them
+FAILED factory/tests/test_check_factory_tests.py::test_the_installer_template_gives_a_project_when_changed
+FAILED factory/tests/test_check_pre_push.py::test_a_new_branch_with_only_the_empty_start_commit_skips_the_check
+FAILED factory/tests/test_check_pre_push.py::test_a_branch_with_a_changed_file_runs_the_full_check
+FAILED factory/tests/test_check_pre_push.py::test_a_push_onto_a_branch_already_on_the_remote_counts_only_the_new_commits
+FAILED factory/tests/test_check_pre_push.py::test_deleting_branches_skips_the_check
+FAILED factory/tests/test_check_pre_push.py::test_a_tag_of_a_commit_already_on_the_remote_skips_the_check[False]
+FAILED factory/tests/test_check_pre_push.py::test_a_tag_of_a_commit_already_on_the_remote_skips_the_check[True]
+FAILED factory/tests/test_check_pre_push.py::test_a_tag_of_a_new_commit_with_a_change_runs_the_check
+FAILED factory/tests/test_check_pre_push.py::test_a_delete_together_with_new_code_runs_the_check
+FAILED factory/tests/test_check_pre_push.py::test_when_the_input_is_not_clear_the_check_runs[lines0]
+FAILED factory/tests/test_check_pre_push.py::test_when_the_input_is_not_clear_the_check_runs[lines1]
+FAILED factory/tests/test_check_pre_push.py::test_when_the_input_is_not_clear_the_check_runs[lines2]
+FAILED factory/tests/test_check_pre_push.py::test_a_remote_commit_this_clone_does_not_have_runs_the_check
+FAILED factory/tests/test_check_pre_push.py::test_a_merge_commit_is_never_taken_for_an_empty_one
+FAILED factory/tests/test_check_pre_push.py::test_a_push_to_a_url_knows_nothing_of_the_remote_so_the_check_runs
+FAILED factory/tests/test_check_pre_push.py::test_the_hook_hands_git_s_input_to_the_check
+FAILED factory/tests/test_check_pre_push.py::test_the_real_hook_skips_a_push_of_the_empty_start_commit
+FAILED factory/tests/test_check_quick.py::test_quick_runs_lint_type_check_and_the_secret_scan_only
+FAILED factory/tests/test_check_quick.py::test_quick_fails_on_a_failing_lint
+FAILED factory/tests/test_check_quick.py::test_quick_finds_a_secret_in_a_file_that_is_not_added_yet
+FAILED factory/tests/test_check_quick.py::test_quick_finds_a_secret_in_a_tracked_file_changed_on_disk
+FAILED factory/tests/test_check_quick.py::test_quick_finds_a_secret_committed_since_the_base
+FAILED factory/tests/test_check_quick.py::test_quick_does_not_read_a_file_that_did_not_change_since_the_base
+FAILED factory/tests/test_check_quick.py::test_quick_with_no_base_reads_every_file
+FAILED factory/tests/test_check_quick.py::test_quick_never_reads_ignored_files_or_a_gitleaksignore
+FAILED factory/tests/test_check_quick.py::test_quick_logs_its_own_mode - Syst...
+FAILED factory/tests/test_check_quick.py::test_the_stop_gate_runs_the_quick_check_from_the_session_start
+FAILED factory/tests/test_check_quick.py::test_with_no_start_record_the_stop_gate_checks_every_file
+FAILED factory/tests/test_check_quick.py::test_a_session_that_started_with_no_commit_checks_every_file
+FAILED factory/tests/test_check_quick.py::test_claude_codes_stop_hook_uses_the_quick_check
+FAILED factory/tests/test_check_quick.py::test_no_ai_tool_runs_the_full_check_when_it_stops
+FAILED factory/tests/test_new_project.py::test_a_good_run_gives_the_project_the_factory_tests_only_when_factory_changes
+39 failed, 148 passed in 37.51s

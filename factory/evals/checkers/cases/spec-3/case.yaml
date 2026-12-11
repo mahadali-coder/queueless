@@ -1,0 +1,4 @@
+id: spec-3
+kind: spec
+defect: "The search does not ignore letter case, as the acceptance point asks."
+heldout: true

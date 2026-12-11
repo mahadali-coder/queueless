@@ -1,0 +1,202 @@
+name: factory-check
+
+# Written by factory/install. The gate is the required check (rule R1): for a pull request it
+# comes from the default branch, so a change cannot weaken its own check.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  issues: read
+  pull-requests: read
+
+env:
+  CI: "1"
+
+jobs:
+  check:
+    name: factory-check
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-24.04' }}
+    container: ubuntu:24.04
+    # Both stages of this job write the same gate run id, so the weekly report counts one run.
+    env:
+      FACTORY_GATE_RUN: ${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - name: Install the base tools
+        run: apt-get update && apt-get install -y --no-install-recommends git make curl ca-certificates libatomic1
+
+      - name: The change to check
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: work
+          fetch-depth: 0
+          persist-credentials: false
+
+      # For a pull request the gate comes from main, so a change cannot weaken its own check.
+      - name: The gate
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: gate
+          persist-credentials: false
+          ref: ${{ github.event_name == 'pull_request' && github.event.repository.default_branch || github.sha }}
+
+      # The first pull request that installs the factory: the default branch has no gate yet,
+      # so there is nothing a change could weaken. Only then the change is checked with its
+      # own gate, and the run says so. The event is pull_request, never pull_request_target:
+      # the job has no secrets and a read-only token, and the issue step, the one that holds the
+      # token, is skipped. Its condition is this step's output, which the change's own code,
+      # run later, cannot change. From the next pull request on, the gate is main's.
+      - name: The gate of a first install
+        id: first
+        if: github.event_name == 'pull_request'
+        run: |
+          if [ -f gate/factory/scripts/check.sh ]; then
+            echo "gate: from the default branch"
+            exit 0
+          fi
+          echo "::warning title=factory-check::The default branch has no factory gate yet. This first install is checked with the gate from the change itself. From the next pull request on, the gate comes from the default branch."
+          rm -rf gate
+          cp -a work gate
+          echo "first=yes" >> "$GITHUB_OUTPUT"
+
+      - name: Trust the checked-out folders
+        run: git config --global --add safe.directory '*'
+
+      # Caches of what set-up downloads (issue #402), on GitHub's own runners only: with
+      # CI_RUNNER set no cache step runs. A miss or a broken cache fails nothing: set-up then
+      # installs as before. Each key names the gate's files it follows, and every key is exact,
+      # with no older key to fall back to: a miss starts from an empty folder, so an entry holds
+      # what one set-up downloaded and does not grow (and an older tool is "wrong", which CI
+      # never replaces). Only main's own set-up writes the caches: they are saved right after
+      # it, before any code of the change runs, and never from a pull request. A cache hit
+      # skips the tools' checksums, so that rule is what keeps them trusted: a workflow on main
+      # that saved a cache after running a change's code would put its tools into every later
+      # gate (docs/guides/the-gate.md, "Caches").
+      - name: Restore the factory's tools
+        id: cache-tools
+        if: vars.CI_RUNNER == ''
+        continue-on-error: true
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.local/bin
+            ~/.local/share/uv/python
+            ~/.local/share/pnpm
+            !~/.local/share/pnpm/store
+          key: factory-tools-${{ runner.os }}-${{ hashFiles('gate/factory/tools.yaml') }}
+
+      - name: Restore the Python packages
+        id: cache-uv
+        if: vars.CI_RUNNER == ''
+        continue-on-error: true
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/uv
+          key: uv-${{ runner.os }}-${{ hashFiles('gate/factory/uv.lock', 'gate/backend/uv.lock') }}
+
+      - name: Set up the gate's tools
+        working-directory: gate
+        run: make setup
+
+      - name: Save the factory's tools
+        if: vars.CI_RUNNER == '' && github.event_name != 'pull_request' && steps.cache-tools.outputs.cache-hit != 'true'
+        continue-on-error: true
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.local/bin
+            ~/.local/share/uv/python
+            ~/.local/share/pnpm
+            !~/.local/share/pnpm/store
+          key: factory-tools-${{ runner.os }}-${{ hashFiles('gate/factory/tools.yaml') }}
+
+      - name: Save the Python packages
+        if: vars.CI_RUNNER == '' && github.event_name != 'pull_request' && steps.cache-uv.outputs.cache-hit != 'true'
+        continue-on-error: true
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/uv
+          key: uv-${{ runner.os }}-${{ hashFiles('gate/factory/uv.lock', 'gate/backend/uv.lock') }}
+
+      # Which issue the pull request names. Main's copy of board.py runs in the gate's folder with
+      # the job's own read token; it never touches the change. The gate step below gets only the
+      # file, not the token. A main from before plan 2f has no board.py, and its check.py has no
+      # issue_link either, so nothing is needed. If GitHub gives an error, the job goes on and
+      # issue_link fails with its own words: the facts file was not made.
+      - name: Find the issue the pull request names
+        if: github.event_name == 'pull_request' && steps.first.outputs.first != 'yes'
+        continue-on-error: true
+        working-directory: gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          export PATH="$HOME/.local/bin:$PATH"
+          if [ ! -f factory/scripts/board.py ]; then
+            echo "issue facts: main has no board.py yet"
+            exit 0
+          fi
+          uv run --frozen --project factory python factory/scripts/board.py facts --event "$GITHUB_EVENT_PATH" --out "$RUNNER_TEMP/issue-facts.json"
+
+      - name: Run the gate on the change
+        working-directory: work
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [ "$EVENT" = "pull_request" ]; then
+            base="origin/$BASE_REF"
+          elif [ -n "$BEFORE" ] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            base="$BEFORE"
+          else
+            base=""
+          fi
+          echo "base: ${base:-whole history}"
+          echo "GATE_BASE=$base" >> "$GITHUB_ENV"
+          if grep -q -- "--stage" ../gate/factory/scripts/check.py; then
+            ../gate/factory/scripts/check.sh --full --stage changed --base "$base"
+          else
+            echo "the gate on main has no stages yet"
+            ../gate/factory/scripts/check.sh --full --base "$base"
+          fi
+
+      # The complete stage: every gate part plus the global commands that are set. The gate says
+      # "not run" itself when COMPLETE_STAGE is nightly or there are no GATE_PARTS. A gate on the
+      # default branch from before the stages runs only the step above.
+      - name: The complete stage
+        working-directory: work
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          if grep -q -- "--stage" ../gate/factory/scripts/check.py; then
+            ../gate/factory/scripts/check.sh --full --stage complete --base "$GATE_BASE"
+          else
+            echo "the gate on main has no stages yet"
+          fi
+
+      # The gate's events, kept 90 days as the artifact `factory-events` (step P4-S4a). Both
+      # steps also run when the gate failed. The gate's own copy of the script cleans the log of
+      # the change's folder and never follows a link; only that file is uploaded. Neither step
+      # can fail the job. `make logs-archive FROM_CI=yes` fetches them into the archive.
+      - name: Clean the gate's events
+        if: always()
+        working-directory: work
+        run: |
+          rm -f "$RUNNER_TEMP/factory-events.jsonl"
+          export PATH="$HOME/.local/bin:$PATH"
+          uv run --frozen --project ../gate/factory python ../gate/factory/scripts/logs_archive.py --ci-out "$RUNNER_TEMP/factory-events.jsonl" --root . \
+            || echo "logs-ci: the events of this run were not kept."
+
+      - name: Keep the gate's events
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: factory-events
+          path: ${{ runner.temp }}/factory-events.jsonl
+          retention-days: 90
+          if-no-files-found: ignore
+          overwrite: true

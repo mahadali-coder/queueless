@@ -1,0 +1,11 @@
+# Settings of the secret scanner. The gate always uses this file, never one from the change
+# being checked. To let a made-up secret in a test folder through, add an allowlist here.
+[extend]
+useDefault = true
+
+# Made-up secrets for the checker test cases. Nothing in this folder is a real key.
+# The path must start at the top of the repository, so that a folder somewhere else
+# with the same ending gets no free pass.
+[[allowlists]]
+description = "Checker test cases with made-up secrets"
+paths = ['''^factory/evals/checkers/cases/''']

@@ -1,0 +1,4 @@
+id: docs-1
+kind: docs
+defect: "The README still says a title is at most 80 characters; the change makes the limit 120."
+heldout: false

@@ -1,0 +1,15 @@
+E               - [ ] Existing repository: one run installs the factory on a branch (with the board files, templates and `make board`), fills `config.env` with the person, handles the secret-scan baseline, `BASE_REF` and `REQUIRED_STEPS`, and opens the pull request.
+E               - [ ] Update: one run detects how the project got the factory and updates it on a branch with a pull request.
+E               - [ ] AI tool: sign-in and folder trust are checked, billing and limits asked, seco...
+E             
+E             ...Full output truncated (250 lines hidden), use '-vv' to show
+
+factory/tests/test_setup_docs.py:78: AssertionError
+=========================== short test summary info ============================
+FAILED factory/tests/test_setup_docs.py::test_readme_start_here_names_factory_setup
+FAILED factory/tests/test_setup_docs.py::test_setup_guide_names_the_paths_and_flags
+FAILED factory/tests/test_setup_docs.py::test_setup_guide_lists_the_items_not_set_yet
+FAILED factory/tests/test_setup_docs.py::test_docs_index_lists_setup_first - ...
+FAILED factory/tests/test_setup_docs.py::test_installing_guide_says_machine_versus_project
+FAILED factory/tests/test_setup_docs.py::test_the_first_step_id_is_not_one_of_the_starters
+6 failed in 0.19s

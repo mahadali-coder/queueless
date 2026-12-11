@@ -1,0 +1,40 @@
+
+tmp_path = PosixPath('/tmp/pytest-of-ubuntu/pytest-8049/test_a_changelog_entry_after_t0')
+
+    def test_a_changelog_entry_after_the_first_commit_is_not_a_half_done_reset(tmp_path):
+        root, _, values = pushed(tmp_path)
+        write(root / "changelog.d/5-next.md", "- the next change\n")
+        git(root, "add", "-A")
+        git(root, "commit", "-q", "-m", "Next\n\nRefs #5\n\nStep: P11-S2")
+        lines: list[str] = []
+        ask = ScriptedAsk([])
+        ctx = context(root, ask, fake_run(), lines)
+>       assert run_stages(ctx, npp.new_project_stages(None)) == 0, lines
+E       AssertionError: ['✓ Project name (already done)', 'Reset the starter', 'Stopped: The reset stopped halfway. Run: git reset --hard && g...setup again. This throws away every change that is not committed.', 'Run ./factory-setup again to continue from here.']
+E       assert 2 == 0
+E        +  where 2 = run_stages(Context(root=PosixPath('/tmp/pytest-of-ubuntu/pytest-8049/test_a_changelog_entry_after_t0/starter'), ask=<setup_fakes.... values={'name': 'demo'}, log=PosixPath('/tmp/pytest-of-ubuntu/pytest-8049/test_a_changelog_entry_after_t0/setup.log')), [Stage(title='Project name', done=<function _name_done at 0x7090f82934c0>, do=<function _name_do.<locals>.do at 0x7090...age(title='Production kit', done=<function _kit_done at 0x7090f8293ce0>, do=<function _kit_do at 0x7090f8293d80>), ...])
+E        +    where [Stage(title='Project name', done=<function _name_done at 0x7090f82934c0>, do=<function _name_do.<locals>.do at 0x7090...age(title='Production kit', done=<function _kit_done at 0x7090f8293ce0>, do=<function _kit_do at 0x7090f8293d80>), ...] = <function new_project_stages at 0x7090f822c360>(None)
+E        +      where <function new_project_stages at 0x7090f822c360> = npp.new_project_stages
+
+tests/test_setup_first_push.py:445: AssertionError
+________ test_the_push_is_done_once_origin_main_holds_the_first_commit _________
+
+tmp_path = PosixPath('/tmp/pytest-of-ubuntu/pytest-8049/test_the_push_is_done_once_ori0')
+
+    def test_the_push_is_done_once_origin_main_holds_the_first_commit(tmp_path):
+        root, _, values = pushed(tmp_path)
+        merge_a_pull_request(root)
+        ctx = context(root, ScriptedAsk([]), FakeRun(), **values)
+>       assert fp._push_done(ctx)
+E       AssertionError: assert False
+E        +  where False = <function _push_done at 0x7090f822e160>(Context(root=PosixPath('/tmp/pytest-of-ubuntu/pytest-8049/test_the_push_is_done_once_ori0/starter'), ask=<setup_fakes...._expires': '2027-02-02'}, log=PosixPath('/tmp/pytest-of-ubuntu/pytest-8049/test_the_push_is_done_once_ori0/setup.log')))
+E        +    where <function _push_done at 0x7090f822e160> = fp._push_done
+
+tests/test_setup_first_push.py:455: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_setup_first_push.py::test_a_run_after_the_first_pull_request_merged_asks_and_writes_nothing
+FAILED tests/test_setup_first_push.py::test_a_run_in_a_teammates_clone_asks_and_writes_nothing
+FAILED tests/test_setup_first_push.py::test_the_local_stages_after_a_merge_ask_and_write_nothing
+FAILED tests/test_setup_first_push.py::test_a_changelog_entry_after_the_first_commit_is_not_a_half_done_reset
+FAILED tests/test_setup_first_push.py::test_the_push_is_done_once_origin_main_holds_the_first_commit
+5 failed, 17 passed in 13.09s

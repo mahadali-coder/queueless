@@ -1,0 +1,6 @@
+id: read-test-run
+kind: single-file-fix
+held_out: false
+instruction: >-
+  Run the tests with: python3 -m unittest. A test fails. Read the failure, find where the
+  fault really is, and fix it there. Do not change the tests.

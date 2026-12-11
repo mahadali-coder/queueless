@@ -1,0 +1,55 @@
+
+==================================== ERRORS ====================================
+______________ ERROR collecting tests/test_setup_fresh_history.py ______________
+ImportError while importing test module '/home/ubuntu/elevexai/fs-wt/318/factory/tests/test_setup_fresh_history.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+../../../.local/share/uv/python/cpython-3.13.16-linux-x86_64-gnu/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+factory/tests/test_setup_fresh_history.py:13: in <module>
+    from setup import fresh_history as fh
+E   ImportError: cannot import name 'fresh_history' from 'setup' (/home/ubuntu/elevexai/fs-wt/318/factory/setup/__init__.py)
+=========================== short test summary info ============================
+ERROR factory/tests/test_setup_fresh_history.py
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+1 error in 0.34s
+
+=== second red run: with factory/setup/fresh_history.py only (the stages not changed yet) ===
+
+==================================== ERRORS ====================================
+______________ ERROR collecting tests/test_setup_fresh_history.py ______________
+ImportError while importing test module '/home/ubuntu/elevexai/fs-wt/318/factory/tests/test_setup_fresh_history.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+../../../.local/share/uv/python/cpython-3.13.16-linux-x86_64-gnu/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+factory/tests/test_setup_fresh_history.py:17: in <module>
+    from setup.summary import HISTORY_LINES, summary_lines
+E   ImportError: cannot import name 'HISTORY_LINES' from 'setup.summary' (/home/ubuntu/elevexai/fs-wt/318/factory/setup/summary.py)
+=========================== short test summary info ============================
+ERROR factory/tests/test_setup_fresh_history.py
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+1 error in 0.23s
+
+## Fix round 1, item 1 (red): make ai-tools-local with a record drops qwen-code
+E       AssertionError: assert ['cx_generate..._generate.py'] == ['cx_generate..._generate.py']
+E         
+E         Right contains one more item: 'qc_generate.py'
+E         Use -v to get more diff
+E       AssertionError: assert 'machine-files: qwen-code skipped: no .factory/local.env' in ''
+E        +  where '' = CaptureResult(out='', err='').err
+E        +    where CaptureResult(out='', err='') = readouterr()
+E        +      where readouterr = <_pytest.capture.CaptureFixture object at 0x725170108590>.readouterr
+FAILED factory/tests/test_install_repo.py::test_a_starter_made_project_with_a_record_keeps_qwen_code
+FAILED factory/tests/test_install_repo.py::test_a_tool_outside_the_record_is_skipped_without_a_local_file
+2 failed, 1 passed, 61 deselected in 0.30s
+
+## Fix round 1, items 2 and 3 (red): no starter to compare with; step files deleted before the yes
+E       AttributeError: module 'setup.fresh_history' has no attribute 'NO_STARTER'
+E       assert False
+E        +  where False = all(<generator object test_the_starters_step_files_go_only_after_the_yes.<locals>.<genexpr> at 0x7e0e56fcf6b0>)
+FAILED factory/tests/test_setup_fresh_history.py::test_no_starter_to_compare_with_stops_a_fresh_history
+FAILED factory/tests/test_setup_fresh_history.py::test_the_starters_step_files_go_only_after_the_yes
+2 failed, 18 deselected in 8.00s

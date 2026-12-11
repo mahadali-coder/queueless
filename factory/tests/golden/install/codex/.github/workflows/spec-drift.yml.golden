@@ -1,0 +1,99 @@
+name: spec-drift
+
+# The weekly drift check (issue #347): the spec and docs checkers read main as it is, and each
+# file that drifts from main becomes one GitHub issue labelled from-drift. It catches what got
+# past the spec review: an override, or a red PR merged by hand. Two jobs, split at the rights
+# boundary, as in watch.yml:
+# - `read` reads the code only and holds the model secrets, in one step. It runs main's
+#   spec_review_read.py --whole-main (one checker call per spec file and per docs file) and
+#   keeps findings.json. It can write nothing anywhere.
+# - `publish` holds `issues: write` and no model secret. It runs drift_publish.py with plain
+#   python3, which checks findings.json against a strict shape, opens at most one issue per
+#   file (an open one gets a comment), at most 3 new issues a day (UTC), and sets no other label.
+# The container image is pinned by digest, like the actions: it is the job that holds the
+# secrets. Off until the owner sets the repository variable DRIFT_ENABLED to yes. Started by
+# the schedule or by hand, and only on the default branch. Never a required check.
+
+on:
+  schedule:
+    - cron: "23 4 * * 1"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency: spec-drift
+
+jobs:
+  read:
+    name: read
+    # A start by hand on another branch would run that branch's script with the secrets.
+    # One call per spec file and per docs file, each up to 5 minutes (checker_model.py).
+    if: (github.event_name == 'schedule' || github.ref == format('refs/heads/{0}', github.event.repository.default_branch)) && vars.DRIFT_ENABLED == 'yes'
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-24.04' }}
+    container: ubuntu:24.04@sha256:68ee22004a9109b44973313b02ff7b1de250f1de0f5ecb628d73f579aaff33ac
+    timeout-minutes: 120
+    permissions:
+      contents: read
+    steps:
+      - name: Install the base tools
+        run: apt-get update && apt-get install -y --no-install-recommends git curl ca-certificates
+
+      - name: Main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Trust the checked-out folder
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+
+      - name: Install uv
+        run: |
+          curl -LsSf "https://astral.sh/uv/$(sed -n 's/^UV_VERSION := //p' factory/factory.mk)/install.sh" | sh
+
+      # The only step with the model secrets.
+      - name: Read main
+        env:
+          CHECKER_MODEL_URL: ${{ secrets.CHECKER_MODEL_URL }}
+          CHECKER_MODEL_NAME: ${{ secrets.CHECKER_MODEL_NAME }}
+          CHECKER_MODEL_KEY: ${{ secrets.CHECKER_MODEL_KEY }}
+        run: |
+          export PATH="$HOME/.local/bin:$PATH"
+          uv run --frozen --project factory python factory/scripts/spec_review_read.py --whole-main --out findings.json
+
+      - name: Keep the findings
+        if: always() && hashFiles('findings.json') != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: drift-findings
+          path: findings.json
+          retention-days: 30
+
+  publish:
+    name: publish
+    needs: [read]
+    # Only after a good `read`, and only from this run's own findings.
+    if: ${{ !cancelled() && (github.event_name == 'schedule' || github.ref == format('refs/heads/{0}', github.event.repository.default_branch)) && vars.DRIFT_ENABLED == 'yes' && needs.read.result == 'success' }}
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-24.04' }}
+    container: ubuntu:24.04@sha256:68ee22004a9109b44973313b02ff7b1de250f1de0f5ecb628d73f579aaff33ac
+    timeout-minutes: 10
+    permissions:
+      issues: write
+      contents: read
+    steps:
+      - name: Install Python
+        run: apt-get update && apt-get install -y --no-install-recommends python3 ca-certificates
+
+      - name: The scripts
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: The findings
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: drift-findings
+
+      - name: Findings become issues
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 factory/scripts/drift_publish.py findings.json

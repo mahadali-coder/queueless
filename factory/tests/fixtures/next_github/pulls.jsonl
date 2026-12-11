@@ -1,0 +1,3 @@
+{"number": 50, "title": "Fix the error", "body": "Closes #86", "head": {"ref": "86-fix-error"}, "user": {"login": "approver-a"}}
+{"number": 51, "title": "Other", "body": "Refs #860 and owner-a/other#86", "head": {"ref": "860-other"}, "user": {"login": "approver-a"}}
+{"number": 52, "title": "Branch only", "body": "", "head": {"ref": "87-branch-only"}, "user": {"login": "approver-a"}}

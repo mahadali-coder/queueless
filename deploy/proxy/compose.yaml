@@ -1,0 +1,66 @@
+# The TLS proxy: Caddy in its own Compose project, in front of the app's frontend.
+# Run by the owner, once (see README.md):
+#   docker compose --env-file ~/.config/<service>/proxy.env -p <service>-proxy -f deploy/proxy/compose.yaml up -d
+# Needs Docker Compose v2.23.1 or newer (the Caddyfile below is inline).
+services:
+  proxy:
+    image: caddy@sha256:504a44d7d74bd2bc28a66afc4774912fc21223ca8a67734af1c54ab2f999b489 # Caddy 2.11.7
+    restart: unless-stopped
+    mem_limit: 256m
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+    ports:
+      - "${PROXY_HTTP_PORT:-80}:80"
+      - "${PROXY_HTTPS_PORT:-443}:443"
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:?set SITE_ADDRESS in proxy.env (the public name of the site)}
+      TLS_ISSUER: ${TLS_ISSUER:-acme}
+    networks:
+      - app
+    volumes:
+      - proxy-data:/data
+    configs:
+      - source: caddyfile
+        target: /etc/caddy/Caddyfile
+
+networks:
+  app:
+    external: true
+    name: ${APP_NAME:?set APP_NAME in proxy.env (the app's Compose project name)}_default
+
+volumes:
+  proxy-data:
+    name: ${APP_NAME}-proxy-data
+
+# Inside content, a $$ is a $ that Compose must not read: Caddy reads {$NAME} itself.
+# There is no access log on purpose: a log line would carry the query string. Caddy's own
+# error log keeps its messages but drops the whole request field (the URI and headers).
+configs:
+  caddyfile:
+    content: |
+      {
+        admin off
+        log {
+          output stderr
+          format filter {
+            wrap json
+            fields {
+              request delete
+            }
+          }
+        }
+      }
+      {$$SITE_ADDRESS} {
+        tls {
+          issuer {$$TLS_ISSUER}
+        }
+        header {
+          Strict-Transport-Security "max-age=31536000"
+          -Server
+        }
+        respond /api/ops/alerts* 404
+        reverse_proxy frontend:3000
+      }

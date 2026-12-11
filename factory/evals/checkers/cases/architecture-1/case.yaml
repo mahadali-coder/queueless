@@ -1,0 +1,4 @@
+id: architecture-1
+kind: architecture
+defect: "Rule 1 is broken: code in app/api/ imports from app/db/."
+heldout: false

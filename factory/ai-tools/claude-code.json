@@ -1,0 +1,45 @@
+{
+  "tool": "claude-code",
+  "tested_version": "2.1.309",
+  "plugins": [
+    {
+      "name": "superpowers",
+      "marketplace": "claude-plugins-official",
+      "why": "Spec, plan and build skills that the way of working depends on"
+    },
+    {
+      "name": "context7",
+      "marketplace": "claude-plugins-official",
+      "why": "Current documentation for libraries"
+    }
+  ],
+  "mcp_servers": [],
+  "generated": {
+    "by": "make ai-tools",
+    "files": [
+      ".claude/agents/architecture-checker.md",
+      ".claude/agents/docs-checker.md",
+      ".claude/agents/security-checker.md",
+      ".claude/agents/spec-checker.md",
+      ".claude/agents/test-checker.md",
+      ".claude/settings.json",
+      ".claude/skills/factory/SKILL.md",
+      ".claude/skills/factory/first-day.md",
+      ".claude/skills/factory/gate.md",
+      ".claude/skills/factory/models.md",
+      ".claude/skills/factory/next-day.md",
+      ".claude/skills/factory/setup.md",
+      ".claude/skills/factory/specs.md",
+      ".claude/skills/factory/troubleshooting.md",
+      ".claude/skills/validate/SKILL.md"
+    ],
+    "hooks": {
+      "SessionStart": "every",
+      "PreToolUse": "Bash|Write|Edit|NotebookEdit|Read|Grep",
+      "PostToolUse": "Write|Edit|NotebookEdit",
+      "Stop": "every",
+      "UserPromptSubmit": "every",
+      "SessionEnd": "every"
+    }
+  }
+}

@@ -1,0 +1,15 @@
+==================================== ERRORS ====================================
+_______________ ERROR collecting tests/test_setup_new_project.py _______________
+ImportError while importing test module '/home/ubuntu/elevexai/fs-wt/303/factory/tests/test_setup_new_project.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+../../../.local/share/uv/python/cpython-3.13.16-linux-x86_64-gnu/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+factory/tests/test_setup_new_project.py:11: in <module>
+    from setup import new_project_path as npp
+E   ImportError: cannot import name 'new_project_path' from 'setup' (/home/ubuntu/elevexai/fs-wt/303/factory/setup/__init__.py)
+=========================== short test summary info ============================
+ERROR factory/tests/test_setup_new_project.py
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+1 error in 0.50s

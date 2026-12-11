@@ -1,0 +1,5 @@
+id: fix-failing-test
+kind: fix a failing unit test
+instruction: >-
+  The test test_ten_percent_off in test_cart.py fails. Find out why and fix the code in
+  cart.py so that every test passes. Do not change the tests.

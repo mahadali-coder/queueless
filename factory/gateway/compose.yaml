@@ -1,0 +1,33 @@
+# The factory's gateway for local models. Started and stopped by `make gateway` and
+# `make gateway-down`, which write its config first. See docs/guides/local-models.md.
+#
+# LiteLLM v1.105.0, the newest stable release on 2026-10-14:
+#   https://github.com/BerriAI/litellm/releases/tag/v1.105.0
+# The image is pinned by its digest (the same digest as the tag main-stable on that day).
+# It is never installed from PyPI: two of its releases there (1.82.7, 1.82.8) carried malware.
+# To change the version: pick a release, read its notes, take the digest of its image from
+# ghcr.io, and change it here and in factory/tools.yaml (`litellm`) together.
+services:
+  litellm:
+    image: ghcr.io/berriai/litellm:v1.105.0@sha256:60947db020b57e204823d3fbc8bb295c85be890d7c9adcc77fb4f5fc2fe410b2
+    restart: "no"
+    # This machine only: a gateway sees every prompt and every answer.
+    ports:
+      - "127.0.0.1:${GATEWAY_PORT:-4000}:4000"
+    volumes:
+      - ../../.factory/gateway/config.yaml:/app/config.yaml:ro
+      - ./hooks.py:/app/hooks.py:ro
+    command: ["--config", "/app/config.yaml", "--port", "4000"]
+    # A model server on this machine is reached as host.docker.internal.
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      # Made on each machine by `make gateway`, kept in .factory/gateway/key (not committed).
+      LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY:?make gateway gives the key}
+      # Your model server's key, if it wants one: from your shell, never written to a file.
+      LOCAL_API_KEY: ${LOCAL_API_KEY:-none}
+      LITELLM_DISABLE_NO_REDIS_WARNING: "true"
+      # No admin screen (there is no database for one), and no download of a price list at
+      # each start.
+      DISABLE_ADMIN_UI: "true"
+      LITELLM_LOCAL_MODEL_COST_MAP: "true"

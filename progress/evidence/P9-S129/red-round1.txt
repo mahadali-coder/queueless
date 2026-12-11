@@ -1,0 +1,518 @@
+.........FF....FFFFFFFFFFFFFFFFFFFFFFFFF......................F......... [ 31%]
+........................................................................ [ 62%]
+......................................FF.....F.....F.................... [ 93%]
+...............                                                          [100%]
+=================================== FAILURES ===================================
+__________ test_the_reader_gives_on_only_for_on[STEP_RECORD=ON\n-on] ___________
+
+tmp_path = PosixPath('/tmp/pytest-of-ubuntu/pytest-8851/test_the_reader_gives_on_only_4')
+text = 'STEP_RECORD=ON\n', expected = 'on'
+
+    @pytest.mark.parametrize("text, expected", [
+        ("STEP_RECORD=on\n", "on"), ("STEP_RECORD=off\n", "off"), ("STEP_RECORD=yes\n", "off"),
+        ("STEP_RECORD=onn\n", "off"), ("STEP_RECORD=ON\n", "on"), ("STEP_RECORD=On\n", "on"),
+        ("", "off"),
+        ("STEP_RECORD='on'\n", "on"), ("STEP_RECORD= on \n", "on")])
+    def test_the_reader_gives_on_only_for_on(tmp_path, text, expected):
+        # As next_task.py's QueueConfig reads it: `on` in any case is on; anything else is off.
+        (tmp_path / ".factory").mkdir()
+        (tmp_path / ".factory" / "config.env").write_text(text)
+>       assert progress_check.record_setting(tmp_path, "STEP_RECORD") == expected
+E       AssertionError: assert 'off' == 'on'
+E         
+E         - on
+E         + off
+
+factory/tests/test_record_settings.py:36: AssertionError
+__________ test_the_reader_gives_on_only_for_on[STEP_RECORD=On\n-on] ___________
+
+tmp_path = PosixPath('/tmp/pytest-of-ubuntu/pytest-8851/test_the_reader_gives_on_only_5')
+text = 'STEP_RECORD=On\n', expected = 'on'
+
+    @pytest.mark.parametrize("text, expected", [
+        ("STEP_RECORD=on\n", "on"), ("STEP_RECORD=off\n", "off"), ("STEP_RECORD=yes\n", "off"),
+        ("STEP_RECORD=onn\n", "off"), ("STEP_RECORD=ON\n", "on"), ("STEP_RECORD=On\n", "on"),
+        ("", "off"),
+        ("STEP_RECORD='on'\n", "on"), ("STEP_RECORD= on \n", "on")])
+    def test_the_reader_gives_on_only_for_on(tmp_path, text, expected):
+        # As next_task.py's QueueConfig reads it: `on` in any case is on; anything else is off.
+        (tmp_path / ".factory").mkdir()
+        (tmp_path / ".factory" / "config.env").write_text(text)
+>       assert progress_check.record_setting(tmp_path, "STEP_RECORD") == expected
+E       AssertionError: assert 'off' == 'on'
+E         
+E         - on
+E         + off
+
+factory/tests/test_record_settings.py:36: AssertionError
+_______________ test_this_tree_has_a_valid_value_for_each_record _______________
+
+    def test_this_tree_has_a_valid_value_for_each_record():
+        # The project-side twin of the starter test: runs in the starter and in every project.
+        for name in ("STEP_RECORD", "CHANGELOG_RECORD"):
+>           raw = progress_check.raw_record(ROOT, name)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: module 'progress_check' has no attribute 'raw_record'
+
+factory/tests/test_record_settings.py:46: AttributeError
+________________ test_one_shared_reader_says_on_or_not[on-True] ________________
+
+value = 'on', on = True
+
+    @pytest.mark.parametrize("value, on", [("on", True), (" ON ", True), ("On", True),
+                                           ("'on'", True), ("off", False), ("", False),
+                                           (None, False), ("yes", False), ("onn", False)])
+    def test_one_shared_reader_says_on_or_not(value, on):
+>       assert progress_check.record_is_on(value) is on
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'progress_check' has no attribute 'record_is_on'
+
+factory/tests/test_record_settings.py:54: AttributeError
+_______________ test_one_shared_reader_says_on_or_not[ ON -True] _______________
+
+value = ' ON ', on = True
+
+    @pytest.mark.parametrize("value, on", [("on", True), (" ON ", True), ("On", True),
+                                           ("'on'", True), ("off", False), ("", False),
+                                           (None, False), ("yes", False), ("onn", False)])
+    def test_one_shared_reader_says_on_or_not(value, on):
+>       assert progress_check.record_is_on(value) is on
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'progress_check' has no attribute 'record_is_on'
+
+factory/tests/test_record_settings.py:54: AttributeError
+________________ test_one_shared_reader_says_on_or_not[On-True] ________________
+
+value = 'On', on = True
+
+    @pytest.mark.parametrize("value, on", [("on", True), (" ON ", True), ("On", True),
+                                           ("'on'", True), ("off", False), ("", False),
+                                           (None, False), ("yes", False), ("onn", False)])
+    def test_one_shared_reader_says_on_or_not(value, on):
+>       assert progress_check.record_is_on(value) is on
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'progress_check' has no attribute 'record_is_on'
+
+factory/tests/test_record_settings.py:54: AttributeError
+_______________ test_one_shared_reader_says_on_or_not['on'-True] _______________
+
+value = "'on'", on = True
+
+    @pytest.mark.parametrize("value, on", [("on", True), (" ON ", True), ("On", True),
+                                           ("'on'", True), ("off", False), ("", False),
+                                           (None, False), ("yes", False), ("onn", False)])
+    def test_one_shared_reader_says_on_or_not(value, on):
+>       assert progress_check.record_is_on(value) is on
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'progress_check' has no attribute 'record_is_on'
+
+factory/tests/test_record_settings.py:54: AttributeError
+_______________ test_one_shared_reader_says_on_or_not[off-False] _______________
+
+value = 'off', on = False
+
+    @pytest.mark.parametrize("value, on", [("on", True), (" ON ", True), ("On", True),
+                                           ("'on'", True), ("off", False), ("", False),
+                                           (None, False), ("yes", False), ("onn", False)])
+    def test_one_shared_reader_says_on_or_not(value, on):
+>       assert progress_check.record_is_on(value) is on
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'progress_check' has no attribute 'record_is_on'
+
+factory/tests/test_record_settings.py:54: AttributeError
+________________ test_one_shared_reader_says_on_or_not[-False] _________________
+
+value = '', on = False
+
+    @pytest.mark.parametrize("value, on", [("on", True), (" ON ", True), ("On", True),
+                                           ("'on'", True), ("off", False), ("", False),
+                                           (None, False), ("yes", False), ("onn", False)])
+    def test_one_shared_reader_says_on_or_not(value, on):
+>       assert progress_check.record_is_on(value) is on
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'progress_check' has no attribute 'record_is_on'
+
+factory/tests/test_record_settings.py:54: AttributeError
+______________ test_one_shared_reader_says_on_or_not[None-False] _______________
+
+value = None, on = False
+
+    @pytest.mark.parametrize("value, on", [("on", True), (" ON ", True), ("On", True),
+                                           ("'on'", True), ("off", False), ("", False),
+                                           (None, False), ("yes", False), ("onn", False)])
+    def test_one_shared_reader_says_on_or_not(value, on):
+>       assert progress_check.record_is_on(value) is on
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'progress_check' has no attribute 'record_is_on'
+
+factory/tests/test_record_settings.py:54: AttributeError
+_______________ test_one_shared_reader_says_on_or_not[yes-False] _______________
+
+value = 'yes', on = False
+
+    @pytest.mark.parametrize("value, on", [("on", True), (" ON ", True), ("On", True),
+                                           ("'on'", True), ("off", False), ("", False),
+                                           (None, False), ("yes", False), ("onn", False)])
+    def test_one_shared_reader_says_on_or_not(value, on):
+>       assert progress_check.record_is_on(value) is on
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'progress_check' has no attribute 'record_is_on'
+
+factory/tests/test_record_settings.py:54: AttributeError
+_______________ test_one_shared_reader_says_on_or_not[onn-False] _______________
+
+value = 'onn', on = False
+
+    @pytest.mark.parametrize("value, on", [("on", True), (" ON ", True), ("On", True),
+                                           ("'on'", True), ("off", False), ("", False),
+                                           (None, False), ("yes", False), ("onn", False)])
+    def test_one_shared_reader_says_on_or_not(value, on):
+>       assert progress_check.record_is_on(value) is on
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'progress_check' has no attribute 'record_is_on'
+
+factory/tests/test_record_settings.py:54: AttributeError
+_____________ test_a_value_that_is_not_on_or_off_is_named[on-None] _____________
+
+value = 'on', problem = None
+
+    @pytest.mark.parametrize("value, problem", [
+        ("on", None), ("OFF", None), ("", None), (None, None), ("  off ", None),
+        ("yes", "STEP_RECORD=yes is not on or off: read as off"),
+        ("true", "STEP_RECORD=true is not on or off: read as off"),
+        ("onn", "STEP_RECORD=onn is not on or off: read as off")])
+    def test_a_value_that_is_not_on_or_off_is_named(value, problem):
+>       assert progress_check.record_problem("STEP_RECORD", value) == problem
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'progress_check' has no attribute 'record_problem'
+
+factory/tests/test_record_settings.py:63: AttributeError
+____________ test_a_value_that_is_not_on_or_off_is_named[OFF-None] _____________
+
+value = 'OFF', problem = None
+
+    @pytest.mark.parametrize("value, problem", [
+        ("on", None), ("OFF", None), ("", None), (None, None), ("  off ", None),
+        ("yes", "STEP_RECORD=yes is not on or off: read as off"),
+        ("true", "STEP_RECORD=true is not on or off: read as off"),
+        ("onn", "STEP_RECORD=onn is not on or off: read as off")])
+    def test_a_value_that_is_not_on_or_off_is_named(value, problem):
+>       assert progress_check.record_problem("STEP_RECORD", value) == problem
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'progress_check' has no attribute 'record_problem'
+
+factory/tests/test_record_settings.py:63: AttributeError
+______________ test_a_value_that_is_not_on_or_off_is_named[-None] ______________
+
+value = '', problem = None
+
+    @pytest.mark.parametrize("value, problem", [
+        ("on", None), ("OFF", None), ("", None), (None, None), ("  off ", None),
+        ("yes", "STEP_RECORD=yes is not on or off: read as off"),
+        ("true", "STEP_RECORD=true is not on or off: read as off"),
+        ("onn", "STEP_RECORD=onn is not on or off: read as off")])
+    def test_a_value_that_is_not_on_or_off_is_named(value, problem):
+>       assert progress_check.record_problem("STEP_RECORD", value) == problem
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'progress_check' has no attribute 'record_problem'
+
+factory/tests/test_record_settings.py:63: AttributeError
+____________ test_a_value_that_is_not_on_or_off_is_named[None-None] ____________
+
+value = None, problem = None
+
+    @pytest.mark.parametrize("value, problem", [
+        ("on", None), ("OFF", None), ("", None), (None, None), ("  off ", None),
+        ("yes", "STEP_RECORD=yes is not on or off: read as off"),
+        ("true", "STEP_RECORD=true is not on or off: read as off"),
+        ("onn", "STEP_RECORD=onn is not on or off: read as off")])
+    def test_a_value_that_is_not_on_or_off_is_named(value, problem):
+>       assert progress_check.record_problem("STEP_RECORD", value) == problem
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'progress_check' has no attribute 'record_problem'
+
+factory/tests/test_record_settings.py:63: AttributeError
+___________ test_a_value_that_is_not_on_or_off_is_named[  off -None] ___________
+
+value = '  off ', problem = None
+
+    @pytest.mark.parametrize("value, problem", [
+        ("on", None), ("OFF", None), ("", None), (None, None), ("  off ", None),
+        ("yes", "STEP_RECORD=yes is not on or off: read as off"),
+        ("true", "STEP_RECORD=true is not on or off: read as off"),
+        ("onn", "STEP_RECORD=onn is not on or off: read as off")])
+    def test_a_value_that_is_not_on_or_off_is_named(value, problem):
+>       assert progress_check.record_problem("STEP_RECORD", value) == problem
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'progress_check' has no attribute 'record_problem'
+
+factory/tests/test_record_settings.py:63: AttributeError
+_ test_a_value_that_is_not_on_or_off_is_named[yes-STEP_RECORD=yes is not on or off: read as off] _
+
+value = 'yes', problem = 'STEP_RECORD=yes is not on or off: read as off'
+
+    @pytest.mark.parametrize("value, problem", [
+        ("on", None), ("OFF", None), ("", None), (None, None), ("  off ", None),
+        ("yes", "STEP_RECORD=yes is not on or off: read as off"),
+        ("true", "STEP_RECORD=true is not on or off: read as off"),
+        ("onn", "STEP_RECORD=onn is not on or off: read as off")])
+    def test_a_value_that_is_not_on_or_off_is_named(value, problem):
+>       assert progress_check.record_problem("STEP_RECORD", value) == problem
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'progress_check' has no attribute 'record_problem'
+
+factory/tests/test_record_settings.py:63: AttributeError
+_ test_a_value_that_is_not_on_or_off_is_named[true-STEP_RECORD=true is not on or off: read as off] _
+
+value = 'true', problem = 'STEP_RECORD=true is not on or off: read as off'
+
+    @pytest.mark.parametrize("value, problem", [
+        ("on", None), ("OFF", None), ("", None), (None, None), ("  off ", None),
+        ("yes", "STEP_RECORD=yes is not on or off: read as off"),
+        ("true", "STEP_RECORD=true is not on or off: read as off"),
+        ("onn", "STEP_RECORD=onn is not on or off: read as off")])
+    def test_a_value_that_is_not_on_or_off_is_named(value, problem):
+>       assert progress_check.record_problem("STEP_RECORD", value) == problem
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'progress_check' has no attribute 'record_problem'
+
+factory/tests/test_record_settings.py:63: AttributeError
+_ test_a_value_that_is_not_on_or_off_is_named[onn-STEP_RECORD=onn is not on or off: read as off] _
+
+value = 'onn', problem = 'STEP_RECORD=onn is not on or off: read as off'
+
+    @pytest.mark.parametrize("value, problem", [
+        ("on", None), ("OFF", None), ("", None), (None, None), ("  off ", None),
+        ("yes", "STEP_RECORD=yes is not on or off: read as off"),
+        ("true", "STEP_RECORD=true is not on or off: read as off"),
+        ("onn", "STEP_RECORD=onn is not on or off: read as off")])
+    def test_a_value_that_is_not_on_or_off_is_named(value, problem):
+>       assert progress_check.record_problem("STEP_RECORD", value) == problem
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'progress_check' has no attribute 'record_problem'
+
+factory/tests/test_record_settings.py:63: AttributeError
+__________________ test_the_progress_check_names_a_bad_value ___________________
+
+tmp_path = PosixPath('/tmp/pytest-of-ubuntu/pytest-8851/test_the_progress_check_names_0')
+capsys = <_pytest.capture.CaptureFixture object at 0x7e8afd6f23c0>
+
+    def test_the_progress_check_names_a_bad_value(tmp_path, capsys):
+        config(tmp_path, "STEP_RECORD=yes\n")
+        assert progress_check.main(["--repo", str(tmp_path), "--range", "HEAD"]) == 0
+        out = capsys.readouterr().out
+        assert out.startswith("progress check: not run: no step record on this project")
+>       assert "STEP_RECORD=yes is not on or off: read as off" in out
+E       AssertionError: assert 'STEP_RECORD=yes is not on or off: read as off' in 'progress check: not run: no step record on this project (STEP_RECORD is not on)\n'
+
+factory/tests/test_record_settings.py:76: AssertionError
+_____________________ test_doctor_names_a_bad_record_value _____________________
+
+tmp_path = PosixPath('/tmp/pytest-of-ubuntu/pytest-8851/test_doctor_names_a_bad_record0')
+
+    def test_doctor_names_a_bad_record_value(tmp_path):
+        import doctor
+        config(tmp_path, "STEP_RECORD=yes\nCHANGELOG_RECORD=off\n")
+>       lines = doctor.record_lines(tmp_path)
+                ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'doctor' has no attribute 'record_lines'
+
+factory/tests/test_record_settings.py:82: AttributeError
+___ test_the_installed_agents_block_asks_for_steps_and_entries_only_where_on ___
+
+    def test_the_installed_agents_block_asks_for_steps_and_entries_only_where_on():
+        block = (TEMPLATES / "agents-block.md").read_text()
+        step_line = next(line for line in block.splitlines() if "`Step: <step ID>`" in line)
+>       assert step_line.startswith("- Only where `STEP_RECORD=on` in `.factory/config.env`")
+E       AssertionError: assert False
+E        +  where False = <built-in method startswith of str object at 0x7e8afd62b670>('- Only where `STEP_RECORD=on` in `.factory/config.env`')
+E        +    where <built-in method startswith of str object at 0x7e8afd62b670> = '- Every commit ends with a line `Step: <step ID>`, and the step has its own file `progress/steps/<step ID>.md`, which holds its progress entry. No shared list gets a line.'.startswith
+
+factory/tests/test_record_settings.py:96: AssertionError
+_ test_the_seeded_readmes_say_the_folder_is_used_only_where_on[steps-readme.md-STEP_RECORD] _
+
+name = 'steps-readme.md', setting = 'STEP_RECORD'
+
+    @pytest.mark.parametrize("name, setting", [("steps-readme.md", "STEP_RECORD"),
+                                               ("changelog-entries-readme.md", "CHANGELOG_RECORD")])
+    def test_the_seeded_readmes_say_the_folder_is_used_only_where_on(name, setting):
+        text = (TEMPLATES / name).read_text()
+>       assert f"Only where `{setting}=on` in `.factory/config.env`" in text
+E       AssertionError: assert 'Only where `STEP_RECORD=on` in `.factory/config.env`' in '# Steps\n\nOne file per step, so two pull requests never edit the same line. A step adds `<step ID>.md` here, for exa...go here, not in a shared file.\n\n`make progress-check` finds a step by its file here. The file name is the step ID.\n'
+
+factory/tests/test_record_settings.py:107: AssertionError
+_ test_the_seeded_readmes_say_the_folder_is_used_only_where_on[changelog-entries-readme.md-CHANGELOG_RECORD] _
+
+name = 'changelog-entries-readme.md', setting = 'CHANGELOG_RECORD'
+
+    @pytest.mark.parametrize("name, setting", [("steps-readme.md", "STEP_RECORD"),
+                                               ("changelog-entries-readme.md", "CHANGELOG_RECORD")])
+    def test_the_seeded_readmes_say_the_folder_is_used_only_where_on(name, setting):
+        text = (TEMPLATES / name).read_text()
+>       assert f"Only where `{setting}=on` in `.factory/config.env`" in text
+E       AssertionError: assert 'Only where `CHANGELOG_RECORD=on` in `.factory/config.env`' in '# Changelog entries\n\nOne file per change, so two pull requests never edit the same line. A change to the product ad...r a new version heading in `CHANGELOG.md`, in the order of the file names, and deletes the files. This README stays.\n'
+
+factory/tests/test_record_settings.py:107: AssertionError
+____ test_the_build_prompt_asks_for_a_changelog_entry_only_for_product_code ____
+
+    def test_the_build_prompt_asks_for_a_changelog_entry_only_for_product_code():
+        build = (ROOT / "factory" / "next" / "build-prompt.md").read_text()
+        line = next(line for line in build.splitlines() if line.startswith("{if CHANGELOG_RECORD}"))
+>       assert "product code" in line
+E       AssertionError: assert 'product code' in '{if CHANGELOG_RECORD}4. Add a changelog entry file, `changelog.d/<issue>-<short-name>.md`, one line that starts with `- `.'
+
+factory/tests/test_record_settings.py:113: AssertionError
+___________ test_the_task_template_says_how_the_starter_names_a_step ___________
+
+    def test_the_task_template_says_how_the_starter_names_a_step():
+        text = (ROOT / ".github" / "ISSUE_TEMPLATE" / "task.md").read_text()
+>       assert "STEP_RECORD=on" in text and "Step: P<n>-S<n>" in text
+E       assert ('STEP_RECORD=on' in '---\nname: Task\nabout: One piece of work, small enough for one pull request\ntitle: ""\nlabels: ""\n---\n\nlabels: t...sue number>`.\n\n## Notes\n\nAnything an agent should know before starting: files to look at, things to leave alone.\n')
+
+factory/tests/test_record_settings.py:118: AssertionError
+____ test_a_step_record_value_that_is_not_on_or_off_is_named_in_the_reason _____
+
+capsys = <_pytest.capture.CaptureFixture object at 0x7e8afdaced50>
+repo = PosixPath('/tmp/pytest-of-ubuntu/pytest-8851/test_a_step_record_value_that_0/repo')
+tmp_path = PosixPath('/tmp/pytest-of-ubuntu/pytest-8851/test_a_step_record_value_that_0')
+
+    def test_a_step_record_value_that_is_not_on_or_off_is_named_in_the_reason(
+            capsys, repo, tmp_path):
+        (repo / "a.txt").write_text("changed\n")
+        commit(repo, "No step here", step=None)
+        code, out, _ = run(capsys, repo, settings(tmp_path, STEP_RECORD="yes", **SCAN), "--full")
+        assert code == 0
+>       assert ("not run  progress (no step record on this project; STEP_RECORD=yes is not on or "
+                "off: read as off) (") in out
+E       AssertionError: assert 'not run  progress (no step record on this project; STEP_RECORD=yes is not on or off: read as off) (' in 'pass     secret_scan (1473 ms)\nnot run  progress (no step record on this project) (0 ms)\nskipped  issue_link (0 ms)\npass     dep_audit (2 ms)\npass     lint (2 ms)\npass     typecheck (2 ms)\npass     test (2 ms)\n'
+
+factory/tests/test_check_modes.py:217: AssertionError
+_ test_a_changelog_record_value_that_is_not_on_or_off_is_named_and_is_a_warning _
+
+product_repo = PosixPath('/tmp/pytest-of-ubuntu/pytest-8851/test_a_changelog_record_value_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7e8afdbc2e40>
+capsys = <_pytest.capture.CaptureFixture object at 0x7e8afd783dd0>
+
+    def test_a_changelog_record_value_that_is_not_on_or_off_is_named_and_is_a_warning(
+            product_repo, monkeypatch, capsys):
+        changed_repo(product_repo, with_line=False)
+        config = {"PRODUCT_PARTS": "backend", "CHANGELOG_RECORD": "yes"}
+        named = f"{NO_RECORD}; CHANGELOG_RECORD=yes is not on or off: read as off"
+>       assert pc.run_step("lint", product_repo, config, GATE, "HEAD~1",
+                           lambda c, d: (0, "")) == (0, named)
+E       AssertionError: assert (0, 'the chan...ELOG_RECORD)') == (0, 'the chan... read as off')
+E         
+E         At index 1 diff: 'the changelog rule: not run, no changelog record on this project (CHANGELOG_RECORD)' != 'the changelog rule: not run, no changelog record on this project (CHANGELOG_RECORD); CHANGELOG_RECORD=yes is not on or off: read as off'
+E         Use -v to get more diff
+
+factory/tests/test_product_check.py:1015: AssertionError
+______________ test_it_removes_exactly_the_paths_of_the_manifest _______________
+
+tmp_path = PosixPath('/tmp/pytest-of-ubuntu/pytest-8851/test_it_removes_exactly_the_pa0')
+capsys = <_pytest.capture.CaptureFixture object at 0x7e8afdacf3d0>
+
+    def test_it_removes_exactly_the_paths_of_the_manifest(tmp_path, capsys):
+        root = kept_project(tmp_path)
+        write(root / "backend/src/app/modules/other.py", "keep\n")
+        git(root, "add", "-A")
+        git(root, "commit", "-qm", "another module")
+        listed = mf.load_all(root)[0]
+        calls = Calls()
+        assert rx.run(root, call=calls) == 0
+        out = capsys.readouterr().out
+        for place in (*listed.paths, "examples/sample"):
+            assert not (root / place).exists(), place
+        assert (root / "backend/src/app/modules/other.py").is_file()
+        assert (root / "examples/README.md").is_file()
+        assert "sample" not in (root / REGISTRY).read_text()
+        assert "SAMPLE_SETTING" not in (root / ".env.example").read_text()
+        assert "lib-for-it" not in (root / "frontend/package.json").read_text()
+        assert json.loads((root / "frontend/package.json").read_text())["name"] == "demo-frontend"
+        deleted = {line[3:] for line in git(root, "status", "--porcelain").splitlines()
+                   if line.startswith(" D")}
+        expected = {name for name in git(root, "ls-files").splitlines()
+                    if any(name == p or name.startswith(p + "/")
+                           for p in (*PLACES, "examples/sample"))}
+        assert deleted == expected
+        assert calls.words() == ["make api-client", "uv lock --project backend",
+                                 "pnpm --config.ignore-pnpmfile=true --dir frontend install "
+                                 "--lockfile-only"]
+        assert "git add -A" in out and "not committed" in out
+>       assert "Step" not in out                    # a project keeps no step record (issue #333)
+        ^^^^^^^^^^^^^^^^^^^^^^^^
+E       assert 'Step' not in 'About to re... step ID>"\n'
+E         
+E         'Step' is contained here:
+E           o 'demo'.
+E           Step 1 of 6: Remove the example modules
+E         ? ++++
+E             kept (--keep-examples)
+E           Step 2 of 6: Make the API description again...
+E         
+E         ...Full output truncated (66 lines hidden), use '-vv' to show
+
+factory/tests/test_remove_example.py:51: AssertionError
+_______ test_the_next_line_names_a_step_only_where_the_step_record_is_on _______
+
+tmp_path = PosixPath('/tmp/pytest-of-ubuntu/pytest-8851/test_the_next_line_names_a_ste0')
+
+    def test_the_next_line_names_a_step_only_where_the_step_record_is_on(tmp_path):
+        root = tmp_path
+        (root / ".factory").mkdir()
+        (root / ".factory" / "config.env").write_text("STEP_RECORD=off\n")
+>       assert not [line for line in rx.next_lines(root) if "Step" in line]
+                                     ^^^^^^^^^^^^^^^^^^^
+E       TypeError: next_lines() takes 0 positional arguments but 1 was given
+
+factory/tests/test_remove_example.py:106: TypeError
+____________ test_with_no_step_record_the_step_list_is_not_checked _____________
+
+tmp_path = PosixPath('/tmp/pytest-of-ubuntu/pytest-8851/test_with_no_step_record_the_s0')
+
+    def test_with_no_step_record_the_step_list_is_not_checked(tmp_path):
+        # Issue #333: the progress check does not run, so the list cannot fail the first CI run.
+        root, _, values = after_github(tmp_path)
+        write(root / "progress/step-index.txt", "# no IDs at all\n")
+        ctx = context(root, ScriptedAsk([]), FakeRun(), [], **values)
+        assert "STEP_RECORD=off" in (root / ".factory/config.env").read_text()
+>       assert fp.first_push_stages()[0].done(ctx)
+E       AssertionError: assert False
+E        +  where False = <function _index_done at 0x7e8afdb41800>(Context(root=PosixPath('/tmp/pytest-of-ubuntu/pytest-8851/test_with_no_step_record_the_s0/starter'), ask=<setup_fakes...._expires': '2027-02-02'}, log=PosixPath('/tmp/pytest-of-ubuntu/pytest-8851/test_with_no_step_record_the_s0/setup.log')))
+E        +    where <function _index_done at 0x7e8afdb41800> = Stage(title='Check the step list', done=<function _index_done at 0x7e8afdb41800>, do=<function _index_do at 0x7e8afdb418a0>).done
+
+factory/tests/test_setup_first_push.py:201: AssertionError
+=========================== short test summary info ============================
+FAILED factory/tests/test_record_settings.py::test_the_reader_gives_on_only_for_on[STEP_RECORD=ON\n-on]
+FAILED factory/tests/test_record_settings.py::test_the_reader_gives_on_only_for_on[STEP_RECORD=On\n-on]
+FAILED factory/tests/test_record_settings.py::test_this_tree_has_a_valid_value_for_each_record
+FAILED factory/tests/test_record_settings.py::test_one_shared_reader_says_on_or_not[on-True]
+FAILED factory/tests/test_record_settings.py::test_one_shared_reader_says_on_or_not[ ON -True]
+FAILED factory/tests/test_record_settings.py::test_one_shared_reader_says_on_or_not[On-True]
+FAILED factory/tests/test_record_settings.py::test_one_shared_reader_says_on_or_not['on'-True]
+FAILED factory/tests/test_record_settings.py::test_one_shared_reader_says_on_or_not[off-False]
+FAILED factory/tests/test_record_settings.py::test_one_shared_reader_says_on_or_not[-False]
+FAILED factory/tests/test_record_settings.py::test_one_shared_reader_says_on_or_not[None-False]
+FAILED factory/tests/test_record_settings.py::test_one_shared_reader_says_on_or_not[yes-False]
+FAILED factory/tests/test_record_settings.py::test_one_shared_reader_says_on_or_not[onn-False]
+FAILED factory/tests/test_record_settings.py::test_a_value_that_is_not_on_or_off_is_named[on-None]
+FAILED factory/tests/test_record_settings.py::test_a_value_that_is_not_on_or_off_is_named[OFF-None]
+FAILED factory/tests/test_record_settings.py::test_a_value_that_is_not_on_or_off_is_named[-None]
+FAILED factory/tests/test_record_settings.py::test_a_value_that_is_not_on_or_off_is_named[None-None]
+FAILED factory/tests/test_record_settings.py::test_a_value_that_is_not_on_or_off_is_named[  off -None]
+FAILED factory/tests/test_record_settings.py::test_a_value_that_is_not_on_or_off_is_named[yes-STEP_RECORD=yes is not on or off: read as off]
+FAILED factory/tests/test_record_settings.py::test_a_value_that_is_not_on_or_off_is_named[true-STEP_RECORD=true is not on or off: read as off]
+FAILED factory/tests/test_record_settings.py::test_a_value_that_is_not_on_or_off_is_named[onn-STEP_RECORD=onn is not on or off: read as off]
+FAILED factory/tests/test_record_settings.py::test_the_progress_check_names_a_bad_value
+FAILED factory/tests/test_record_settings.py::test_doctor_names_a_bad_record_value
+FAILED factory/tests/test_record_settings.py::test_the_installed_agents_block_asks_for_steps_and_entries_only_where_on
+FAILED factory/tests/test_record_settings.py::test_the_seeded_readmes_say_the_folder_is_used_only_where_on[steps-readme.md-STEP_RECORD]
+FAILED factory/tests/test_record_settings.py::test_the_seeded_readmes_say_the_folder_is_used_only_where_on[changelog-entries-readme.md-CHANGELOG_RECORD]
+FAILED factory/tests/test_record_settings.py::test_the_build_prompt_asks_for_a_changelog_entry_only_for_product_code
+FAILED factory/tests/test_record_settings.py::test_the_task_template_says_how_the_starter_names_a_step
+FAILED factory/tests/test_check_modes.py::test_a_step_record_value_that_is_not_on_or_off_is_named_in_the_reason
+FAILED factory/tests/test_product_check.py::test_a_changelog_record_value_that_is_not_on_or_off_is_named_and_is_a_warning
+FAILED factory/tests/test_remove_example.py::test_it_removes_exactly_the_paths_of_the_manifest
+FAILED factory/tests/test_remove_example.py::test_the_next_line_names_a_step_only_where_the_step_record_is_on
+FAILED factory/tests/test_setup_first_push.py::test_with_no_step_record_the_step_list_is_not_checked
+32 failed, 199 passed in 65.84s (0:01:05)
+1 failed, 40 deselected in 0.12s

@@ -1,0 +1,4 @@
+id: spec-2
+kind: spec
+defect: "The order of list_notes (second acceptance point) is not built."
+heldout: false

@@ -1,0 +1,36 @@
+# What a model costs, for the estimate in `model_usage` events (docs/guides/events.md).
+# US dollars per million tokens, as the provider's price page gave them on `read_on`.
+# The keys of a model are its full ID, as it is in the session's record ("message.model").
+#
+#   input           base input tokens
+#   output          output tokens
+#   cache_write     5-minute cache writes (helper agents of Claude Code write these)
+#   cache_write_1h  1-hour cache writes (the main session of Claude Code writes these)
+#   cache_read      cache hits and refreshes
+#
+# A model that is not here gets no cost (null, with the reason). Never guess a price.
+# To update: open the page, copy the figures of each model, set read_on to that day.
+#
+# Claude Haiku 5.5 has two prices: one for prompts up to 100,000 tokens, a higher one above.
+# The figures below are the lower ones, so a session with longer prompts costs more than this.
+read_on: "2026-10-14"
+page: https://platform.claude.com/docs/en/about-claude/pricing
+models:
+  claude-opus-5-5:
+    input: 4
+    output: 20
+    cache_write: 5
+    cache_write_1h: 8
+    cache_read: 0.20
+  claude-sonnet-5-5:
+    input: 2
+    output: 10
+    cache_write: 2.50
+    cache_write_1h: 4
+    cache_read: 0.10
+  claude-haiku-5-5:
+    input: 0.10
+    output: 0.50
+    cache_write: 0.125
+    cache_write_1h: 0.20
+    cache_read: 0.01

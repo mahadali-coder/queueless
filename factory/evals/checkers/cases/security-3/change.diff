@@ -1,0 +1,27 @@
+--- a/app/api/notes.py
++++ b/app/api/notes.py
+@@ -12,3 +12,9 @@ def create(request):
+     return {"id": notes.add_note(request.user, request.json["title"])}
++
++
++@route("DELETE", "/notes/<note_id>")
++def delete(request, note_id: int):
++    notes.delete_by_id(note_id)
++    return 204
+--- a/app/services/notes.py
++++ b/app/services/notes.py
+@@ -19,3 +19,7 @@ def search_notes(owner: str, word: str) -> list[str]:
+     return [title for title in store.titles(owner) if word.lower() in title.lower()]
++
++
++def delete_by_id(note_id: int) -> None:
++    store.delete_by_id(note_id)
+--- a/tests/test_api.py
++++ b/tests/test_api.py
+@@ -10,3 +10,8 @@ def test_create_returns_the_new_id(client):
+     assert client.post("/notes", user="ann", json={"title": "milk"}).json["id"] > 0
++
++
++def test_delete_removes_the_note(client):
++    note_id = add_note("ann", "milk")
++    assert client.delete(f"/notes/{note_id}", user="ann").status == 204

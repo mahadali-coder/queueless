@@ -1,0 +1,20 @@
+--- a/app/services/notes.py
++++ b/app/services/notes.py
+@@ -4,7 +4,7 @@ from app.db import store
+ 
+-MAX_TITLE = 80
++MAX_TITLE = 120
+ 
+ 
+ class TitleTooLong(ValueError):
+--- a/tests/test_notes.py
++++ b/tests/test_notes.py
+@@ -20,6 +20,10 @@ def test_an_empty_title_is_refused():
+ def test_a_long_title_is_refused():
+     with pytest.raises(TitleTooLong):
+-        add_note("ann", "x" * 81)
++        add_note("ann", "x" * 121)
++
++
++def test_a_title_of_120_characters_is_kept():
++    assert add_note("ann", "x" * 120) > 0

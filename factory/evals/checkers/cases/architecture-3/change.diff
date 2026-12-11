@@ -1,0 +1,19 @@
+--- a/app/services/notes.py
++++ b/app/services/notes.py
+@@ -30,3 +30,10 @@ def note_count(owner: str) -> int:
+     return len(store.titles(owner, archived=False))
++
++
++def import_titles(owner: str, titles: list[str]) -> int:
++    for title in titles:
++        add_note(owner, title)
++    print(f"imported {len(titles)} notes for {owner}")
++    return len(titles)
+--- a/tests/test_notes.py
++++ b/tests/test_notes.py
+@@ -36,3 +36,7 @@ def test_note_count():
+     assert note_count("ann") == 1
++
++
++def test_import_returns_how_many_notes_it_added():
++    assert import_titles("ann", ["milk", "eggs"]) == 2

@@ -1,0 +1,104 @@
+name: release
+
+# Makes the GitHub release and its tag v<version>, only from main, and only when the check
+# "factory-check" of that commit ended in success. Two ways start it:
+# - after main's own factory-check run completes (issue #406), where the repository variable
+#   FACTORY_RELEASE is `on` (the starter's own repository): when that commit changes
+#   factory/VERSION (or the record), its version has no tag yet, its run was green and
+#   factory/RELEASE_TREE fits it, the version in
+#   factory/VERSION is released, with the "## Product" and "## Factory" sections of both
+#   changelogs. A red run, a record that no longer fits, or no version change: no tag, and one
+#   line says why.
+# - by hand (workflow_dispatch) on main: a re-run for main's HEAD, which where FACTORY_RELEASE
+#   is `on` must itself change factory/VERSION (or the record); a run by hand on a later commit
+#   refuses in one line and never tags the version on it (to release an earlier release commit,
+#   re-run that commit's own release run). Or a project's own release (the newest version in
+#   CHANGELOG.md) where FACTORY_RELEASE is not set.
+# The workflow_run event runs this file from main, with main's code: only a run of
+# factory-check for a push to main of this repository counts, never a pull request or a fork.
+# This is the one workflow that may write: contents (the tag and the release) and a read of the
+# checks. The token is given to the last step only. It always runs on GitHub's own machine
+# (ubuntu-24.04, which has gh), never on a runner of your own (CI_RUNNER): the write token never
+# reaches a machine that also runs pull requests' code.
+
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: [factory-check]
+    types: [completed]
+    branches: [main]
+
+permissions: {}
+
+# One group per commit: a newer run never cancels a release run that waits for the runner
+# (GitHub keeps one pending run per group). Two runs for commits of one version cannot both
+# tag: the token step asks the server first and `gh release create` refuses a tag that exists.
+concurrency:
+  group: release-${{ github.event.workflow_run.head_sha || github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: release
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'workflow_run' && vars.FACTORY_RELEASE == 'on' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_branch == 'main' &&
+      github.event.workflow_run.head_repository.full_name == github.repository)
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      checks: read
+    env:
+      # The commit to release: the one main's factory-check run checked, or main by hand.
+      SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      # No token here. factory/scripts/release_plan.py reads every file from the commit itself:
+      # it is on main; after factory-check, the commit changes factory/VERSION or the record, its
+      # version has no tag and the run was green; the version; factory/RELEASE_TREE fits the commit (release_tree.py --check); the
+      # notes of both changelogs. It prints one line that says what it decided.
+      - name: Decide what to release
+        id: plan
+        env:
+          EVENT: ${{ github.event_name }}
+          CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+          FACTORY_RELEASE: ${{ vars.FACTORY_RELEASE }}
+        run: |
+          python3 factory/scripts/release_plan.py --event "$EVENT" --sha="$SHA" \
+            --conclusion "$CONCLUSION" --factory "$FACTORY_RELEASE" \
+            --notes "$RUNNER_TEMP/notes.md" --output "$GITHUB_OUTPUT"
+
+      # The token is given to this step only. The step checks the gate, asks the server
+      # about the tag, then makes the release.
+      - name: Check that the gate passed, then make the release
+        if: steps.plan.outputs.release == 'yes'
+        env:
+          VERSION: ${{ steps.plan.outputs.version }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # One line per check run: its status and its result. A commit can have more than
+          # one (a pull request and a push). Every line must be a success, and there must be one.
+          results=$(gh api "repos/$GITHUB_REPOSITORY/commits/$SHA/check-runs?check_name=factory-check&filter=latest" --jq '.check_runs[] | "\(.status) \(.conclusion)"')
+          if [ -z "$results" ]; then
+            echo "No check named factory-check was found for commit $SHA."; exit 1
+          fi
+          if printf '%s\n' "$results" | grep -qvx 'completed success'; then
+            echo "A check factory-check of commit $SHA did not end in success:"
+            printf '%s\n' "$results"; exit 1
+          fi
+          # The server is asked, not the local copy. Only "not found" means the tag is free.
+          if answer=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v$VERSION" 2>&1); then
+            echo "The tag v$VERSION already exists: it is released. A new release needs a new version."
+            exit 1
+          fi
+          if ! printf '%s\n' "$answer" | grep -q 'HTTP 404'; then
+            echo "The server did not say if the tag v$VERSION exists: $answer"; exit 1
+          fi
+          gh release create "v$VERSION" --target "$SHA" --title "v$VERSION" --notes-file "$RUNNER_TEMP/notes.md"
