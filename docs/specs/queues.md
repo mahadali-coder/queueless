@@ -91,7 +91,7 @@ No accounts, no free-text notes, no limit on how often one person reports, no op
 - [ ] QUEUE-27: The `Least busy now` banner is a large card with the place's name, building, status words, bar and trend, in the colour of its level.
 - [ ] QUEUE-28: A card with a trend shows `Getting busier`, `Getting quieter` or `Steady`; with no trend, nothing.
 - [ ] QUEUE-29: A card has a `Typical day` button that asks for the place's pattern and shows 24 bars, the current hour marked; it says `Usually busy now` when that hour averages 2.5 or more, `Usually quiet now` at 1.5 or less (both only with at least 3 reports in that hour), and `Best time: HH:00` for the hour with the lowest average among hours with at least 3 reports.
-- [ ] QUEUE-30: A shuttle card shows `Next shuttle HH:MM (in N min)`, or `No more shuttles today`; with no answer it shows nothing.
+- [ ] QUEUE-30: A shuttle card shows `Next shuttle HH:MM (in N min)`, or `No shuttle time available` when the answer has none; when the call fails it shows nothing.
 - [ ] QUEUE-31: A button switches the page between English and Turkish: every fixed text of the page, the level words, the categories and the alerts. The choice is kept in the browser and used at the next visit.
 - [ ] QUEUE-32: The page shows the helper level of this browser (`Newcomer`, `Helper` from 5 reports, `Queue Hero` from 20) with the count, kept in the browser only; each successful report adds one, a failed one adds none.
 - [ ] QUEUE-33: A star on a card watches or stops watching its place, kept in the browser. Watched places are listed above the others; when a watched place's level changes to 1 or 2 from higher or from none, the page says `<name> is now quiet` as a status message.

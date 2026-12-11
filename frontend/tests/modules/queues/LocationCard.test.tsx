@@ -1,5 +1,5 @@
 import { expect, test, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { LocationCard } from "../../../components/queues/LocationCard";
 import { sample } from "./sample";
 
@@ -35,7 +35,8 @@ test("a crowd place says Busy for level 3, and no level says no recent reports",
 test("four buttons with the words of the kind, and a press gives its level", () => {
   const onReport = vi.fn();
   show({}, false, onReport);
-  const names = screen.getAllByRole("button").map((b) => b.textContent);
+  const group = within(screen.getByRole("group", { name: "Report how busy Main dining hall is" }));
+  const names = group.getAllByRole("button").map((b) => b.textContent);
   expect(names).toEqual(["No line", "Short", "Long", "Very long"]);
   fireEvent.click(screen.getByRole("button", { name: "Short" }));
   expect(onReport).toHaveBeenCalledWith(2);
@@ -44,7 +45,9 @@ test("four buttons with the words of the kind, and a press gives its level", () 
 // spec: QUEUE-14
 test("while busy all four buttons are disabled", () => {
   show({}, true);
-  for (const button of screen.getAllByRole("button")) expect(button).toBeDisabled();
+  const group = within(screen.getByRole("group", { name: "Report how busy Main dining hall is" }));
+  for (const button of group.getAllByRole("button")) expect(button).toBeDisabled();
+  expect(screen.getByRole("button", { name: "Typical day" })).toBeEnabled();
 });
 
 // spec: QUEUE-19

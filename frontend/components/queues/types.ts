@@ -15,3 +15,7 @@ export const CATEGORY_BUTTONS: readonly { value: CategoryChoice; label: string }
   { value: "services", label: "Services" },
   { value: "shuttle", label: "Shuttle" },
 ];
+
+export type Trend = NonNullable<LocationStatus["trend"]>;
+export type Pattern = components["schemas"]["Pattern"];
+export type ShuttleNext = components["schemas"]["NextShuttle"];
