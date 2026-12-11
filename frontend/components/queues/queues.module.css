@@ -1,0 +1,68 @@
+.card {
+  border: 1px solid #c9ced6;
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  margin: 0 0 0.75rem;
+}
+
+.card h3 {
+  margin: 0 0 0.25rem;
+}
+
+.meta {
+  margin: 0.15rem 0;
+  color: #4a5361;
+  font-size: 0.9rem;
+}
+
+.status {
+  margin: 0.5rem 0 0.25rem;
+  font-size: 1.1rem;
+}
+
+.buttons,
+.filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.5rem 0;
+}
+
+.buttons button,
+.filter button {
+  flex: 1 1 6rem;
+  min-height: 44px;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #3a4f63;
+  border-radius: 6px;
+  background: #fff;
+  color: #1d2733;
+  font: inherit;
+  cursor: pointer;
+}
+
+.buttons button:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+
+.filter button[aria-pressed="true"] {
+  background: #3a4f63;
+  color: #fff;
+}
+
+.banner {
+  background: #eef3f8;
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  margin: 0.75rem 0 1rem;
+}
+
+.banner h2 {
+  margin: 0 0 0.25rem;
+  font-size: 1rem;
+}
+
+.banner p {
+  margin: 0.15rem 0;
+}
