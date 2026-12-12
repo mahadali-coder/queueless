@@ -1,0 +1,122 @@
+/* The shell: the header with the logo, the menu, and the footer */
+
+/* QueueLess: one colour for each level. 0 is "no recent reports". */
+.page {
+  --navy: #1f3a5f;
+  --ink: #1d2733;
+  --muted: #4a5361;
+  color: var(--ink);
+}
+
+/* The shell: the header with the logo, the menu, and the footer */
+.shellHeader {
+  background: linear-gradient(135deg, #1f3a5f, #2f6690);
+  color: #fff;
+  border-radius: 14px;
+  padding: 0.7rem 1rem 0.5rem;
+  margin-bottom: 0.6rem;
+}
+
+.brandRow {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.logo {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.logo img {
+  height: 33px;
+  width: auto;
+}
+
+.brand {
+  flex: 1;
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.brand a {
+  color: #fff;
+  text-decoration: none;
+}
+
+.lang {
+  min-height: 44px;
+  padding: 0.4rem 0.9rem;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 999px;
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.9rem;
+  margin-top: 0.25rem;
+}
+
+.nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: #dbe7f3;
+  text-decoration: none;
+  border-bottom: 3px solid transparent;
+}
+
+.nav a[aria-current="page"] {
+  color: #fff;
+  border-bottom-color: #f0b429;
+  font-weight: 600;
+}
+
+.nav .chip {
+  margin-left: auto;
+  padding: 0 0.8rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+  font-size: 0.9rem;
+  border-bottom: none;
+}
+
+.nav .signup {
+  padding: 0 0.9rem;
+  border-radius: 999px;
+  background: #f0b429;
+  color: #1f3a5f;
+  font-weight: 700;
+  border-bottom: none;
+}
+
+.footer {
+  margin-top: 1.5rem;
+  padding: 0.9rem 0 2rem;
+  border-top: 1px solid #d5dae1;
+  color: var(--muted, #4a5361);
+  font-size: 0.85rem;
+}
+
+.footerLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+}
+
+.footerLinks a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: #1a5fa8;
+}

@@ -1,5 +1,6 @@
 import { STRINGS, type Strings } from "./strings";
-import type { Kind, Pattern } from "./types";
+import type { Category, CategoryChoice, Kind, LocationStatus, Pattern, Profile } from "./types";
+import { CATEGORY_BUTTONS } from "./types";
 
 export function levelWords(kind: Kind, t: Strings = STRINGS.en): readonly [string, string, string, string] {
   return kind === "queue" ? t.queueWords : t.crowdWords;
@@ -43,4 +44,59 @@ export function patternSummary(pattern: Pattern): { usually: "busy" | "quiet" | 
     }
   }
   return { usually, best };
+}
+
+export type Tip = "go_now" | "wait" | "other";
+
+// A short advice from the level and the trend of a place; nothing when there is none to give.
+export function tipFor(place: Pick<LocationStatus, "level" | "trend">): Tip | null {
+  const { level, trend } = place;
+  if (level === null) return null;
+  if (level <= 2) return trend === "busier" ? "go_now" : null;
+  return trend === "quieter" ? "wait" : "other";
+}
+
+const FLOORS = { newcomer: 0, helper: 50, regular: 150, hero: 400, legend: 1000 } as const;
+
+// How far through its level the profile is, from 0 to 100.
+export function levelProgress(profile: Profile): number {
+  if (profile.points_to_next === null) return 100;
+  const floor = FLOORS[profile.level];
+  const span = profile.points + profile.points_to_next - floor;
+  return Math.round(((profile.points - floor) / span) * 100);
+}
+
+const halfUp = (total: number, count: number) => Math.floor(total / count + 0.5);
+
+export type Pulse = {
+  level: number | null;
+  reporting: number;
+  places: number;
+  categories: { category: Category; level: number | null; reporting: number; places: number }[];
+};
+
+// How busy the campus is: the average level of the places that have one, and each category.
+export function pulseOf(locations: LocationStatus[]): Pulse {
+  const summary = (list: LocationStatus[]) => {
+    const levels = list.flatMap((place) => (place.level === null ? [] : [place.level]));
+    const total = levels.reduce((sum, level) => sum + level, 0);
+    return {
+      level: levels.length === 0 ? null : halfUp(total, levels.length),
+      reporting: levels.length,
+      places: list.length,
+    };
+  };
+  const categories = CATEGORY_BUTTONS.flatMap(({ value }) => {
+    if (value === "all") return [];
+    const list = locations.filter((place) => place.category === value);
+    return list.length === 0 ? [] : [{ category: value as Category, ...summary(list) }];
+  });
+  return { ...summary(locations), categories };
+}
+
+export type { CategoryChoice };
+
+// The hour of the day in Istanbul (UTC+3, with no clock change).
+export function istanbulHour(now: Date): number {
+  return (now.getUTCHours() + 3) % 24;
 }

@@ -1,31 +1,28 @@
 import sqlite3
-from collections.abc import Callable
 from datetime import UTC, datetime
+from typing import Literal
 
 from fastapi import APIRouter, HTTPException, Request
 
-from app.core.db import connect
-from app.modules.queues import service, shuttle
+from app.modules.queues import accounts, auth_routes, game, insights, service, shuttle
+from app.modules.queues.database import with_database
 from app.modules.queues.models import (
     Category,
+    CategoryInsight,
+    LeaderboardEntry,
     LeastBusy,
     LocationStatus,
     NextShuttle,
     Pattern,
     ReportIn,
+    ReportResult,
 )
 
 router = APIRouter(prefix="/queues")
-
-
-def with_database[T](request: Request, work: Callable[[sqlite3.Connection], T]) -> T:
-    """Open the connection, run `work` and close it, all in the route's own thread: SQLite refuses
-    a connection used in a thread other than the one that opened it, so no dependency opens it."""
-    conn = connect(request.app.state.settings)
-    try:
-        return work(conn)
-    finally:
-        conn.close()
+router.add_api_route("/auth/signup", auth_routes.signup, methods=["POST"], status_code=201)
+router.add_api_route("/auth/login", auth_routes.login, methods=["POST"])
+router.add_api_route("/auth/logout", auth_routes.logout, methods=["POST"], status_code=204)
+router.add_api_route("/auth/me", auth_routes.me, methods=["GET"])
 
 
 @router.get("/locations")
@@ -36,13 +33,25 @@ def locations(request: Request, category: Category | None = None) -> list[Locati
 
 
 @router.post("/locations/{id}/reports", status_code=201)
-def report(id: int, body: ReportIn, request: Request) -> LocationStatus:
-    status = with_database(
-        request, lambda db: service.add_report(db, id, body.level, datetime.now(UTC))
-    )
-    if status is None:
+def report(id: int, body: ReportIn, request: Request) -> ReportResult:
+    now = datetime.now(UTC)
+    token = request.cookies.get(accounts.SESSION_COOKIE)
+
+    def work(db: sqlite3.Connection) -> ReportResult | game.Limited | None:
+        user = accounts.user_for_token(db, token, now)
+        if user is None:
+            raise HTTPException(status_code=401, detail="Sign in to report")
+        return game.record_report(db, user, id, body.level, now)
+
+    found = with_database(request, work)
+    if found is None:
         raise HTTPException(status_code=404, detail="Unknown location")
-    return status
+    if isinstance(found, game.Limited):
+        raise HTTPException(
+            status_code=429, detail="You reported this place a moment ago",
+            headers={"Retry-After": str(found.seconds)},
+        )
+    return found
 
 
 @router.get("/least-busy")
@@ -62,3 +71,15 @@ def location_pattern(id: int, request: Request) -> Pattern:
 @router.get("/next-shuttles")
 def next_shuttles(request: Request) -> list[NextShuttle]:
     return with_database(request, lambda db: shuttle.next_shuttles(db, datetime.now(UTC)))
+
+
+@router.get("/leaderboard")
+def leaderboard(
+    request: Request, period: Literal["week", "all"] = "week"
+) -> list[LeaderboardEntry]:
+    return with_database(request, lambda db: game.leaderboard(db, period, datetime.now(UTC)))
+
+
+@router.get("/insights")
+def category_insights(request: Request) -> list[CategoryInsight]:
+    return with_database(request, lambda db: insights.insights(db, datetime.now(UTC)))

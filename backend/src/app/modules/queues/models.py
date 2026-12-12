@@ -49,3 +49,68 @@ class NextShuttle(BaseModel):
     location_id: int
     next: str | None  # HH:MM
     minutes: int | None  # whole minutes to it
+
+
+Reason = Literal["report", "scout", "first_of_day"]
+LevelName = Literal["newcomer", "helper", "regular", "hero", "legend"]
+BadgeId = Literal[
+    "first_report", "scout", "early_bird", "lunch_rush", "explorer", "streak_3", "streak_7",
+    "reports_50",
+]
+
+
+class Credentials(BaseModel):
+    """A new account: a nickname and a password. Nothing else is asked."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    username: Annotated[str, Field(pattern=r"^[A-Za-z0-9_-]{3,20}$")]
+    password: Annotated[str, Field(min_length=8, max_length=72)]
+
+
+class LoginIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    username: Annotated[str, Field(max_length=64)]
+    password: Annotated[str, Field(max_length=128)]
+
+
+class Badge(BaseModel):
+    id: BadgeId
+    earned: bool
+
+
+class Profile(BaseModel):
+    username: str
+    points: int
+    level: LevelName
+    next_level: LevelName | None
+    points_to_next: int | None
+    streak: int
+    reports: int
+    badges: list[Badge]
+
+
+class Earned(BaseModel):
+    points: int
+    reasons: list[Reason]
+
+
+class ReportResult(BaseModel):
+    location: LocationStatus
+    earned: Earned
+    profile: Profile
+
+
+class LeaderboardEntry(BaseModel):
+    rank: int
+    username: str
+    level: LevelName
+    points: int
+
+
+class CategoryInsight(BaseModel):
+    category: Category
+    hours: list[PatternHour]
+    busiest_hour: int | None
+    quietest_hour: int | None

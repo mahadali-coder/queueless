@@ -1,11 +1,11 @@
 # QueueLess: campus queues
 
-Students of Özyeğin University (Çekmeköy campus, Istanbul) see how busy campus places are right now, report what they see in one tap, and find the least busy place. Code: the module `queues`: `backend/src/app/modules/queues/`, `backend/src/app/migrations/0004_queues.sql`, `frontend/app/(queues)/queues/page.tsx` and `frontend/components/queues/`.
+Students of Özyeğin University (Çekmeköy campus, Istanbul) see how busy campus places are right now, sign in, report what they see in one tap, earn points for it, and find the least busy place. Code: the module `queues`: `backend/src/app/modules/queues/`, `backend/src/app/migrations/0004_queues.sql`, `frontend/app/(queues)/queues/page.tsx` and `frontend/components/queues/`.
 
 ## How it works
 
 - A **location** is a place on campus. It has a **kind**: `queue` (people wait in a line: dining, markets, services, shuttle) or `crowd` (people share a space: library, sports). The kind decides the words, never the number.
-- A **report** is one tap: a **level** from 1 to 4 for one location. It holds the location, the level and the backend's time. It holds no name, no account, no device identifier and no free text.
+- A **report** is one tap: a **level** from 1 to 4 for one location. It holds the location, the level and the backend's time. It holds no name, no account, no device identifier and no free text: the row of `reports` has no user. A signed-in user's **contribution** (the user, the place, its category, the points and the time) is kept apart, for the points, the badges and the 5-minute limit, and it holds no level.
 - The **status** of a location is the average level of its reports from the last 30 minutes, rounded half up to 1 to 4. With no report in that time, a location has no status ("No recent reports").
 - The **least busy** place is the location with the lowest average among those that have a recent report. A place nobody reported on is never recommended, so a closed place (a mini market at night, the post office outside Thursday 10:00 to 12:00) is not suggested.
 
@@ -54,11 +54,13 @@ The links: `https://library.ozyegin.edu.tr/en/opening-hours` and `https://shuttl
 - **Next shuttle.** The shuttle cards show the next departure, read from the university's shuttle site (`shuttle.ozyegin.edu.tr`) by the backend, kept for 10 minutes. The backend sends that site nothing about a person.
 - **Demo.** `python -m app.modules.queues.demo` fills the database with simulated reports, a week of them and a live trickle, so a demo is not an empty page. The shapes of its days are made up (only the dining hall's 12:00 to 13:00 rush comes from the students), the command runs only when someone runs it, and deleting `data/app.db` removes everything it wrote.
 - **Turkish and English.** A button switches the whole page; the choice is kept in the browser. Names, buildings and notes of places stay as written.
-- **Helper level and watching.** The browser counts the reports it sent (kept in the browser only): Newcomer, Helper from 5, Queue Hero from 20. A star watches a place; when a watched place turns quiet, the page says so.
+- **Accounts and points.** A student signs up with a nickname and a password (no email, no real name). Reports need an account. Each report earns points, a streak and badges grow, levels go from Newcomer to Legend, and a leaderboard shows the best of the week.
+- **Pulse, insights and tips.** A campus pulse shows how busy each category is now; an insights page shows when each category is busiest and quietest; a card gives a short tip and can be shared.
+- **A home of its own.** The university's logo, a menu (Places, Insights, Leaderboard, Profile), a footer with links, and an app icon so it can be added to a phone's home screen. A star watches a place; when a watched place turns quiet, the page says so (kept in the browser).
 
 ## Not in this version
 
-No accounts, no free-text notes, no limit on how often one person reports, no opening-hours logic, no change to the home page `/` (the app is at `/queues`). Wait times in minutes and phone notifications when the page is closed are later work.
+No email check (a nickname proves nothing about who someone is), no password reset, no free-text notes, no opening-hours logic. Wait times in minutes and phone notifications when the page is closed are later work.
 
 ## Acceptance points
 
@@ -66,7 +68,7 @@ No accounts, no free-text notes, no limit on how often one person reports, no op
 - [ ] QUEUE-2: `GET /queues/locations` answers the locations in that order. Each has `id`, `name`, `category`, `kind`, `building`, `note`, `info_url`, `level` (1 to 4, or `null`), `report_count` and `last_report_at` (or `null`).
 - [ ] QUEUE-3: Only reports from the last 30 minutes count. `level` is their average rounded half up (2.5 gives 3); with none, `level` and `last_report_at` are `null` and `report_count` is 0.
 - [ ] QUEUE-4: `GET /queues/locations?category=<category>` answers only that category's locations. A category outside the six is refused with 422.
-- [ ] QUEUE-5: `POST /queues/locations/{id}/reports` with `{"level": n}` for n from 1 to 4 stores the report with the backend's time and answers 201 with that location's updated status, in the shape of QUEUE-2.
+- [ ] QUEUE-5: `POST /queues/locations/{id}/reports` with `{"level": n}` for n from 1 to 4, from a signed-in user, stores the report with the backend's time and answers 201 with `{"location", "earned", "profile"}`: the location's updated status (the shape of QUEUE-2), the points earned and why (QUEUE-42), and the user's profile (QUEUE-38).
 - [ ] QUEUE-6: A level that is not a whole number from 1 to 4, or a body with another field, is refused with 422 and nothing is stored.
 - [ ] QUEUE-7: A report for a location that does not exist is refused with 404 and nothing is stored.
 - [ ] QUEUE-8: A stored report has only the location, the level and the time: the table `reports` has no other column.
@@ -93,6 +95,34 @@ No accounts, no free-text notes, no limit on how often one person reports, no op
 - [ ] QUEUE-29: A card has a `Typical day` button that asks for the place's pattern and shows 24 bars, the current hour marked; it says `Usually busy now` when that hour averages 2.5 or more, `Usually quiet now` at 1.5 or less (both only with at least 3 reports in that hour), and `Best time: HH:00` for the hour with the lowest average among hours with at least 3 reports.
 - [ ] QUEUE-30: A shuttle card shows `Next shuttle HH:MM (in N min)`, or `No shuttle time available` when the answer has none; when the call fails it shows nothing.
 - [ ] QUEUE-31: A button switches the page between English and Turkish: every fixed text of the page, the level words, the categories and the alerts. The choice is kept in the browser and used at the next visit.
-- [ ] QUEUE-32: The page shows the helper level of this browser (`Newcomer`, `Helper` from 5 reports, `Queue Hero` from 20) with the count, kept in the browser only; each successful report adds one, a failed one adds none.
+- [ ] QUEUE-32: The header shows a signed-in user's nickname, level, points and streak, linked to `/queues/profile`; a signed-out visitor sees `Sign in` and `Sign up` links instead.
 - [ ] QUEUE-33: A star on a card watches or stops watching its place, kept in the browser. Watched places are listed above the others; when a watched place's level changes to 1 or 2 from higher or from none, the page says `<name> is now quiet` as a status message.
 - [ ] QUEUE-34 (manual): The page looks good to a person: the four colours can be told apart, text is readable on them, and the demo shows a living campus.
+- [ ] QUEUE-35: `POST /queues/auth/signup` with `{"username", "password"}` makes an account, signs the user in and answers 201 with the profile (QUEUE-38). A username is 3 to 20 letters, digits, `_` or `-`; a password is 8 to 72 characters; anything else is refused with 422. A username that exists, in any letter case, is refused with 409. No email, name or other detail is asked.
+- [ ] QUEUE-36: The password is kept only as a salted scrypt hash, never as written; a session is a random token kept only as its SHA-256, and travels as the cookie `queueless_session` (HttpOnly, SameSite=Lax, set through `set_cookie`) for 30 days.
+- [ ] QUEUE-37: `POST /queues/auth/login` signs in with 200 and the profile; an unknown username and a wrong password both give 401 with the same text. After 5 failed attempts for a username (known or not) within 15 minutes, further attempts for it are refused with 429 until the 15 minutes pass.
+- [ ] QUEUE-38: `GET /queues/auth/me` answers the signed-in user's profile `{"username", "points", "level", "next_level", "points_to_next", "streak", "reports", "badges"}`, or 401; `POST /queues/auth/logout` answers 204, ends the session and clears the cookie.
+- [ ] QUEUE-39: A report without a valid session is refused with 401 and nothing is stored. A location that does not exist is still 404 for a signed-in user.
+- [ ] QUEUE-40: A user can report the same place once in 5 minutes. A sooner report is refused with 429 and a `Retry-After` of the seconds left, and nothing is stored and no point is given.
+- [ ] QUEUE-41: Accounts keep the least: `users` has only `id`, `username`, `username_key`, `password_hash`, `created_at`; `contributions` only `id`, `user_id`, `location_id`, `category`, `points`, `scout`, `created_at`. No log line or telemetry holds a username or a password.
+- [ ] QUEUE-42: A report earns 10 points, 5 more when the place had no report in the 30 minutes before (`scout`), and 5 more for the user's first report of the day in Istanbul (`first_of_day`). The answer lists the reasons (`report`, `scout`, `first_of_day`) and the total.
+- [ ] QUEUE-43: The level follows the total points: `newcomer` from 0, `helper` from 50, `regular` from 150, `hero` from 400, `legend` from 1000; the profile also gives `next_level` and `points_to_next` (both `null` at `legend`).
+- [ ] QUEUE-44: `streak` is the number of days in a row, in Istanbul time, with at least one report, ending today or yesterday; 0 otherwise.
+- [ ] QUEUE-45: `badges` lists these eight, each with `earned`: `first_report` (1 report), `scout` (5 scout bonuses), `early_bird` (a report before 09:00 Istanbul), `lunch_rush` (a report at a dining place on a weekday from 12:00 to 12:59), `explorer` (reports in all six categories), `streak_3` and `streak_7` (a streak of that many days at any time), `reports_50` (50 reports).
+- [ ] QUEUE-46: `GET /queues/leaderboard?period=week|all` answers up to 10 entries `{"rank", "username", "level", "points"}` by points (this Istanbul week from Monday 00:00, or all time), ties by username; `period` is `week` unless it says `all`, and any other value is refused with 422. Users with no points in the period are left out.
+- [ ] QUEUE-47: `GET /queues/insights` answers one item for each of the six categories, in the order of QUEUE-4, `{"category", "hours", "busiest_hour", "quietest_hour"}`: `hours` is the 24 hours of QUEUE-23 for the whole category over the last 28 days; the busiest and the quietest hour are the highest and the lowest average among hours with at least 3 reports (the earlier hour on a tie), or `null`.
+- [ ] QUEUE-48: A campus pulse above the places shows the average level of the places that have one (words of the `queue` kind), how many of the places have a recent report, and a tile for each category with its level colour and the count of its places that report.
+- [ ] QUEUE-49: Every page has the same header and footer. The header links `Places` (`/queues`), `Insights` (`/queues/insights`), `Leaderboard` (`/queues/leaderboard`) and the profile or `Sign in` (`/queues/profile`, `/queues/login`). The footer links the university (`https://www.ozyegin.edu.tr`), the library hours, the shuttle hours (`https://shuttle.ozyegin.edu.tr/?lang=en`) and the page `/status`. Every link to a page of the app reaches a page that exists; every other link opens in a new tab with `rel="noopener noreferrer"`.
+- [ ] QUEUE-50: The header shows the university's logo (`/ozu-logo.png`, alternative text `Özyeğin University`) linked to `https://www.ozyegin.edu.tr`, beside the name `QueueLess`.
+- [ ] QUEUE-51: `/queues/signup` and `/queues/login` are forms with a nickname and a password; they say what is wrong in the language of the page (a taken name, a wrong password, too many attempts, a short password), and after success go to `/queues`. The signup form says the rules and asks for no real name or email.
+- [ ] QUEUE-52: A signed-out visitor who taps a report button sends nothing and sees `Sign in to report` with links to `/queues/login` and `/queues/signup`.
+- [ ] QUEUE-53: After a report, a message says the points earned and why (`+15 points: report, scout bonus`), and the header shows the new points; a refused report (the 5-minute limit) says how long to wait.
+- [ ] QUEUE-54: `/queues/profile` shows the level, a progress bar to the next level, the points, the streak, the reports sent, and all eight badges (earned ones marked), with a `Sign out` button; signed out, it links to `/queues/login`.
+- [ ] QUEUE-55: `/queues/leaderboard` shows `This week` and `All time` and the entries of QUEUE-46, with the row of the signed-in user marked.
+- [ ] QUEUE-56: `/queues/insights` shows, for each category, the 24-hour chart, its busiest and quietest hour in words, and a short advice such as `Quietest around 15:00`.
+- [ ] QUEUE-57: A card with a level shows a tip: level 1 or 2 and getting busier gives `Go now: it is getting busier`; level 3 or 4 and getting quieter gives `Worth waiting: it is getting quieter`; level 3 or 4 otherwise gives `Busy: try a quieter place`; nothing else gives a tip.
+- [ ] QUEUE-58: A `Share` button on a card shares `<name>: <status> now, on QueueLess` with its address, through the device's share sheet when there is one, else by copying the text and saying `Copied`.
+- [ ] QUEUE-59: `/` sends the visitor to `/queues`; the old home page, with the backend's status, is `/status`.
+- [ ] QUEUE-60: A web app manifest named `QueueLess` (start address `/queues`, the university's colours, an icon) lets a phone add the app to its home screen.
+- [ ] QUEUE-61 (manual): The pages look clean and professional on a phone and on a laptop, in both languages, and the logo is readable on its background.
+- [ ] QUEUE-62 (manual): A person clicks each external link (the university, the library hours, the shuttle hours, each shuttle route page) and each opens the right page. The library site refuses requests from programs, so a program cannot check that link.

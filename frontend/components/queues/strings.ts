@@ -1,4 +1,4 @@
-import type { CategoryChoice, Trend } from "./types";
+import type { BadgeId, CategoryChoice, LevelName, Reason, Trend } from "./types";
 
 export type Lang = "en" | "tr";
 type Four = readonly [string, string, string, string];
@@ -37,6 +37,62 @@ export type Strings = {
   language: string; // on the button: the language it switches to
   reportHow: (name: string) => string;
   meter: (name: string) => string;
+  // the menu, the footer, the account pages
+  navPlaces: string;
+  navInsights: string;
+  navLeaderboard: string;
+  signIn: string;
+  signUp: string;
+  signOut: string;
+  footerUniversity: string;
+  footerLibrary: string;
+  footerShuttle: string;
+  footerStatus: string;
+  footerNote: string;
+  nickname: string;
+  password: string;
+  createAccount: string;
+  signInTitle: string;
+  signUpTitle: string;
+  signUpRules: string;
+  haveAccount: string;
+  noAccount: string;
+  errorWrong: string;
+  errorLocked: string;
+  errorTaken: string;
+  errorInvalid: string;
+  errorGeneric: string;
+  // reporting, points and levels
+  signInToReport: string;
+  waitToReport: (seconds: number) => string;
+  earnedLine: (points: number, reasons: Reason[]) => string;
+  levelNames: Record<LevelName, string>;
+  pointsLabel: (points: number) => string;
+  nextLevel: (points: number, name: string) => string;
+  topLevel: string;
+  streakLabel: (days: number) => string;
+  reportsSent: (count: number) => string;
+  badgesTitle: string;
+  badges: Record<BadgeId, { name: string; how: string }>;
+  notSignedIn: string;
+  // the leaderboard, the insights, the pulse, the tips
+  leaderboardTitle: string;
+  thisWeek: string;
+  allTime: string;
+  noPointsYet: string;
+  you: string;
+  insightsTitle: string;
+  insightsIntro: string;
+  busiestAround: (hour: number) => string;
+  quietestAround: (hour: number) => string;
+  bestTimeToGo: (hour: number) => string;
+  notEnoughReports: string;
+  pulseTitle: string;
+  pulseReporting: (reporting: number, places: number) => string;
+  tips: Record<"go_now" | "wait" | "other", string>;
+  share: string;
+  copied: string;
+  shareText: (name: string, status: string) => string;
 };
 
 const hh = (hour: number) => String(hour).padStart(2, "0");
@@ -77,6 +133,74 @@ const en: Strings = {
   language: "Türkçe",
   reportHow: (name) => `Report how busy ${name} is`,
   meter: (name) => `Busyness of ${name}`,
+  navPlaces: "Places",
+  navInsights: "Insights",
+  navLeaderboard: "Leaderboard",
+  signIn: "Sign in",
+  signUp: "Sign up",
+  signOut: "Sign out",
+  footerUniversity: "Özyeğin University",
+  footerLibrary: "Library hours",
+  footerShuttle: "Shuttle hours",
+  footerStatus: "System status",
+  footerNote: "Reports come from students, so they can be wrong. QueueLess is a student project.",
+  nickname: "Nickname",
+  password: "Password",
+  createAccount: "Create account",
+  signInTitle: "Sign in",
+  signUpTitle: "Create your account",
+  signUpRules:
+    "Nickname: 3 to 20 letters, digits, _ or -. Password: at least 8 characters. We ask for no email and no real name: use a nickname, not your real name.",
+  haveAccount: "Have an account? Sign in",
+  noAccount: "No account yet? Sign up",
+  errorWrong: "Wrong nickname or password.",
+  errorLocked: "Too many attempts. Try again in a few minutes.",
+  errorTaken: "That nickname is taken.",
+  errorInvalid: "Check the nickname and password rules.",
+  errorGeneric: "Something went wrong. Try again.",
+  signInToReport: "Sign in to report",
+  waitToReport: (seconds) => `Please wait ${seconds} s before reporting this place again.`,
+  earnedLine: (points, reasons) =>
+    `+${points} points: ${reasons.map((r) => ({ report: "report", scout: "scout bonus", first_of_day: "first of the day" })[r]).join(", ")}`,
+  levelNames: { newcomer: "Newcomer", helper: "Helper", regular: "Regular", hero: "Queue Hero", legend: "Legend" },
+  pointsLabel: (points) => `${points} points`,
+  nextLevel: (points, name) => `${points} points to ${name}`,
+  topLevel: "Top level reached",
+  streakLabel: (days) => `${days}-day streak`,
+  reportsSent: (count) => `${count} ${count === 1 ? "report" : "reports"} sent`,
+  badgesTitle: "Badges",
+  badges: {
+    first_report: { name: "First report", how: "Send your first report" },
+    scout: { name: "Scout", how: "Be first at a quiet place 5 times" },
+    early_bird: { name: "Early bird", how: "Report before 09:00" },
+    lunch_rush: { name: "Lunch rush", how: "Report at a dining place on a weekday from 12:00 to 13:00" },
+    explorer: { name: "Explorer", how: "Report in all six categories" },
+    streak_3: { name: "3-day streak", how: "Report 3 days in a row" },
+    streak_7: { name: "7-day streak", how: "Report 7 days in a row" },
+    reports_50: { name: "50 reports", how: "Send 50 reports" },
+  },
+  notSignedIn: "You are not signed in.",
+  leaderboardTitle: "Leaderboard",
+  thisWeek: "This week",
+  allTime: "All time",
+  noPointsYet: "No points yet. Be the first!",
+  you: "you",
+  insightsTitle: "Insights",
+  insightsIntro: "When is each kind of place busiest? Built from the reports of the last 28 days.",
+  busiestAround: (hour) => `Busiest around ${hh(hour)}:00`,
+  quietestAround: (hour) => `Quietest around ${hh(hour)}:00`,
+  bestTimeToGo: (hour) => `Best time to go: around ${hh(hour)}:00`,
+  notEnoughReports: "Not enough reports yet.",
+  pulseTitle: "Campus pulse",
+  pulseReporting: (reporting, places) => `${reporting} of ${places} places reporting`,
+  tips: {
+    go_now: "Go now: it is getting busier",
+    wait: "Worth waiting: it is getting quieter",
+    other: "Busy: try a quieter place",
+  },
+  share: "Share",
+  copied: "Copied",
+  shareText: (name, status) => `${name}: ${status} now, on QueueLess`,
 };
 
 const tr: Strings = {
@@ -115,6 +239,74 @@ const tr: Strings = {
   language: "English",
   reportHow: (name) => `${name} ne kadar kalabalık, bildir`,
   meter: (name) => `${name} yoğunluğu`,
+  navPlaces: "Yerler",
+  navInsights: "Analizler",
+  navLeaderboard: "Sıralama",
+  signIn: "Giriş yap",
+  signUp: "Kayıt ol",
+  signOut: "Çıkış yap",
+  footerUniversity: "Özyeğin Üniversitesi",
+  footerLibrary: "Kütüphane saatleri",
+  footerShuttle: "Servis saatleri",
+  footerStatus: "Sistem durumu",
+  footerNote: "Bildirimleri öğrenciler yapar, bu yüzden yanlış olabilir. QueueLess bir öğrenci projesidir.",
+  nickname: "Takma ad",
+  password: "Şifre",
+  createAccount: "Hesap oluştur",
+  signInTitle: "Giriş yap",
+  signUpTitle: "Hesabını oluştur",
+  signUpRules:
+    "Takma ad: 3 ila 20 harf, rakam, _ veya -. Şifre: en az 8 karakter. E-posta ve gerçek ad istemiyoruz: gerçek adını değil, takma ad kullan.",
+  haveAccount: "Hesabın var mı? Giriş yap",
+  noAccount: "Hesabın yok mu? Kayıt ol",
+  errorWrong: "Takma ad veya şifre yanlış.",
+  errorLocked: "Çok fazla deneme. Birkaç dakika sonra tekrar dene.",
+  errorTaken: "Bu takma ad alınmış.",
+  errorInvalid: "Takma ad ve şifre kurallarına bak.",
+  errorGeneric: "Bir şeyler ters gitti. Tekrar dene.",
+  signInToReport: "Bildirmek için giriş yap",
+  waitToReport: (seconds) => `Bu yeri tekrar bildirmeden önce ${seconds} sn bekle.`,
+  earnedLine: (points, reasons) =>
+    `+${points} puan: ${reasons.map((r) => ({ report: "bildirim", scout: "keşif bonusu", first_of_day: "günün ilki" })[r]).join(", ")}`,
+  levelNames: { newcomer: "Yeni", helper: "Yardımcı", regular: "Düzenli", hero: "Sıra Kahramanı", legend: "Efsane" },
+  pointsLabel: (points) => `${points} puan`,
+  nextLevel: (points, name) => `${name} için ${points} puan`,
+  topLevel: "En üst seviyeye ulaştın",
+  streakLabel: (days) => `${days} günlük seri`,
+  reportsSent: (count) => `${count} bildirim gönderdin`,
+  badgesTitle: "Rozetler",
+  badges: {
+    first_report: { name: "İlk bildirim", how: "İlk bildirimini gönder" },
+    scout: { name: "Keşifçi", how: "Sakin bir yerde 5 kez ilk sen bildir" },
+    early_bird: { name: "Erkenci", how: "09:00'dan önce bildir" },
+    lunch_rush: { name: "Öğle kalabalığı", how: "Hafta içi 12:00-13:00 arası bir yemek yerini bildir" },
+    explorer: { name: "Kâşif", how: "Altı kategorinin hepsinde bildir" },
+    streak_3: { name: "3 günlük seri", how: "Üst üste 3 gün bildir" },
+    streak_7: { name: "7 günlük seri", how: "Üst üste 7 gün bildir" },
+    reports_50: { name: "50 bildirim", how: "50 bildirim gönder" },
+  },
+  notSignedIn: "Giriş yapmadın.",
+  leaderboardTitle: "Sıralama",
+  thisWeek: "Bu hafta",
+  allTime: "Tüm zamanlar",
+  noPointsYet: "Henüz puan yok. İlk sen ol!",
+  you: "sen",
+  insightsTitle: "Analizler",
+  insightsIntro: "Hangi yer ne zaman en kalabalık? Son 28 günün bildirimlerinden hazırlandı.",
+  busiestAround: (hour) => `En kalabalık: ${hh(hour)}:00 civarı`,
+  quietestAround: (hour) => `En sakin: ${hh(hour)}:00 civarı`,
+  bestTimeToGo: (hour) => `Gitmek için en iyi zaman: ${hh(hour)}:00 civarı`,
+  notEnoughReports: "Henüz yeterli bildirim yok.",
+  pulseTitle: "Kampüs nabzı",
+  pulseReporting: (reporting, places) => `${places} yerin ${reporting} tanesi bildiriyor`,
+  tips: {
+    go_now: "Şimdi git: kalabalıklaşıyor",
+    wait: "Beklemeye değer: sakinleşiyor",
+    other: "Kalabalık: daha sakin bir yer dene",
+  },
+  share: "Paylaş",
+  copied: "Kopyalandı",
+  shareText: (name, status) => `${name}: şu an ${status}, QueueLess'te`,
 };
 
 export const STRINGS: Record<Lang, Strings> = { en, tr };

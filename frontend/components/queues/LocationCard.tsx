@@ -4,7 +4,7 @@ import type { PatternView } from "./fetchPattern";
 import styles from "./queues.module.css";
 import { STRINGS, type Strings } from "./strings";
 import type { LocationStatus, ShuttleNext } from "./types";
-import { levelWords, reportSummary, statusWords } from "./words";
+import { levelWords, reportSummary, statusWords, tipFor } from "./words";
 
 type Props = {
   location: LocationStatus;
@@ -17,15 +17,18 @@ type Props = {
   shuttle?: ShuttleNext | null;
   pattern?: PatternView | null; // null: the typical day is closed
   onPattern?: () => void;
+  onShare?: () => void;
+  copied?: boolean;
 };
 
 const nothing = () => {};
 
 export function LocationCard({
   location, now, busy, onReport, t = STRINGS.en, watched = false, onWatch = nothing,
-  shuttle = null, pattern = null, onPattern = nothing,
+  shuttle = null, pattern = null, onPattern = nothing, onShare = nothing, copied = false,
 }: Props) {
   const summary = reportSummary(location.report_count, location.last_report_at, now, t);
+  const tip = tipFor(location);
   const watchLabel = `${watched ? t.unwatch : t.watch}: ${location.name}`;
   return (
     <article
@@ -53,6 +56,7 @@ export function LocationCard({
         {location.trend && <span className={styles.trend} data-trend={location.trend}>{t.trend[location.trend]}</span>}
       </p>
       {summary && <p className={styles.meta}>{summary}</p>}
+      {tip && <p className={styles.tip} data-tip>{t.tips[tip]}</p>}
       {location.category === "shuttle" && shuttle && (
         <p className={styles.shuttle}>
           {shuttle.next !== null && shuttle.minutes !== null
@@ -70,6 +74,9 @@ export function LocationCard({
       <div className={styles.more}>
         <button type="button" className={styles.link} onClick={onPattern}>
           {pattern === null ? t.typicalDay : t.hideTypicalDay}
+        </button>
+        <button type="button" className={styles.link} onClick={onShare}>
+          {copied ? t.copied : t.share}
         </button>
         {location.info_url && (
           <a href={location.info_url} target="_blank" rel="noopener noreferrer">

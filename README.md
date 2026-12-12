@@ -1,16 +1,42 @@
 # queueless
 
-QueueLess shows Özyeğin University students how busy campus places are right now. Students report what they see with one tap (a level from 1 to 4), and the app finds the least busy place. Reports are anonymous: no accounts, no names, no free text.
+QueueLess shows Özyeğin University students how busy campus places are right now. Students sign in, report what they see with one tap (a level from 1 to 4), earn points for it, and find the least busy place. The university's logo is in the header; Turkish and English both work.
 
-- **What it covers:** dining, markets, the library, the Sports Center, the post office, the bookstore and the shuttle stops: 20 places in six categories (`docs/specs/queues.md`).
-- **How busy a place is:** the average of the reports of the last 30 minutes. A place with no recent report shows "No recent reports" and is never suggested as the least busy.
-- **What makes it more than a list:** a colour and a bar for each level, a "least busy now" card, trend arrows (getting busier or quieter), a typical-day chart for each place, the real next shuttle times from the university's shuttle site, a Turkish and English switch, a helper level for people who report, and a star to watch a place.
-- **Where:** the page is `/queues`. The API is `GET /queues/locations`, `POST /queues/locations/{id}/reports` and `GET /queues/least-busy`.
-- **Not verified on campus:** the main dining hall, the Student Center café, the bookstore and the shuttle stops are marked "unconfirmed" in the spec and need a check by a person.
+## Features
+
+**Places and queues**
+- 20 campus places in six categories: dining, markets, study (library), sports, services (post office, bookstore) and shuttle stops. Each shows how busy it is now, in the words of its kind: "No line / Short / Long / Very long" for queues, "Plenty of space / Some space / Busy / Full" for shared spaces.
+- A colour and a four-segment bar for each level, from green to red; how many reports there are and how long ago the last one came.
+- A large "Least busy now" card, and a category filter that narrows both the list and the card.
+- A campus pulse: the campus's overall level and a tile for each category.
+- A trend for each place (getting busier, getting quieter, steady) and a short tip ("Go now: it is getting busier", "Worth waiting: it is getting quieter").
+- A "Typical day" chart for each place (the last 28 days, by hour) with "Usually busy now" and the best time to go.
+- The next shuttle for each shuttle stop, read live from the university's shuttle site, with a link to the full times.
+- Notes where they matter (the dining hall's lunch rush, the post office's Thursday hours) and "More info" links to the official pages.
+- A star to watch a place; a watched place is listed first and the page says when it turns quiet.
+- Share a place's status (the phone's share sheet, or copy the text).
+- The page refreshes itself every 30 seconds.
+
+**Accounts and points**
+- Sign up with a nickname and a password: no email and no real name. Passwords are kept as salted scrypt hashes; the session is an HttpOnly cookie; a name is locked for 15 minutes after 5 wrong passwords.
+- Reporting needs an account. One user can report one place once in 5 minutes.
+- Points: 10 for a report, +5 for being first at a quiet place (scout), +5 for your first report of the day. Levels: Newcomer, Helper (50), Regular (150), Queue Hero (400), Legend (1000).
+- A streak of days in a row, eight badges (first report, scout, early bird, lunch rush, explorer, 3-day and 7-day streak, 50 reports) and a profile page.
+- A leaderboard, for this week and for all time.
+
+**Insights and more**
+- An insights page: for each category, the busiest and the quietest hour of the day, with a chart.
+- Pages: Places `/queues`, Insights `/queues/insights`, Leaderboard `/queues/leaderboard`, Profile `/queues/profile`, Sign in `/queues/login`, Sign up `/queues/signup`, and the backend's status at `/status`. `/` goes to the places.
+- It can be added to a phone's home screen.
+- Privacy: a report holds only the place, the level and the time; the points are kept apart and never record the level. No log line holds a nickname or a password.
+
+How busy a place is: the average of the reports of the last 30 minutes. A place with no recent report shows "No recent reports" and is never suggested as the least busy.
+
+**Not verified on campus:** the main dining hall, the Student Center café, the bookstore and the shuttle stops are marked "unconfirmed" in `docs/specs/queues.md` and need a check by a person.
 
 ## Run it
 
-- `make dev` starts the app (backend on port 8000, frontend on port 3000); open `http://localhost:3000/queues`.
+- `make dev` starts the app (backend on port 8000, frontend on port 3000); open `http://localhost:3000`. Cookies are Secure by default; for `http://localhost` set `COOKIE_SECURE=false` in your `.env`, or a browser that ignores Secure cookies on plain http (Safari) cannot sign in.
 - `make test` runs the tests.
 
 ## Demo data

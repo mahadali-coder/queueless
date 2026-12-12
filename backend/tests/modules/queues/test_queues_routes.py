@@ -48,11 +48,15 @@ def test_an_unknown_category_is_refused(client: TestClient, category: str) -> No
 
 
 # spec: QUEUE-5
-def test_a_report_gives_201_and_the_updated_status(client: TestClient) -> None:
-    done = client.post("/queues/locations/1/reports", json={"level": 3})
+def test_a_report_gives_201_the_status_the_points_and_the_profile(member: TestClient) -> None:
+    done = member.post("/queues/locations/1/reports", json={"level": 3})
     assert done.status_code == 201
-    assert done.json()["level"] == 3 and done.json()["report_count"] == 1
-    assert client.get("/queues/locations").json()[0]["report_count"] == 1
+    found = done.json()
+    assert set(found) == {"location", "earned", "profile"}
+    assert found["location"]["level"] == 3 and found["location"]["report_count"] == 1
+    assert found["earned"] == {"points": 20, "reasons": ["report", "scout", "first_of_day"]}
+    assert found["profile"]["points"] == 20 and found["profile"]["reports"] == 1
+    assert member.get("/queues/locations").json()[0]["report_count"] == 1
 
 
 # spec: QUEUE-6
@@ -62,15 +66,15 @@ def test_a_report_gives_201_and_the_updated_status(client: TestClient) -> None:
      {"level": None}, {}, {"level": 2, "name": "Ada"}],
 )
 def test_a_bad_body_is_refused_and_nothing_is_stored(
-    client: TestClient, db: sqlite3.Connection, body: dict[str, object]
+    member: TestClient, db: sqlite3.Connection, body: dict[str, object]
 ) -> None:
-    assert client.post("/queues/locations/1/reports", json=body).status_code == 422
+    assert member.post("/queues/locations/1/reports", json=body).status_code == 422
     assert reports_stored(db) == 0
 
 
 # spec: QUEUE-6
-def test_a_body_that_is_not_json_is_refused(client: TestClient, db: sqlite3.Connection) -> None:
-    done = client.post(
+def test_a_body_that_is_not_json_is_refused(member: TestClient, db: sqlite3.Connection) -> None:
+    done = member.post(
         "/queues/locations/1/reports", content="not json",
         headers={"content-type": "application/json"},
     )
@@ -80,17 +84,17 @@ def test_a_body_that_is_not_json_is_refused(client: TestClient, db: sqlite3.Conn
 # spec: QUEUE-7
 @pytest.mark.parametrize("location", ["0", "-1", "99999999999"])
 def test_a_report_for_an_unknown_location_is_a_404(
-    client: TestClient, db: sqlite3.Connection, location: str
+    member: TestClient, db: sqlite3.Connection, location: str
 ) -> None:
-    done = client.post(f"/queues/locations/{location}/reports", json={"level": 2})
+    done = member.post(f"/queues/locations/{location}/reports", json={"level": 2})
     assert done.status_code == 404 and reports_stored(db) == 0
 
 
 # spec: QUEUE-7
 def test_a_location_id_that_is_not_a_number_is_a_422(
-    client: TestClient, db: sqlite3.Connection
+    member: TestClient, db: sqlite3.Connection
 ) -> None:
-    assert client.post("/queues/locations/abc/reports", json={"level": 2}).status_code == 422
+    assert member.post("/queues/locations/abc/reports", json={"level": 2}).status_code == 422
     assert reports_stored(db) == 0
 
 
@@ -149,7 +153,9 @@ def test_no_route_gets_its_connection_from_a_dependency() -> None:
     """A dependency runs in one worker thread and the route in another, and SQLite refuses a
     connection used in a thread other than the one that opened it. So each route opens and
     closes its own connection inside its own body."""
-    for route in router.routes:
+    routes = router.routes
+    assert len(routes) == 11  # 7 for the places, 4 for the accounts
+    for route in routes:
         assert isinstance(route, APIRoute)
         assert route.dependant.dependencies == []
 
@@ -184,3 +190,54 @@ def test_the_next_shuttles_route_answers_one_item_for_each_shuttle_place(
     assert [item["location_id"] for item in found] == [16, 17, 18, 19, 20]
     assert all(set(item) == {"location_id", "next", "minutes"} for item in found)
     assert all(item["next"] is None and item["minutes"] is None for item in found)
+
+
+# spec: QUEUE-39
+def test_a_report_without_a_session_is_refused_and_nothing_is_stored(
+    client: TestClient, db: sqlite3.Connection
+) -> None:
+    assert client.post("/queues/locations/1/reports", json={"level": 2}).status_code == 401
+    assert client.post("/queues/locations/99999/reports", json={"level": 2}).status_code == 401
+    client.cookies.set("queueless_session", "forged-token")
+    assert client.post("/queues/locations/1/reports", json={"level": 2}).status_code == 401
+    assert reports_stored(db) == 0
+
+
+# spec: QUEUE-40
+def test_a_sooner_report_is_a_429_with_the_seconds_left(
+    member: TestClient, db: sqlite3.Connection
+) -> None:
+    assert member.post("/queues/locations/1/reports", json={"level": 2}).status_code == 201
+    again = member.post("/queues/locations/1/reports", json={"level": 3})
+    assert again.status_code == 429
+    assert 1 <= int(again.headers["retry-after"]) <= 300
+    assert reports_stored(db) == 1
+    assert member.post("/queues/locations/2/reports", json={"level": 3}).status_code == 201
+
+
+# spec: QUEUE-46
+def test_the_leaderboard_route(member: TestClient, client: TestClient) -> None:
+    member.post("/queues/locations/1/reports", json={"level": 2})
+    base = "/queues/leaderboard"
+    urls = (base, f"{base}?period=week", f"{base}?period=all")
+    for url in urls:
+        found = client.get(url).json()
+        assert found == [{"rank": 1, "username": "tester", "level": "newcomer", "points": 20}]
+    assert client.get("/queues/leaderboard?period=year").status_code == 422
+
+
+# spec: QUEUE-47
+def test_the_insights_route(client: TestClient) -> None:
+    found = client.get("/queues/insights").json()
+    assert [item["category"] for item in found][:2] == ["dining", "markets"] and len(found) == 6
+    assert set(found[0]) == {"category", "hours", "busiest_hour", "quietest_hour"}
+
+
+# spec: QUEUE-11
+def test_the_description_names_the_account_routes() -> None:
+    paths = json.loads(render())["paths"]
+    for path in (
+        "/queues/auth/signup", "/queues/auth/login", "/queues/auth/logout", "/queues/auth/me",
+        "/queues/leaderboard", "/queues/insights",
+    ):
+        assert path in paths

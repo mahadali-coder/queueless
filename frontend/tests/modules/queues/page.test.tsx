@@ -2,39 +2,21 @@ import { afterEach, expect, test, vi } from "vitest";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import QueuesPage from "../../../app/(queues)/queues/page";
 import { sample } from "./sample";
+import { deferred, json, profile, reset, result, server, state } from "./stub";
+
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 
 afterEach(() => {
-  shuttles = [];
+  reset();
   vi.unstubAllGlobals();
   vi.useRealTimers();
   localStorage.clear();
 });
 
-const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
 const LIST = "/api/queues/locations";
 const BEST = "/api/queues/least-busy";
 const A = sample({ id: 1, name: "Main dining hall" });
 const B = sample({ id: 2, name: "Student Center café" });
-
-function deferred<T>() {
-  let resolve: (value: T) => void = () => {};
-  const promise = new Promise<T>((done) => {
-    resolve = done;
-  });
-  return { promise, resolve };
-}
-
-// Stubs fetch; `answer` gets "METHOD url" and the body, and every call is kept in `calls`.
-let shuttles: unknown = [];
-function server(answer: (call: string, init?: RequestInit) => Response | Promise<Response>) {
-  const calls: string[] = [];
-  vi.stubGlobal("fetch", async (url: string, init?: RequestInit) => {
-    const call = `${init?.method ?? "GET"} ${url}`;
-    calls.push(call);
-    return call.includes("next-shuttles") ? json(shuttles) : answer(call, init);
-  });
-  return calls;
-}
 const normal = (call: string) =>
   call.includes("least-busy") ? json({ location: null }) : json([A, B]);
 
@@ -51,6 +33,7 @@ test("the page shows its heading and Loading locations…, then a card for each 
 
 // spec: QUEUE-14
 test("a report is sent once, the card is disabled until the answer, then it shows the new status", async () => {
+  state.me = profile();
   const post = deferred<Response>();
   let first = A; // what the backend lists for the first place: it changes once the report is stored
   const calls = server((call) =>
@@ -58,17 +41,19 @@ test("a report is sent once, the card is disabled until the answer, then it show
   );
   render(<QueuesPage />);
   const card = within(await screen.findByRole("article", { name: "Main dining hall" }));
+  await screen.findByRole("link", { name: /ayse_k/ });
   fireEvent.click(card.getByRole("button", { name: "Short" }));
   await waitFor(() => expect(card.getByRole("button", { name: "Short" })).toBeDisabled());
   expect(calls).toContain("POST /api/queues/locations/1/reports");
   first = sample({ id: 1, level: 2, report_count: 1, last_report_at: new Date().toISOString() });
-  post.resolve(json(first, 201));
+  post.resolve(json(result(first), 201));
   await waitFor(() => expect(card.getByTestId("status")).toHaveTextContent("Short"));
   expect(card.getByRole("button", { name: "Short" })).toBeEnabled();
 });
 
 // spec: QUEUE-14 (review focus: a double tap)
 test("two quick taps send one report", async () => {
+  state.me = profile();
   const post = deferred<Response>();
   let first = A;
   const calls = server((call) =>
@@ -76,6 +61,7 @@ test("two quick taps send one report", async () => {
   );
   render(<QueuesPage />);
   const card = within(await screen.findByRole("article", { name: "Main dining hall" }));
+  await screen.findByRole("link", { name: /ayse_k/ });
   const button = card.getByRole("button", { name: "Long" });
   act(() => {
     button.click(); // both taps land before React has re-rendered the button as disabled
@@ -83,7 +69,7 @@ test("two quick taps send one report", async () => {
   });
   fireEvent.click(within(screen.getByRole("article", { name: "Student Center café" })).getByRole("button", { name: "Long" }));
   first = sample({ id: 1, level: 3, report_count: 1, last_report_at: new Date().toISOString() });
-  post.resolve(json(first, 201));
+  post.resolve(json(result(first), 201));
   await waitFor(() => expect(card.getByTestId("status")).toHaveTextContent("Long"));
   expect(calls.filter((call) => call.startsWith("POST"))).toHaveLength(1);
 });
@@ -145,11 +131,13 @@ test("the page asks again every 30 seconds", async () => {
 
 // spec: QUEUE-17
 test("it asks again after a report", async () => {
+  state.me = profile();
   const calls = server((call) =>
-    call.startsWith("POST") ? json(sample({ id: 1, level: 1, report_count: 1, last_report_at: new Date().toISOString() }), 201) : normal(call),
+    call.startsWith("POST") ? json(result(sample({ id: 1, level: 1, report_count: 1, last_report_at: new Date().toISOString() })), 201) : normal(call),
   );
   render(<QueuesPage />);
   const card = within(await screen.findByRole("article", { name: "Main dining hall" }));
+  await screen.findByRole("link", { name: /ayse_k/ });
   fireEvent.click(card.getByRole("button", { name: "No line" }));
   await waitFor(() => expect(calls.filter((call) => call === `GET ${LIST}`)).toHaveLength(2));
 });
@@ -196,9 +184,11 @@ test("a later failure keeps the last good cards and shows the alert", async () =
 
 // spec: QUEUE-18
 test("a failed report shows its alert and the card keeps its status", async () => {
+  state.me = profile();
   server((call) => (call.startsWith("POST") ? json({ detail: "x" }, 500) : normal(call)));
   render(<QueuesPage />);
   const card = within(await screen.findByRole("article", { name: "Main dining hall" }));
+  await screen.findByRole("link", { name: /ayse_k/ });
   fireEvent.click(card.getByRole("button", { name: "Long" }));
   expect(await screen.findByRole("alert")).toHaveTextContent("Could not send your report. Try again.");
   expect(card.getByTestId("status")).toHaveTextContent("No recent reports");
@@ -241,27 +231,6 @@ test("the button switches the page to Turkish and the choice is kept", async () 
   expect(await screen.findByRole("button", { name: "All" })).toBeInTheDocument();
 });
 
-// spec: QUEUE-32
-test("the helper level counts the reports this browser sent, and a failed one adds none", async () => {
-  localStorage.setItem("queueless.reports", "4");
-  let failing = true;
-  server((call) =>
-    call.startsWith("POST")
-      ? failing ? json({ detail: "x" }, 500) : json(sample({ id: 1, level: 1, report_count: 1, last_report_at: new Date().toISOString() }), 201)
-      : normal(call),
-  );
-  render(<QueuesPage />);
-  const card = within(await screen.findByRole("article", { name: "Main dining hall" }));
-  expect(screen.getByText("Newcomer · 4 reports sent")).toBeInTheDocument();
-  fireEvent.click(card.getByRole("button", { name: "No line" }));
-  await screen.findByRole("alert");
-  expect(screen.getByText("Newcomer · 4 reports sent")).toBeInTheDocument();
-  failing = false;
-  fireEvent.click(card.getByRole("button", { name: "No line" }));
-  expect(await screen.findByText("Helper · 5 reports sent")).toBeInTheDocument();
-  expect(localStorage.getItem("queueless.reports")).toBe("5");
-});
-
 // spec: QUEUE-33
 test("a watched place is listed first and kept", async () => {
   server(normal);
@@ -290,7 +259,7 @@ test("when a watched place turns quiet the page says so", async () => {
 
 // spec: QUEUE-30
 test("a shuttle card shows the next departure", async () => {
-  shuttles = [{ location_id: 5, next: "11:40", minutes: 5 }];
+  state.shuttles = [{ location_id: 5, next: "11:40", minutes: 5 }];
   server((call) => (call.includes("least-busy") ? json({ location: null }) : json([sample({ id: 5, name: "Shuttle to Kadıköy", category: "shuttle" })])));
   render(<QueuesPage />);
   expect(await screen.findByText("Next shuttle 11:40 (in 5 min)")).toBeInTheDocument();
@@ -307,4 +276,122 @@ test("the typical day button shows the chart of that place", async () => {
   expect(calls).toContain("GET /api/queues/locations/1/pattern");
   fireEvent.click(card.getByRole("button", { name: "Hide typical day" }));
   expect(card.queryByText("Usually busy now")).toBeNull();
+});
+
+// spec: QUEUE-52
+test("a signed-out visitor who taps a report button sends nothing and is asked to sign in", async () => {
+  const calls = server(normal);
+  render(<QueuesPage />);
+  const card = within(await screen.findByRole("article", { name: "Main dining hall" }));
+  fireEvent.click(card.getByRole("button", { name: "Long" }));
+  const note = await screen.findByRole("status");
+  expect(note).toHaveTextContent("Sign in to report");
+  expect(within(note).getByRole("link", { name: "Sign in" })).toHaveAttribute("href", "/queues/login");
+  expect(within(note).getByRole("link", { name: "Sign up" })).toHaveAttribute("href", "/queues/signup");
+  expect(calls.some((call) => call.startsWith("POST"))).toBe(false);
+});
+
+// spec: QUEUE-53
+test("after a report the points and the reasons are said, and the header shows the new points", async () => {
+  state.me = profile({ points: 55 });
+  server((call) =>
+    call.startsWith("POST")
+      ? json(result(sample({ id: 1, level: 3, report_count: 1, last_report_at: new Date().toISOString() }), 20, ["report", "scout", "first_of_day"]), 201)
+      : normal(call),
+  );
+  render(<QueuesPage />);
+  const card = within(await screen.findByRole("article", { name: "Main dining hall" }));
+  expect(await screen.findByRole("link", { name: /ayse_k.*55 points/ })).toHaveAttribute("href", "/queues/profile");
+  fireEvent.click(card.getByRole("button", { name: "Long" }));
+  expect(await screen.findByText("+20 points: report, scout bonus, first of the day")).toBeInTheDocument();
+  expect(await screen.findByRole("link", { name: /ayse_k.*75 points/ })).toBeInTheDocument();
+});
+
+// spec: QUEUE-53
+test("a report that comes too soon says how long to wait and keeps the card", async () => {
+  state.me = profile();
+  server((call) => (call.startsWith("POST") ? json({ detail: "x" }, 429, { "Retry-After": "75" }) : normal(call)));
+  render(<QueuesPage />);
+  const card = within(await screen.findByRole("article", { name: "Main dining hall" }));
+  await screen.findByRole("link", { name: /ayse_k/ });
+  fireEvent.click(card.getByRole("button", { name: "Long" }));
+  expect(await screen.findByRole("alert")).toHaveTextContent("Please wait 75 s before reporting this place again.");
+  expect(card.getByTestId("status")).toHaveTextContent("No recent reports");
+});
+
+// spec: QUEUE-53
+test("a session that ended is noticed when a report is refused with 401", async () => {
+  state.me = profile();
+  server((call) => (call.startsWith("POST") ? json({ detail: "Sign in to report" }, 401) : normal(call)));
+  render(<QueuesPage />);
+  const card = within(await screen.findByRole("article", { name: "Main dining hall" }));
+  await screen.findByRole("link", { name: /ayse_k/ });
+  fireEvent.click(card.getByRole("button", { name: "Long" }));
+  expect(await screen.findByText("Sign in to report")).toBeInTheDocument();
+});
+
+// spec: QUEUE-48
+test("the campus pulse shows the average level and a tile for each category", async () => {
+  server((call) =>
+    call.includes("least-busy")
+      ? json({ location: null })
+      : json([
+          sample({ id: 1, category: "dining", level: 3, report_count: 2 }),
+          sample({ id: 2, category: "dining", level: 1, report_count: 1 }),
+          sample({ id: 3, category: "study", kind: "crowd", level: 4, report_count: 1 }),
+          sample({ id: 4, category: "sports", kind: "crowd" }),
+        ]),
+  );
+  render(<QueuesPage />);
+  const pulse = await screen.findByRole("region", { name: "Campus pulse" });
+  expect(within(pulse).getByText("3 of 4 places reporting")).toBeInTheDocument();
+  expect(within(pulse).getByText("Long")).toBeInTheDocument(); // 8 / 3 rounds to 3
+  const tiles = within(pulse).getAllByTestId("tile");
+  expect(tiles.map((tile) => tile.getAttribute("data-category"))).toEqual(["dining", "study", "sports"]);
+  expect(tiles.map((tile) => tile.getAttribute("data-level"))).toEqual(["2", "4", "0"]);
+});
+
+// spec: QUEUE-58
+test("the share button copies the text when the device has no share sheet", async () => {
+  const written: string[] = [];
+  vi.stubGlobal("navigator", { clipboard: { writeText: async (text: string) => void written.push(text) } });
+  server(normal);
+  render(<QueuesPage />);
+  const card = within(await screen.findByRole("article", { name: "Main dining hall" }));
+  fireEvent.click(card.getByRole("button", { name: "Share" }));
+  expect(await card.findByText("Copied")).toBeInTheDocument();
+  expect(written[0]).toContain("Main dining hall: No recent reports now, on QueueLess");
+  expect(written[0]).toContain("/queues");
+});
+
+// spec: QUEUE-58
+test("the share button uses the share sheet when there is one", async () => {
+  const shared: unknown[] = [];
+  vi.stubGlobal("navigator", { share: async (data: unknown) => void shared.push(data) });
+  server(normal);
+  render(<QueuesPage />);
+  const card = within(await screen.findByRole("article", { name: "Main dining hall" }));
+  fireEvent.click(card.getByRole("button", { name: "Share" }));
+  await waitFor(() => expect(shared).toHaveLength(1));
+  expect(shared[0]).toMatchObject({ text: expect.stringContaining("Main dining hall") });
+});
+
+// spec: QUEUE-57
+test("a card shows a tip from its level and trend", async () => {
+  server((call) =>
+    call.includes("least-busy")
+      ? json({ location: null })
+      : json([
+          sample({ id: 1, name: "Quick", level: 1, trend: "busier" }),
+          sample({ id: 2, name: "Slow", level: 4, trend: "quieter" }),
+          sample({ id: 3, name: "Packed", level: 3, trend: "steady" }),
+          sample({ id: 4, name: "Calm", level: 2, trend: "steady" }),
+        ]),
+  );
+  render(<QueuesPage />);
+  const tip = async (name: string) => (await screen.findByRole("article", { name })).querySelector("[data-tip]")?.textContent ?? null;
+  expect(await tip("Quick")).toBe("Go now: it is getting busier");
+  expect(await tip("Slow")).toBe("Worth waiting: it is getting quieter");
+  expect(await tip("Packed")).toBe("Busy: try a quieter place");
+  expect(await tip("Calm")).toBeNull();
 });

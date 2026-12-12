@@ -4,8 +4,8 @@ import type { Pattern } from "./types";
 import { patternSummary } from "./words";
 
 // The typical day of a place: 24 bars, the current hour marked.
-export function PatternChart({ pattern, t }: { pattern: Pattern; t: Strings }) {
-  const { usually, best } = patternSummary(pattern);
+export function PatternChart({ pattern, t, summary = true }: { pattern: Pattern; t: Strings; summary?: boolean }) {
+  const { usually, best } = summary ? patternSummary(pattern) : { usually: null, best: null };
   return (
     <div className={styles.pattern}>
       <div className={styles.bars}>

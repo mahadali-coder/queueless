@@ -3,6 +3,7 @@ import { fetchLeastBusy } from "../../../components/queues/fetchLeastBusy";
 import { fetchLocations } from "../../../components/queues/fetchLocations";
 import { submitReport } from "../../../components/queues/submitReport";
 import { sample } from "./sample";
+import { result } from "./stub";
 
 type Seen = { url: string; init?: RequestInit };
 const answer = (body: unknown, status = 200, seen: Seen[] = []) => async (
@@ -39,20 +40,34 @@ test("the least busy place asks for the category, and gives the place or none", 
 });
 
 // spec: QUEUE-14
-test("a report is a POST with the level as JSON", async () => {
+test("a report is a POST with the level as JSON, and gives the status, the points and the profile", async () => {
   const seen: Seen[] = [];
-  const sent = await submitReport(7, 3, answer(sample({ id: 7, level: 3 }), 201, seen));
-  expect(sent).toEqual({ kind: "ok", location: sample({ id: 7, level: 3 }) });
+  const body = result(sample({ id: 7, level: 3 }));
+  const sent = await submitReport(7, 3, answer(body, 201, seen));
+  expect(sent).toEqual({ kind: "ok", result: body });
   expect(seen[0]?.url).toBe("/api/queues/locations/7/reports");
   expect(seen[0]?.init?.method).toBe("POST");
   expect(seen[0]?.init?.body).toBe('{"level":3}');
+});
+
+// spec: QUEUE-52
+test("a report refused with 401 asks to sign in", async () => {
+  expect(await submitReport(7, 3, answer({ detail: "x" }, 401))).toEqual({ kind: "signin" });
+});
+
+// spec: QUEUE-53
+test("a report refused with 429 gives the seconds to wait", async () => {
+  const slow = async () => new Response("{}", { status: 429, headers: { "Retry-After": "75" } });
+  expect(await submitReport(7, 3, slow)).toEqual({ kind: "wait", seconds: 75 });
+  const noHeader = async () => new Response("{}", { status: 429 });
+  expect(await submitReport(7, 3, noHeader)).toEqual({ kind: "wait", seconds: 300 });
 });
 
 // spec: QUEUE-18
 test.each([500, 404, 422])("an answer %i gives error", async (status) => {
   expect(await fetchLocations("all", answer([], status))).toEqual({ kind: "error" });
   expect(await fetchLeastBusy("all", answer({ location: null }, status))).toEqual({ kind: "error" });
-  expect(await submitReport(1, 2, answer(sample(), status))).toEqual({ kind: "error" });
+  expect(await submitReport(1, 2, answer(result(sample()), status))).toEqual({ kind: "error" });
 });
 
 // spec: QUEUE-18

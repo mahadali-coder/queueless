@@ -12,9 +12,15 @@ from math import exp
 from random import Random
 
 from app.core.db import connect
+from app.modules.queues.game import insert_contribution
 from app.modules.queues.service import ISTANBUL, add_report, insert_report
 
 LIVE_SECONDS = 5
+# Simulated nicknames for the leaderboard. Their password hash is not one of ours, so nobody can
+# sign in as them.
+NICKNAMES = (
+    "ayse_k", "can-ozu", "zeynep_t", "deniz34", "elif_m", "baris_ozu", "selin_a", "kerem_s",
+)
 
 
 def bump(hour: float, centre: float, width: float, height: float) -> float:
@@ -70,11 +76,30 @@ def simulate(conn: sqlite3.Connection, now: datetime, seed: int, days: int = 7) 
                 when = now - timedelta(minutes=minutes_ago)
                 insert_report(conn, location_id, level_at(category, when, rng, shift), when)
                 written += 1
+        simulate_users(conn, now, rng, days)
         conn.execute("COMMIT")
     except BaseException:
         conn.execute("ROLLBACK")
         raise
     return written
+
+
+def simulate_users(conn: sqlite3.Connection, now: datetime, rng: Random, days: int) -> None:
+    """Eight nicknames with contributions over the week, the first the most active."""
+    spots = places(conn)
+    for rank, name in enumerate(NICKNAMES):
+        conn.execute(
+            "INSERT OR IGNORE INTO users (username, username_key, password_hash, created_at) "
+            "VALUES (?, ?, '!', ?)",
+            (name, name.lower(), now.isoformat(timespec="seconds")),
+        )
+        found = conn.execute("SELECT id FROM users WHERE username_key = ?", (name.lower(),))
+        user_id = int(found.fetchone()[0])
+        for _ in range(max(2, 32 - rank * 5 + rng.randint(0, 3))):
+            location_id, category = rng.choice(spots)
+            when = now - timedelta(minutes=rng.uniform(1, days * 24 * 60))
+            points = rng.choice((10, 10, 15, 15, 20))
+            insert_contribution(conn, user_id, location_id, category, points, points == 20, when)
 
 
 def live_step(conn: sqlite3.Connection, now: datetime, rng: Random) -> None:

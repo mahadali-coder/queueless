@@ -1,25 +1,28 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CategoryFilter } from "../../../components/queues/CategoryFilter";
 import { LeastBusyBanner } from "../../../components/queues/LeastBusyBanner";
 import { LocationCard } from "../../../components/queues/LocationCard";
+import { Pulse } from "../../../components/queues/Pulse";
+import { Shell, useQueues } from "../../../components/queues/Shell";
 import { fetchLeastBusy, type LeastBusyView } from "../../../components/queues/fetchLeastBusy";
 import { fetchLocations } from "../../../components/queues/fetchLocations";
 import { fetchNextShuttles } from "../../../components/queues/fetchNextShuttles";
 import { fetchPattern, type PatternView } from "../../../components/queues/fetchPattern";
-import { submitReport } from "../../../components/queues/submitReport";
 import styles from "../../../components/queues/queues.module.css";
-import { STRINGS } from "../../../components/queues/strings";
-import {
-  KEYS, becameQuiet, helperLevel, parseCount, parseLang, parseWatched,
-} from "../../../components/queues/storage";
+import { KEYS, becameQuiet, parseWatched } from "../../../components/queues/storage";
+import { submitReport } from "../../../components/queues/submitReport";
 import type { CategoryChoice, LocationStatus, ShuttleNext } from "../../../components/queues/types";
 import { useStored } from "../../../components/queues/useStored";
+import { statusWords } from "../../../components/queues/words";
 
 const REFRESH_MS = 30000;
+const COPIED_MS = 2000;
 
-export default function QueuesPage() {
+function Places() {
+  const { t, me, setMe } = useQueues();
   const [category, setCategory] = useState<CategoryChoice>("all");
   const [locations, setLocations] = useState<LocationStatus[] | null>(null);
   const [banner, setBanner] = useState<LeastBusyView>({ kind: "loading" });
@@ -29,18 +32,17 @@ export default function QueuesPage() {
   const [now, setNow] = useState(() => new Date());
   const [unreachable, setUnreachable] = useState(false);
   const [reportFailed, setReportFailed] = useState(false);
+  const [signInPrompt, setSignInPrompt] = useState(false);
+  const [wait, setWait] = useState<number | null>(null);
+  const [earned, setEarned] = useState<string | null>(null);
+  const [copiedId, setCopiedId] = useState<number | null>(null);
   const [pendingId, setPendingId] = useState<number | null>(null);
   const pending = useRef<number | null>(null); // answers a second tap at once, before a render
   const latest = useRef(0); // only the answer of the newest refresh counts
   const chosen = useRef<CategoryChoice>("all");
   const shown = useRef<LocationStatus[] | null>(null); // the last list, to see who turned quiet
 
-  const [langRaw, changeLang] = useStored(KEYS.lang);
-  const [reportsRaw, changeReports] = useStored(KEYS.reports);
   const [watchedRaw, changeWatched] = useStored(KEYS.watched);
-  const lang = parseLang(langRaw);
-  const t = STRINGS[lang];
-  const sent = parseCount(reportsRaw);
   const watched = useMemo(() => parseWatched(watchedRaw), [watchedRaw]);
   const watchedNow = useRef<number[]>([]);
   const textNow = useRef(t);
@@ -91,21 +93,36 @@ export default function QueuesPage() {
   }
 
   async function report(id: number, level: number) {
+    if (me.kind === "loading") return;
+    if (me.kind === "out") {
+      setSignInPrompt(true);
+      return;
+    }
     if (pending.current !== null) return;
     pending.current = id;
     setPendingId(id);
     setReportFailed(false);
-    const result = await submitReport(id, level);
+    setWait(null);
+    setEarned(null);
+    setSignInPrompt(false);
+    const outcome = await submitReport(id, level);
     pending.current = null;
     setPendingId(null);
-    if (result.kind === "error") {
+    if (outcome.kind === "signin") {
+      setMe({ kind: "out" });
+      setSignInPrompt(true);
+    } else if (outcome.kind === "wait") {
+      setWait(outcome.seconds);
+    } else if (outcome.kind === "error") {
       setReportFailed(true);
-      return;
+    } else {
+      const done = outcome.result;
+      setMe({ kind: "in", profile: done.profile });
+      setEarned(t.earnedLine(done.earned.points, done.earned.reasons));
+      setLocations((list) => list?.map((place) => (place.id === id ? done.location : place)) ?? list);
+      setNow(new Date());
+      refresh(chosen.current);
     }
-    changeReports((raw) => String(parseCount(raw) + 1));
-    setLocations((list) => list?.map((place) => (place.id === id ? result.location : place)) ?? list);
-    setNow(new Date());
-    refresh(chosen.current);
   }
 
   function watch(id: number) {
@@ -126,31 +143,51 @@ export default function QueuesPage() {
     );
   }
 
+  async function share(place: LocationStatus) {
+    const text = t.shareText(place.name, statusWords(place.kind, place.level, t));
+    const url = `${globalThis.location.origin}/queues`;
+    try {
+      if (typeof navigator.share === "function") {
+        await navigator.share({ title: "QueueLess", text, url });
+        return;
+      }
+      await navigator.clipboard.writeText(`${text} ${url}`);
+      setCopiedId(place.id);
+      setTimeout(() => setCopiedId(null), COPIED_MS);
+    } catch {
+      // the person closed the share sheet, or the device allows neither: nothing to say
+    }
+  }
+
   const ordered = locations && [...locations].sort(
     (a, b) => Number(watched.includes(b.id)) - Number(watched.includes(a.id)),
   );
 
   return (
-    <main className={styles.page}>
-      <header className={styles.header}>
-        <h1>QueueLess</h1>
-        <button type="button" className={styles.lang} onClick={() => changeLang(() => (lang === "en" ? "tr" : "en"))}>
-          {t.language}
-        </button>
-      </header>
+    <>
       <p className={styles.tagline}>{t.tagline}</p>
-      <p className={styles.helper} data-helper={helperLevel(sent)}>
-        {t.helperLine(t.helper[helperLevel(sent)], sent)}
-      </p>
       <CategoryFilter selected={category} onSelect={choose} t={t} />
       <LeastBusyBanner category={category} view={banner} t={t} />
+      {locations !== null && <Pulse locations={locations} t={t} />}
       {notice.map((message) => (
         <p key={message} role="status" className={styles.notice}>
           {message}
         </p>
       ))}
+      {earned !== null && (
+        <p role="status" className={styles.toast}>
+          {earned}
+        </p>
+      )}
+      {signInPrompt && me.kind !== "in" && (
+        <p role="status" className={styles.prompt}>
+          <span>{t.signInToReport}</span> <Link href="/queues/login">{t.signIn}</Link>{" "}
+          <Link href="/queues/signup">{t.signUp}</Link>
+        </p>
+      )}
       {unreachable && <p role="alert">{t.unreachable}</p>}
       {reportFailed && <p role="alert">{t.reportFailed}</p>}
+      {wait !== null && <p role="alert">{t.waitToReport(wait)}</p>}
       {ordered === null
         ? !unreachable && <p>{t.loading}</p>
         : ordered.map((place) => (
@@ -166,8 +203,18 @@ export default function QueuesPage() {
               shuttle={shuttles.find((item) => item.location_id === place.id) ?? null}
               pattern={patterns[place.id] ?? null}
               onPattern={() => togglePattern(place.id)}
+              onShare={() => void share(place)}
+              copied={copiedId === place.id}
             />
           ))}
-    </main>
+    </>
+  );
+}
+
+export default function QueuesPage() {
+  return (
+    <Shell active="places">
+      <Places />
+    </Shell>
   );
 }

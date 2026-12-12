@@ -19,3 +19,16 @@ export const CATEGORY_BUTTONS: readonly { value: CategoryChoice; label: string }
 export type Trend = NonNullable<LocationStatus["trend"]>;
 export type Pattern = components["schemas"]["Pattern"];
 export type ShuttleNext = components["schemas"]["NextShuttle"];
+
+export type Profile = components["schemas"]["Profile"];
+export type ReportResult = components["schemas"]["ReportResult"];
+export type LeaderboardEntry = components["schemas"]["LeaderboardEntry"];
+export type CategoryInsight = components["schemas"]["CategoryInsight"];
+export type LevelName = Profile["level"];
+export type BadgeId = Profile["badges"][number]["id"];
+export type Reason = ReportResult["earned"]["reasons"][number];
+
+export const BADGE_ICONS: Record<BadgeId, string> = {
+  first_report: "🌱", scout: "🧭", early_bird: "🌅", lunch_rush: "🍽️", explorer: "🗺️",
+  streak_3: "🔥", streak_7: "⚡", reports_50: "🏆",
+};

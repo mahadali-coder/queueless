@@ -1,0 +1,95 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { fetchMe } from "./fetchMe";
+import styles from "./shell.module.css";
+import { KEYS, parseLang } from "./storage";
+import { STRINGS, type Lang, type Strings } from "./strings";
+import type { Profile } from "./types";
+import { useStored } from "./useStored";
+
+export type NavId = "places" | "insights" | "leaderboard" | "profile" | "login" | "signup";
+export type Me = { kind: "loading" } | { kind: "out" } | { kind: "in"; profile: Profile };
+
+type Queues = { lang: Lang; t: Strings; toggleLang: () => void; me: Me; setMe: (me: Me) => void };
+const QueuesContext = createContext<Queues | null>(null);
+
+// The language, the texts and who is signed in, for the pages inside a Shell.
+export function useQueues(): Queues {
+  const found = useContext(QueuesContext);
+  if (found === null) throw new Error("useQueues needs a Shell around the page");
+  return found;
+}
+
+const UNIVERSITY = "https://www.ozyegin.edu.tr";
+const LIBRARY = "https://library.ozyegin.edu.tr/en/opening-hours";
+const SHUTTLE = "https://shuttle.ozyegin.edu.tr/?lang=en";
+const outside = { target: "_blank", rel: "noopener noreferrer" } as const;
+
+// The header (logo, name, menu, who is signed in, language), the page, and the footer.
+export function Shell({ active, children }: { active: NavId; children: ReactNode }) {
+  const [langRaw, changeLang] = useStored(KEYS.lang);
+  const lang = parseLang(langRaw);
+  const t = STRINGS[lang];
+  const [me, setMe] = useState<Me>({ kind: "loading" });
+
+  useEffect(() => {
+    let alive = true;
+    void fetchMe().then((view) => {
+      if (alive) setMe(view.kind === "in" ? { kind: "in", profile: view.profile } : { kind: "out" });
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const value = useMemo(
+    () => ({ lang, t, toggleLang: () => changeLang(() => (lang === "en" ? "tr" : "en")), me, setMe }),
+    [lang, t, changeLang, me],
+  );
+  const mark = (id: NavId) => (active === id ? ("page" as const) : undefined);
+  const brand = <Link href="/queues">QueueLess</Link>;
+  return (
+    <QueuesContext.Provider value={value}>
+      <header className={styles.shellHeader}>
+        <div className={styles.brandRow}>
+          <a className={styles.logo} href={UNIVERSITY} {...outside}>
+            <Image src="/ozu-logo.png" alt="Özyeğin University" width={112} height={33} unoptimized priority />
+          </a>
+          {active === "places" ? <h1 className={styles.brand}>{brand}</h1> : <p className={styles.brand}>{brand}</p>}
+          <button type="button" className={styles.lang} onClick={value.toggleLang}>
+            {t.language}
+          </button>
+        </div>
+        <nav aria-label="Main" className={styles.nav}>
+          <Link href="/queues" aria-current={mark("places")}>{t.navPlaces}</Link>
+          <Link href="/queues/insights" aria-current={mark("insights")}>{t.navInsights}</Link>
+          <Link href="/queues/leaderboard" aria-current={mark("leaderboard")}>{t.navLeaderboard}</Link>
+          {me.kind === "in" && (
+            <Link href="/queues/profile" className={styles.chip} aria-current={mark("profile")}>
+              {`${me.profile.username} · ${t.levelNames[me.profile.level]} · ${t.pointsLabel(me.profile.points)} · 🔥 ${me.profile.streak}`}
+            </Link>
+          )}
+          {me.kind === "out" && (
+            <>
+              <Link href="/queues/login" aria-current={mark("login")}>{t.signIn}</Link>
+              <Link href="/queues/signup" className={styles.signup} aria-current={mark("signup")}>{t.signUp}</Link>
+            </>
+          )}
+        </nav>
+      </header>
+      <main className={styles.page}>{children}</main>
+      <footer className={styles.footer}>
+        <p>{t.footerNote}</p>
+        <nav aria-label="Footer" className={styles.footerLinks}>
+          <a href={UNIVERSITY} {...outside}>{t.footerUniversity}</a>
+          <a href={LIBRARY} {...outside}>{t.footerLibrary}</a>
+          <a href={SHUTTLE} {...outside}>{t.footerShuttle}</a>
+          <Link href="/status">{t.footerStatus}</Link>
+        </nav>
+      </footer>
+    </QueuesContext.Provider>
+  );
+}

@@ -67,3 +67,18 @@ def test_live_adds_a_report_every_5_seconds_until_stopped(db: sqlite3.Connection
     assert main(["--seed", "2", "--live"], sleep=slept.append, steps=3) == 0
     assert slept == [5, 5, 5]
     assert total(db) > 500 + 2  # the week, then a report for each step (some steps may add more)
+
+
+# spec: QUEUE-25
+def test_the_simulation_adds_nicknames_with_points_for_the_leaderboard(
+    db: sqlite3.Connection,
+) -> None:
+    from app.modules.queues.game import leaderboard
+
+    simulate(db, NOW, seed=1)
+    found = leaderboard(db, "all", NOW)
+    assert len(found) == 8 and found[0].points >= found[-1].points > 0
+    # they cannot be signed in to: nobody knows a password for them
+    from app.modules.queues.accounts import login
+
+    assert login(db, found[0].username, "password123", NOW) == "bad"
