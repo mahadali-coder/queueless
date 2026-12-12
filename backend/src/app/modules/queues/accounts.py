@@ -4,6 +4,7 @@ import hashlib
 import hmac
 import secrets
 import sqlite3
+import threading
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from functools import lru_cache
@@ -16,6 +17,8 @@ SESSION_LIFETIME = timedelta(days=30)
 LOCK_AFTER = 5  # failed attempts for a name ...
 LOCK_WINDOW = timedelta(minutes=15)  # ... within this time lock it
 SCRYPT_N, SCRYPT_R, SCRYPT_P = 2**14, 8, 1
+HASHING_AT_ONCE = 4  # each hash needs 16 MiB and a core: more at once would only starve the host
+_HASHING = threading.BoundedSemaphore(HASHING_AT_ONCE)
 
 
 @dataclass(frozen=True)
@@ -26,9 +29,10 @@ class User:
 
 def hash_password(password: str) -> str:
     salt = secrets.token_bytes(16)
-    digest = hashlib.scrypt(
-        password.encode(), salt=salt, n=SCRYPT_N, r=SCRYPT_R, p=SCRYPT_P, dklen=32
-    )
+    with _HASHING:
+        digest = hashlib.scrypt(
+            password.encode(), salt=salt, n=SCRYPT_N, r=SCRYPT_R, p=SCRYPT_P, dklen=32
+        )
     return f"scrypt${SCRYPT_N}${SCRYPT_R}${SCRYPT_P}${salt.hex()}${digest.hex()}"
 
 
@@ -40,7 +44,10 @@ def verify_password(password: str, stored: str) -> bool:
     try:
         n, r, p = int(parts[1]), int(parts[2]), int(parts[3])
         salt, expected = bytes.fromhex(parts[4]), bytes.fromhex(parts[5])
-        digest = hashlib.scrypt(password.encode(), salt=salt, n=n, r=r, p=p, dklen=len(expected))
+        with _HASHING:
+            digest = hashlib.scrypt(
+                password.encode(), salt=salt, n=n, r=r, p=p, dklen=len(expected)
+            )
     except (ValueError, OverflowError):
         return False
     return hmac.compare_digest(digest, expected)
@@ -71,23 +78,36 @@ def login(
     conn: sqlite3.Connection, username: str, password: str, now: datetime
 ) -> User | Literal["bad", "locked"]:
     """The user, "bad" for an unknown name or a wrong password (the same answer), or "locked" after
-    5 failed attempts for the name within 15 minutes. An attempt while locked is not counted."""
+    5 failed attempts for the name within 15 minutes. An attempt is counted from the moment it
+    starts (one write transaction takes its place before any hashing), so attempts sent at the same
+    time cannot get past the limit; a right password gives its place back. An attempt while
+    locked is not counted."""
     key = username.lower()
-    failures = conn.execute(
-        "SELECT COUNT(*) FROM login_failures WHERE username_key = ? AND created_at >= ?",
-        (key, stamp(now - LOCK_WINDOW)),
-    ).fetchone()[0]
-    if failures >= LOCK_AFTER:
-        return "locked"
+    conn.execute("BEGIN IMMEDIATE")
+    try:
+        conn.execute(
+            "DELETE FROM login_failures WHERE created_at < ?", (stamp(now - LOCK_WINDOW),)
+        )
+        failures = conn.execute(
+            "SELECT COUNT(*) FROM login_failures WHERE username_key = ?", (key,)
+        ).fetchone()[0]
+        if failures >= LOCK_AFTER:
+            conn.execute("COMMIT")
+            return "locked"
+        place = conn.execute(
+            "INSERT INTO login_failures (username_key, created_at) VALUES (?, ?)", (key, stamp(now))
+        ).lastrowid
+        conn.execute("COMMIT")
+    except BaseException:
+        conn.execute("ROLLBACK")
+        raise
     row = conn.execute(
         "SELECT id, username, password_hash FROM users WHERE username_key = ?", (key,)
     ).fetchone()
     right = verify_password(password, row["password_hash"] if row else dummy_hash())
     if row is None or not right:
-        conn.execute(
-            "INSERT INTO login_failures (username_key, created_at) VALUES (?, ?)", (key, stamp(now))
-        )
         return "bad"
+    conn.execute("DELETE FROM login_failures WHERE id = ?", (place,))
     return User(int(row["id"]), str(row["username"]))
 
 

@@ -346,3 +346,48 @@ def test_a_tie_goes_to_the_earlier_hour_and_old_reports_are_left_out(
     dining = insights(db, NOW)[0]
     assert dining.busiest_hour == 10 and dining.quietest_hour == 10
     assert dining.hours[20].report_count == 0
+
+
+# spec: QUEUE-40
+def test_reports_sent_at_the_same_time_are_stored_once_and_the_rest_are_limited(
+    db: sqlite3.Connection,
+) -> None:
+    from concurrent.futures import ThreadPoolExecutor
+
+    from app.core.db import connect
+
+    user = member(db)
+
+    def send(_: int) -> str:
+        conn = connect()
+        try:
+            found = record_report(conn, user, 1, 2, NOW)
+            return "stored" if isinstance(found, ReportResult) else "limited"
+        finally:
+            conn.close()
+
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        outcomes = list(pool.map(send, range(8)))
+    assert outcomes.count("stored") == 1 and outcomes.count("limited") == 7
+    assert db.execute("SELECT COUNT(*) FROM reports").fetchone()[0] == 1
+
+
+# spec: QUEUE-40
+def test_the_13th_report_in_an_hour_is_limited_until_the_oldest_is_an_hour_old(
+    db: sqlite3.Connection,
+) -> None:
+    user = member(db)
+    for place in range(1, 13):
+        assert isinstance(report(db, user, place, minutes=place - 1), ReportResult)
+    thirteenth = report(db, user, 13, minutes=12)
+    assert isinstance(thirteenth, Limited) and thirteenth.seconds == 48 * 60
+    assert db.execute("SELECT COUNT(*) FROM reports").fetchone()[0] == 12
+    assert isinstance(report(db, user, 13, minutes=60), ReportResult)  # the first is an hour old
+
+
+# spec: QUEUE-40
+def test_the_hourly_limit_is_for_one_user(db: sqlite3.Connection) -> None:
+    first, second = member(db, "ayse"), member(db, "can")
+    for place in range(1, 13):
+        report(db, first, place, minutes=place - 1)
+    assert isinstance(report(db, second, 13, minutes=12), ReportResult)

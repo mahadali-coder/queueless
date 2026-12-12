@@ -93,8 +93,12 @@ def simulate_users(conn: sqlite3.Connection, now: datetime, rng: Random, days: i
             "VALUES (?, ?, '!', ?)",
             (name, name.lower(), now.isoformat(timespec="seconds")),
         )
-        found = conn.execute("SELECT id FROM users WHERE username_key = ?", (name.lower(),))
-        user_id = int(found.fetchone()[0])
+        found = conn.execute(
+            "SELECT id FROM users WHERE username_key = ? AND password_hash = '!'", (name.lower(),)
+        ).fetchone()
+        if found is None:
+            continue  # a real person has this nickname: leave it alone
+        user_id = int(found[0])
         for _ in range(max(2, 32 - rank * 5 + rng.randint(0, 3))):
             location_id, category = rng.choice(spots)
             when = now - timedelta(minutes=rng.uniform(1, days * 24 * 60))

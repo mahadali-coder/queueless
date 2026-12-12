@@ -82,3 +82,15 @@ def test_the_simulation_adds_nicknames_with_points_for_the_leaderboard(
     from app.modules.queues.accounts import login
 
     assert login(db, found[0].username, "password123", NOW) == "bad"
+
+
+# spec: QUEUE-25
+def test_the_simulation_never_takes_over_a_real_account(db: sqlite3.Connection) -> None:
+    from app.modules.queues.accounts import create_user
+    from app.modules.queues.game import profile
+
+    real = create_user(db, "ayse_k", "password123", NOW)
+    assert real is not None
+    simulate(db, NOW, seed=1)
+    assert profile(db, real, NOW).points == 0 and profile(db, real, NOW).reports == 0
+    assert db.execute("SELECT COUNT(*) FROM users WHERE password_hash = '!'").fetchone()[0] == 7

@@ -191,3 +191,60 @@ def test_no_log_or_output_holds_a_username_or_a_password(
     everything = caplog.text + out.out + out.err
     assert "secretname" not in everything and "secretpass1" not in everything
     assert "wrongpass1" not in everything
+
+
+# spec: QUEUE-37
+def test_attempts_sent_at_the_same_time_cannot_get_past_the_lock(db: sqlite3.Connection) -> None:
+    from concurrent.futures import ThreadPoolExecutor
+
+    from app.core.db import connect
+
+    create_user(db, "victim", "password123", NOW)
+
+    def attempt(_: int) -> str:
+        conn = connect()
+        try:
+            found = login(conn, "victim", "wrong-pass", NOW)
+            return found if isinstance(found, str) else "ok"
+        finally:
+            conn.close()
+
+    with ThreadPoolExecutor(max_workers=12) as pool:
+        outcomes = list(pool.map(attempt, range(30)))
+    assert outcomes.count("bad") == 5 and outcomes.count("locked") == 25
+
+
+# spec: QUEUE-37
+def test_a_right_password_gives_back_its_place_in_the_count(db: sqlite3.Connection) -> None:
+    create_user(db, "ayse", "password123", NOW)
+    for _ in range(4):
+        login(db, "ayse", "wrong-pass", NOW)
+    assert not isinstance(login(db, "ayse", "password123", NOW), str)  # the 5th attempt is right
+    assert login(db, "ayse", "wrong-pass", NOW) == "bad"  # so the next one still counts as the 5th
+
+
+# spec: QUEUE-41
+def test_failed_attempts_older_than_15_minutes_are_removed(db: sqlite3.Connection) -> None:
+    for name in ("a1", "b2", "c3"):
+        login(db, name, "whatever1", NOW)
+    login(db, "d4", "whatever1", NOW + timedelta(minutes=16))
+    left = [row[0] for row in db.execute("SELECT username_key FROM login_failures")]
+    assert left == ["d4"]
+
+
+# spec: QUEUE-41
+@pytest.mark.parametrize(
+    "path,body,secret",
+    [
+        ("/queues/auth/signup", {"username": "ok_name", "password": "short12"}, "short12"),
+        ("/queues/auth/signup", {"username": "ok_name", "password": "p" * 90}, "p" * 90),
+        ("/queues/auth/login", {"username": "ok_name", "password": "x" * 129}, "x" * 129),
+    ],
+)
+def test_a_refused_body_never_repeats_the_password(
+    client: TestClient, path: str, body: dict[str, str], secret: str
+) -> None:
+    done = client.post(path, json=body)
+    assert done.status_code == 422
+    assert secret not in done.text
+    assert {item["loc"][-1] for item in done.json()["detail"]} == {"password"}

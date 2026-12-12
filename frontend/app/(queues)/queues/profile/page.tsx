@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 import { signOut } from "../../../../components/queues/authCalls";
 import styles from "../../../../components/queues/account.module.css";
 import { Shell, useQueues } from "../../../../components/queues/Shell";
@@ -9,6 +10,7 @@ import { levelProgress } from "../../../../components/queues/words";
 
 function ProfileView() {
   const { t, me, setMe } = useQueues();
+  const [signOutFailed, setSignOutFailed] = useState(false);
   if (me.kind === "loading") return <p>{t.loadingPattern}</p>;
   if (me.kind === "out") {
     return (
@@ -19,6 +21,11 @@ function ProfileView() {
     );
   }
   const profile = me.profile;
+  async function leave() {
+    const done = await signOut();
+    if (done.kind === "ok") setMe({ kind: "out" });
+    else setSignOutFailed(true); // the session is still open: do not say otherwise
+  }
   const next = profile.next_level !== null && profile.points_to_next !== null
     ? t.nextLevel(profile.points_to_next, t.levelNames[profile.next_level])
     : t.topLevel;
@@ -54,7 +61,8 @@ function ProfileView() {
           </li>
         ))}
       </ul>
-      <button type="button" className={styles.secondary} onClick={() => void signOut().then(() => setMe({ kind: "out" }))}>
+      {signOutFailed && <p role="alert">{t.signOutFailed}</p>}
+      <button type="button" className={styles.secondary} onClick={() => void leave()}>
         {t.signOut}
       </button>
     </section>

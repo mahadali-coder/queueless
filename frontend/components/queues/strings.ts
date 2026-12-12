@@ -75,6 +75,7 @@ export type Strings = {
   badgesTitle: string;
   badges: Record<BadgeId, { name: string; how: string }>;
   notSignedIn: string;
+  signOutFailed: string;
   // the leaderboard, the insights, the pulse, the tips
   leaderboardTitle: string;
   thisWeek: string;
@@ -150,7 +151,7 @@ const en: Strings = {
   signInTitle: "Sign in",
   signUpTitle: "Create your account",
   signUpRules:
-    "Nickname: 3 to 20 letters, digits, _ or -. Password: at least 8 characters. We ask for no email and no real name: use a nickname, not your real name.",
+    "Nickname: 3 to 20 letters, digits, _ or -. Password: at least 8 characters. We ask for no email and no real name: use a nickname, not your real name. Your nickname is shown on the leaderboard.",
   haveAccount: "Have an account? Sign in",
   noAccount: "No account yet? Sign up",
   errorWrong: "Wrong nickname or password.",
@@ -180,6 +181,7 @@ const en: Strings = {
     reports_50: { name: "50 reports", how: "Send 50 reports" },
   },
   notSignedIn: "You are not signed in.",
+  signOutFailed: "Could not sign out. Try again.",
   leaderboardTitle: "Leaderboard",
   thisWeek: "This week",
   allTime: "All time",
@@ -256,7 +258,7 @@ const tr: Strings = {
   signInTitle: "Giriş yap",
   signUpTitle: "Hesabını oluştur",
   signUpRules:
-    "Takma ad: 3 ila 20 harf, rakam, _ veya -. Şifre: en az 8 karakter. E-posta ve gerçek ad istemiyoruz: gerçek adını değil, takma ad kullan.",
+    "Takma ad: 3 ila 20 harf, rakam, _ veya -. Şifre: en az 8 karakter. E-posta ve gerçek ad istemiyoruz: gerçek adını değil, takma ad kullan. Takma adın sıralamada herkese görünür.",
   haveAccount: "Hesabın var mı? Giriş yap",
   noAccount: "Hesabın yok mu? Kayıt ol",
   errorWrong: "Takma ad veya şifre yanlış.",
@@ -286,6 +288,7 @@ const tr: Strings = {
     reports_50: { name: "50 bildirim", how: "50 bildirim gönder" },
   },
   notSignedIn: "Giriş yapmadın.",
+  signOutFailed: "Çıkış yapılamadı. Tekrar dene.",
   leaderboardTitle: "Sıralama",
   thisWeek: "Bu hafta",
   allTime: "Tüm zamanlar",

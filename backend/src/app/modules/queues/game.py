@@ -21,6 +21,8 @@ from app.services.errors import stamp
 
 POINTS_REPORT, POINTS_SCOUT, POINTS_FIRST_OF_DAY = 10, 5, 5
 COOLDOWN = timedelta(minutes=5)  # one user, one place
+HOUR = timedelta(hours=1)
+HOURLY_CAP = 12  # reports of one user, over all places, in an hour
 TOP = 10
 LEVELS: tuple[tuple[LevelName, int], ...] = (
     ("newcomer", 0), ("helper", 50), ("regular", 150), ("hero", 400), ("legend", 1000),
@@ -103,7 +105,7 @@ def record_report(
 ) -> ReportResult | Limited | None:
     """Store a report and the user's contribution together. None for an unknown place; Limited when
     the user reported this place less than 5 minutes ago (nothing is stored then)."""
-    conn.execute("BEGIN")
+    conn.execute("BEGIN IMMEDIATE")  # the write lock now, so two reports at once take turns
     try:
         place = conn.execute(
             "SELECT category FROM locations WHERE id = ?", (location_id,)
@@ -120,6 +122,15 @@ def record_report(
             if wait > timedelta(0):
                 conn.execute("ROLLBACK")
                 return Limited(ceil(wait.total_seconds()))
+        lately = conn.execute(
+            "SELECT created_at FROM contributions WHERE user_id = ? AND created_at > ? "
+            "ORDER BY created_at",
+            (user.id, stamp(now - HOUR)),
+        ).fetchall()
+        if len(lately) >= HOURLY_CAP:
+            frees = datetime.fromisoformat(lately[-HOURLY_CAP]["created_at"]) + HOUR - now
+            conn.execute("ROLLBACK")
+            return Limited(ceil(frees.total_seconds()))
         reasons: list[Reason] = ["report"]
         scout = conn.execute(
             "SELECT COUNT(*) FROM reports WHERE location_id = ? AND created_at >= ?",

@@ -219,6 +219,7 @@ test("the signup form says the rules and asks for no real name or email", () => 
   expect(screen.getByText(/3 to 20 letters, digits, _ or -/)).toBeInTheDocument();
   expect(screen.getByText(/at least 8 characters/)).toBeInTheDocument();
   expect(screen.getByText(/not your real name/i)).toBeInTheDocument();
+  expect(screen.getByText(/shown on the leaderboard/i)).toBeInTheDocument();
   expect(screen.queryByLabelText(/e-?mail/i)).toBeNull();
   expect(screen.getByRole("link", { name: "Have an account? Sign in" })).toHaveAttribute("href", "/queues/login");
 });
@@ -286,6 +287,16 @@ test("sign out ends the session and the profile asks to sign in", async () => {
   await waitFor(() => expect(calls).toContain("POST /api/queues/auth/logout"));
   expect((await screen.findAllByRole("link", { name: "Sign in" })).length).toBeGreaterThan(0);
   expect(screen.queryByRole("heading", { name: "ayse_k" })).toBeNull();
+});
+
+// spec: QUEUE-54
+test("when signing out fails the page says so and stays signed in", async () => {
+  state.me = profile();
+  server((call) => (call.includes("/auth/logout") ? json({ detail: "x" }, 500) : json({})));
+  render(<ProfilePage />);
+  fireEvent.click(await screen.findByRole("button", { name: "Sign out" }));
+  expect(await screen.findByRole("alert")).toHaveTextContent("Could not sign out. Try again.");
+  expect(screen.getByRole("heading", { name: "ayse_k" })).toBeInTheDocument();
 });
 
 // spec: QUEUE-54
