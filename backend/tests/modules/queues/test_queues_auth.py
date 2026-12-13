@@ -15,6 +15,7 @@ from app.modules.queues.accounts import (
 
 NOW = datetime(2026, 12, 11, 12, 0, tzinfo=UTC)
 GOOD = {"username": "Ayse_k", "password": "password123"}
+LOGOUT = {"x-queueless": "1"}
 
 
 def signup(client: TestClient, **change: str) -> int:
@@ -94,7 +95,7 @@ def test_login_works_and_a_wrong_password_and_an_unknown_name_look_the_same(
     client: TestClient,
 ) -> None:
     signup(client)
-    client.post("/queues/auth/logout")
+    client.post("/queues/auth/logout", headers=LOGOUT)
     assert client.post("/queues/auth/login", json=GOOD).status_code == 200
     wrong = client.post("/queues/auth/login", json={**GOOD, "password": "nope-nope"})
     nobody = {"username": "nobody", "password": "nope-nope"}
@@ -130,7 +131,7 @@ def test_an_unknown_name_is_locked_the_same_way(db: sqlite3.Connection) -> None:
 # spec: QUEUE-37
 def test_the_route_answers_429_when_locked(client: TestClient) -> None:
     signup(client)
-    client.post("/queues/auth/logout")
+    client.post("/queues/auth/logout", headers=LOGOUT)
     for _ in range(5):
         client.post("/queues/auth/login", json={**GOOD, "password": "wrong-pass"})
     assert client.post("/queues/auth/login", json=GOOD).status_code == 429
@@ -143,9 +144,9 @@ def test_me_needs_a_session_and_logout_ends_it(client: TestClient) -> None:
     me = client.get("/queues/auth/me").json()
     assert set(me) == {
         "username", "points", "level", "next_level", "points_to_next", "streak", "reports",
-        "badges",
+        "badges", "today_places", "daily_goal",
     }
-    done = client.post("/queues/auth/logout")
+    done = client.post("/queues/auth/logout", headers=LOGOUT)
     assert done.status_code == 204
     assert "max-age=0" in done.headers["set-cookie"].lower()
     assert client.get("/queues/auth/me").status_code == 401
@@ -153,7 +154,7 @@ def test_me_needs_a_session_and_logout_ends_it(client: TestClient) -> None:
 
 # spec: QUEUE-38
 def test_logout_without_a_session_is_still_204(client: TestClient) -> None:
-    assert client.post("/queues/auth/logout").status_code == 204
+    assert client.post("/queues/auth/logout", headers=LOGOUT).status_code == 204
 
 
 # spec: QUEUE-36
@@ -248,3 +249,32 @@ def test_a_refused_body_never_repeats_the_password(
     assert done.status_code == 422
     assert secret not in done.text
     assert {item["loc"][-1] for item in done.json()["detail"]} == {"password"}
+
+
+# spec: QUEUE-38
+def test_logout_needs_the_header_a_page_of_another_site_cannot_send(client: TestClient) -> None:
+    signup(client)
+    assert client.post("/queues/auth/logout").status_code == 403
+    assert client.post("/queues/auth/logout", headers={"x-queueless": "0"}).status_code == 403
+    assert client.get("/queues/auth/me").status_code == 200  # the session stays
+    assert client.post("/queues/auth/logout", headers=LOGOUT).status_code == 204
+    assert client.get("/queues/auth/me").status_code == 401
+
+
+# spec: QUEUE-64
+def test_history_needs_a_session(client: TestClient) -> None:
+    assert client.get("/queues/auth/history").status_code == 401
+
+
+# spec: QUEUE-64
+def test_history_lists_the_last_contributions_newest_first_and_never_the_level(
+    client: TestClient,
+) -> None:
+    signup(client)
+    for place in (1, 6, 9):
+        sent = client.post(f"/queues/locations/{place}/reports", json={"level": 4})
+        assert sent.status_code == 201
+    found = client.get("/queues/auth/history").json()
+    assert [item["location_id"] for item in found] == [9, 6, 1]
+    assert set(found[0]) == {"location_id", "name", "category", "points", "created_at"}
+    assert found[0]["name"] == "Library" and found[0]["category"] == "study"

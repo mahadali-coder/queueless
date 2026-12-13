@@ -15,18 +15,21 @@ QueueLess shows Özyeğin University students how busy campus places are right n
 - Notes where they matter (the dining hall's lunch rush, the post office's Thursday hours) and "More info" links to the official pages.
 - A star to watch a place; a watched place is listed first and the page says when it turns quiet.
 - Share a place's status (the phone's share sheet, or copy the text).
-- The page refreshes itself every 30 seconds.
+- Search the places (case and accents do not matter: `cafe` finds `café`) and put the least busy first.
+- A page for each place with a link to share (`/queues/place/<id>`): its card, its typical day open, its shuttle time.
+- The page refreshes itself every 30 seconds, and a Refresh button shows when it was last updated.
 
 **Accounts and points**
 - Sign up with a nickname and a password: no email and no real name. Passwords are kept as salted scrypt hashes; the session is an HttpOnly cookie; a name is locked for 15 minutes after 5 wrong passwords.
 - Reporting needs an account. One user can report one place once in 5 minutes.
-- Points: 10 for a report, +5 for being first at a quiet place (scout), +5 for your first report of the day. Levels: Newcomer, Helper (50), Regular (150), Queue Hero (400), Legend (1000).
-- A streak of days in a row, eight badges (first report, scout, early bird, lunch rush, explorer, 3-day and 7-day streak, 50 reports) and a profile page.
+- Points: 10 for a report, +5 for being first at a quiet place (scout), +5 for your first report of the day, +10 for reporting 3 different places in one day (daily goal). At most 12 reports an hour. Levels: Newcomer, Helper (50), Regular (150), Queue Hero (400), Legend (1000).
+- A streak of days in a row, eight badges (first report, scout, early bird, lunch rush, explorer, 3-day and 7-day streak, 50 reports) and a profile page with the daily goal and your last 10 reports.
 - A leaderboard, for this week and for all time.
 
 **Insights and more**
 - An insights page: for each category, the busiest and the quietest hour of the day, with a chart.
-- Pages: Places `/queues`, Insights `/queues/insights`, Leaderboard `/queues/leaderboard`, Profile `/queues/profile`, Sign in `/queues/login`, Sign up `/queues/signup`, and the backend's status at `/status`. `/` goes to the places.
+- Pages: Places `/queues`, a place `/queues/place/<id>`, About `/queues/about`, Insights `/queues/insights`, Leaderboard `/queues/leaderboard`, Profile `/queues/profile`, Sign in `/queues/login`, Sign up `/queues/signup`, and the backend's status at `/status`. `/` goes to the places.
+- An About page that explains the points and the privacy; a skip link and clear focus outlines for keyboards.
 - It can be added to a phone's home screen.
 - Privacy: a report holds only the place, the level and the time; the points are kept apart and never record the level. No log line holds a nickname or a password.
 
@@ -45,7 +48,7 @@ An empty app shows nothing, so fill it with simulated reports (a week of them, a
 
     PYTHONPATH=backend/src DATABASE_PATH=data/app.db uv run --project backend python -m app.modules.queues.demo --seed 4
 
-Add `--live` to keep adding a report every 5 seconds, so the page keeps moving. The shapes of the days are made up. To remove everything, stop the app, delete `data/app.db`, and start it again.
+Only the last 30 minutes count, so simulated reports fade: add `--live` to keep adding a report every 5 seconds, so the page keeps moving. The shapes of the days are made up. To remove everything, stop the app, delete `data/app.db`, and start it again.
 
 ## Work on it
 

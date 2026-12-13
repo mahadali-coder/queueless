@@ -51,7 +51,7 @@ class NextShuttle(BaseModel):
     minutes: int | None  # whole minutes to it
 
 
-Reason = Literal["report", "scout", "first_of_day"]
+Reason = Literal["report", "scout", "first_of_day", "daily_goal"]
 LevelName = Literal["newcomer", "helper", "regular", "hero", "legend"]
 BadgeId = Literal[
     "first_report", "scout", "early_bird", "lunch_rush", "explorer", "streak_3", "streak_7",
@@ -89,6 +89,8 @@ class Profile(BaseModel):
     streak: int
     reports: int
     badges: list[Badge]
+    today_places: int  # the different places reported today (Istanbul)
+    daily_goal: int  # how many different places earn the daily bonus
 
 
 class Earned(BaseModel):
@@ -114,3 +116,13 @@ class CategoryInsight(BaseModel):
     hours: list[PatternHour]
     busiest_hour: int | None
     quietest_hour: int | None
+
+
+class HistoryItem(BaseModel):
+    """One contribution of a user. It never holds the level that was reported."""
+
+    location_id: int
+    name: str
+    category: Category
+    points: int
+    created_at: str

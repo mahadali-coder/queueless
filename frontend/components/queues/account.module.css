@@ -242,3 +242,83 @@
   font: inherit;
   cursor: pointer;
 }
+
+/* The last reports, the about page, focus */
+.history {
+  padding: 0;
+  margin: 0 0 1rem;
+  list-style: none;
+}
+
+.history li {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.5rem 0.8rem;
+  margin-bottom: 0.4rem;
+  border: 1px solid #d5dae1;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.history li span:first-child {
+  flex: 1;
+  font-weight: 600;
+}
+
+.history li span:nth-child(2) {
+  color: #2f7a4a;
+  font-weight: 700;
+}
+
+.history li span:last-child {
+  color: #4a5361;
+  font-size: 0.85rem;
+}
+
+.about h1 {
+  margin-top: 0.4rem;
+}
+
+.about section {
+  margin: 1.1rem 0;
+}
+
+.about h2 {
+  margin: 0.2rem 0 0.4rem;
+  font-size: 1.15rem;
+}
+
+.about ul {
+  padding-left: 1.2rem;
+  margin: 0.3rem 0;
+}
+
+.about li {
+  margin: 0.35rem 0;
+}
+
+.about .aboutLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.2rem;
+  padding: 0;
+  list-style: none;
+}
+
+.aboutLinks a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: #1a5fa8;
+}
+
+.form input:focus-visible,
+.primary:focus-visible,
+.secondary:focus-visible,
+.filter button:focus-visible,
+.aboutLinks a:focus-visible,
+.profile a:focus-visible {
+  outline: 3px solid #1a5fa8;
+  outline-offset: 2px;
+}

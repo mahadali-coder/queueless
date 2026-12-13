@@ -2,6 +2,7 @@ import type { BadgeId, CategoryChoice, LevelName, Reason, Trend } from "./types"
 
 export type Lang = "en" | "tr";
 type Four = readonly [string, string, string, string];
+type About = { title: string; intro: string; sections: { heading: string; items: string[] }[] };
 
 // Every fixed text of the page, in both languages. Names, buildings and notes of places are data.
 export type Strings = {
@@ -94,6 +95,24 @@ export type Strings = {
   share: string;
   copied: string;
   shareText: (name: string, status: string) => string;
+  // search, sort, refresh, the page of a place, the about page, the profile
+  search: string;
+  noMatch: string;
+  sortLabel: string;
+  sortDefault: string;
+  sortLeastBusy: string;
+  refresh: string;
+  updatedAt: (time: string) => string;
+  skip: string;
+  placeNotFound: string;
+  backToPlaces: string;
+  footerAbout: string;
+  dailyGoal: (done: number, goal: number) => string;
+  recentReports: string;
+  noHistory: string;
+  hoursAgo: (hours: number) => string;
+  daysAgo: (days: number) => string;
+  about: About;
 };
 
 const hh = (hour: number) => String(hour).padStart(2, "0");
@@ -162,7 +181,7 @@ const en: Strings = {
   signInToReport: "Sign in to report",
   waitToReport: (seconds) => `Please wait ${seconds} s before reporting this place again.`,
   earnedLine: (points, reasons) =>
-    `+${points} points: ${reasons.map((r) => ({ report: "report", scout: "scout bonus", first_of_day: "first of the day" })[r]).join(", ")}`,
+    `+${points} points: ${reasons.map((r) => ({ report: "report", scout: "scout bonus", first_of_day: "first of the day", daily_goal: "daily goal" })[r]).join(", ")}`,
   levelNames: { newcomer: "Newcomer", helper: "Helper", regular: "Regular", hero: "Queue Hero", legend: "Legend" },
   pointsLabel: (points) => `${points} points`,
   nextLevel: (points, name) => `${points} points to ${name}`,
@@ -203,6 +222,73 @@ const en: Strings = {
   share: "Share",
   copied: "Copied",
   shareText: (name, status) => `${name}: ${status} now, on QueueLess`,
+  search: "Search places",
+  noMatch: "No place matches",
+  sortLabel: "Sort",
+  sortDefault: "Default",
+  sortLeastBusy: "Least busy first",
+  refresh: "Refresh",
+  updatedAt: (time) => `Updated ${time}`,
+  skip: "Skip to content",
+  placeNotFound: "Place not found",
+  backToPlaces: "← Back to places",
+  footerAbout: "About",
+  dailyGoal: (done, goal) => `Today: ${done} of ${goal} places`,
+  recentReports: "Recent reports",
+  noHistory: "No reports yet.",
+  hoursAgo: (hours) => `${hours} h ago`,
+  daysAgo: (days) => `${days} d ago`,
+  about: {
+    title: "About QueueLess",
+    intro:
+      "QueueLess helps Özyeğin University students see how busy campus places are right now, so they can pick the least busy place and skip the wait. It is a student project, and the reports come from students like you.",
+    sections: [
+      {
+        heading: "How to use it",
+        items: [
+          "Open Places and look at the colour of a card: green is quiet, red is busy.",
+          "Tap the level you see on a card to report it. You need an account to report.",
+          "Use Least busy now at the top to find the best place right away.",
+          "Star a place to watch it: the page tells you when it turns quiet.",
+        ],
+      },
+      {
+        heading: "Points and levels",
+        items: [
+          "A report earns 10 points.",
+          "+5 when you are the first to report a quiet place (scout bonus).",
+          "+5 for your first report of the day.",
+          "+10 when you report 3 different places in one day (daily goal).",
+          "Levels: Newcomer from 0, Helper from 50, Regular from 150, Queue Hero from 400, Legend from 1000 points.",
+          "You can report each place once every 5 minutes, and up to 12 times an hour.",
+        ],
+      },
+      {
+        heading: "Badges",
+        items: [
+          "First report, Scout, Early bird, Lunch rush, Explorer, 3-day streak, 7-day streak and 50 reports. Your profile shows how to earn each one.",
+        ],
+      },
+      {
+        heading: "Privacy",
+        items: [
+          "You sign up with a nickname and a password. We never ask for an email or your real name.",
+          "A report keeps only the place, the level and the time. It does not keep who sent it.",
+          "Your points, streak and badges are kept apart from the reports and never record the level you reported.",
+          "Your nickname is shown on the leaderboard. Do not use your real name.",
+          "Your language, your watched places and your session stay in your browser.",
+        ],
+      },
+      {
+        heading: "Where the information comes from",
+        items: [
+          "The places and their notes come from the university's own pages.",
+          "Shuttle times are read live from the university's shuttle site.",
+          "How busy a place is comes only from the reports of the last 30 minutes. Reports can be wrong.",
+        ],
+      },
+    ],
+  },
 };
 
 const tr: Strings = {
@@ -269,7 +355,7 @@ const tr: Strings = {
   signInToReport: "Bildirmek için giriş yap",
   waitToReport: (seconds) => `Bu yeri tekrar bildirmeden önce ${seconds} sn bekle.`,
   earnedLine: (points, reasons) =>
-    `+${points} puan: ${reasons.map((r) => ({ report: "bildirim", scout: "keşif bonusu", first_of_day: "günün ilki" })[r]).join(", ")}`,
+    `+${points} puan: ${reasons.map((r) => ({ report: "bildirim", scout: "keşif bonusu", first_of_day: "günün ilki", daily_goal: "günlük hedef" })[r]).join(", ")}`,
   levelNames: { newcomer: "Yeni", helper: "Yardımcı", regular: "Düzenli", hero: "Sıra Kahramanı", legend: "Efsane" },
   pointsLabel: (points) => `${points} puan`,
   nextLevel: (points, name) => `${name} için ${points} puan`,
@@ -310,6 +396,73 @@ const tr: Strings = {
   share: "Paylaş",
   copied: "Kopyalandı",
   shareText: (name, status) => `${name}: şu an ${status}, QueueLess'te`,
+  search: "Yer ara",
+  noMatch: "Eşleşen yer yok",
+  sortLabel: "Sırala",
+  sortDefault: "Varsayılan",
+  sortLeastBusy: "Önce en sakin",
+  refresh: "Yenile",
+  updatedAt: (time) => `Güncellendi ${time}`,
+  skip: "İçeriğe geç",
+  placeNotFound: "Yer bulunamadı",
+  backToPlaces: "← Yerlere dön",
+  footerAbout: "Hakkında",
+  dailyGoal: (done, goal) => `Bugün: ${goal} yerin ${done} tanesi`,
+  recentReports: "Son bildirimler",
+  noHistory: "Henüz bildirim yok.",
+  hoursAgo: (hours) => `${hours} sa önce`,
+  daysAgo: (days) => `${days} g önce`,
+  about: {
+    title: "QueueLess hakkında",
+    intro:
+      "QueueLess, Özyeğin Üniversitesi öğrencilerinin kampüsteki yerlerin şu an ne kadar kalabalık olduğunu görmesine yardım eder; böylece en sakin yeri seçip beklemeden geçersin. Bir öğrenci projesidir ve bildirimler senin gibi öğrencilerden gelir.",
+    sections: [
+      {
+        heading: "Nasıl kullanılır",
+        items: [
+          "Yerler sayfasını aç ve kartın rengine bak: yeşil sakin, kırmızı kalabalık.",
+          "Gördüğün seviyeye dokunarak bildir. Bildirmek için hesabın olmalı.",
+          "En iyi yeri hemen bulmak için üstteki Şu an en az kalabalık kartını kullan.",
+          "Bir yeri yıldızlayıp takip et: sakinleşince sayfa sana söyler.",
+        ],
+      },
+      {
+        heading: "Puanlar ve seviyeler",
+        items: [
+          "Her bildirim 10 puan kazandırır.",
+          "Sakin bir yeri ilk bildiren sen olursan +5 (keşif bonusu).",
+          "Günün ilk bildirimi için +5.",
+          "Bir günde 3 farklı yeri bildirirsen +10 (günlük hedef).",
+          "Seviyeler: Yeni 0'dan, Yardımcı 50'den, Düzenli 150'den, Sıra Kahramanı 400'den, Efsane 1000 puandan başlar.",
+          "Her yeri 5 dakikada bir, saatte en çok 12 kez bildirebilirsin.",
+        ],
+      },
+      {
+        heading: "Rozetler",
+        items: [
+          "İlk bildirim, Keşifçi, Erkenci, Öğle kalabalığı, Kâşif, 3 günlük seri, 7 günlük seri ve 50 bildirim. Profilin her rozetin nasıl kazanıldığını gösterir.",
+        ],
+      },
+      {
+        heading: "Gizlilik",
+        items: [
+          "Takma ad ve şifreyle kayıt olursun. E-posta ya da gerçek adını asla istemeyiz.",
+          "Bir bildirim yalnızca yeri, seviyeyi ve zamanı saklar. Kimin gönderdiğini saklamaz.",
+          "Puanların, serin ve rozetlerin bildirimlerden ayrı tutulur ve bildirdiğin seviyeyi asla kaydetmez.",
+          "Takma adın sıralamada görünür. Gerçek adını kullanma.",
+          "Dilin, takip ettiğin yerler ve oturumun tarayıcında kalır.",
+        ],
+      },
+      {
+        heading: "Bilgiler nereden geliyor",
+        items: [
+          "Yerler ve notları üniversitenin kendi sayfalarından gelir.",
+          "Servis saatleri üniversitenin servis sitesinden canlı okunur.",
+          "Bir yerin ne kadar kalabalık olduğu yalnızca son 30 dakikanın bildirimlerinden gelir. Bildirimler yanlış olabilir.",
+        ],
+      },
+    ],
+  },
 };
 
 export const STRINGS: Record<Lang, Strings> = { en, tr };

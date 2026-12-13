@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Meter } from "./Meter";
 import { PatternChart } from "./PatternChart";
 import type { PatternView } from "./fetchPattern";
@@ -37,7 +38,9 @@ export function LocationCard({
       data-level={String(location.level ?? 0)}
     >
       <div className={styles.cardHead}>
-        <h3>{location.name}</h3>
+        <h3>
+          <Link href={`/queues/place/${location.id}`}>{location.name}</Link>
+        </h3>
         <button
           type="button"
           className={styles.star}

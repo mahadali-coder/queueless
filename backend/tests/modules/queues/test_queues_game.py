@@ -6,6 +6,7 @@ import pytest
 from app.modules.queues.accounts import User, create_user
 from app.modules.queues.game import (
     Limited,
+    history,
     leaderboard,
     level_for,
     longest_streak,
@@ -391,3 +392,55 @@ def test_the_hourly_limit_is_for_one_user(db: sqlite3.Connection) -> None:
     for place in range(1, 13):
         report(db, first, place, minutes=place - 1)
     assert isinstance(report(db, second, 13, minutes=12), ReportResult)
+
+
+# spec: QUEUE-63
+def test_the_third_different_place_of_the_day_earns_the_daily_goal(db: sqlite3.Connection) -> None:
+    user = member(db)
+    assert earned(report(db, user, 1)) == (20, ["report", "scout", "first_of_day"])
+    assert earned(report(db, user, 2, minutes=1)) == (15, ["report", "scout"])
+    assert earned(report(db, user, 3, minutes=2)) == (25, ["report", "scout", "daily_goal"])
+    assert earned(report(db, user, 4, minutes=3)) == (15, ["report", "scout"])  # once a day
+
+
+# spec: QUEUE-63
+def test_a_repeated_place_does_not_count_towards_the_daily_goal(db: sqlite3.Connection) -> None:
+    user = member(db)
+    report(db, user, 1)
+    report(db, user, 2, minutes=1)
+    assert "daily_goal" not in earned(report(db, user, 1, minutes=6))[1]  # place 1 again
+    assert earned(report(db, user, 3, minutes=7))[1].count("daily_goal") == 1
+
+
+# spec: QUEUE-63
+def test_the_daily_goal_starts_again_the_next_istanbul_day(db: sqlite3.Connection) -> None:
+    user = member(db)
+    for place, minutes in ((1, 0), (2, 1), (3, 2)):
+        report(db, user, place, minutes=minutes)
+    next_day = NOW + timedelta(hours=10)  # 01:00 the next day in Istanbul
+    for place in (1, 2):
+        assert "daily_goal" not in earned(record_report(db, user, place, 2, next_day))[1]
+    assert "daily_goal" in earned(record_report(db, user, 3, 2, next_day + timedelta(minutes=1)))[1]
+
+
+# spec: QUEUE-63
+def test_the_profile_counts_the_different_places_of_today(db: sqlite3.Connection) -> None:
+    user = member(db)
+    assert (profile(db, user, NOW).today_places, profile(db, user, NOW).daily_goal) == (0, 3)
+    contribute(db, user, NOW, location=1)
+    contribute(db, user, NOW - timedelta(minutes=10), location=1)
+    contribute(db, user, NOW - timedelta(minutes=20), location=2)
+    contribute(db, user, NOW - timedelta(days=1), location=3)  # yesterday
+    assert profile(db, user, NOW).today_places == 2
+
+
+# spec: QUEUE-64
+def test_the_history_is_the_last_10_newest_first(db: sqlite3.Connection) -> None:
+    user, other = member(db), member(db, "can")
+    for index in range(12):
+        contribute(db, user, NOW - timedelta(minutes=index), location=index + 1, points=index + 1)
+    contribute(db, other, NOW, location=1)  # someone else's
+    found = history(db, user)
+    assert [item.location_id for item in found] == list(range(1, 11))
+    assert found[0].points == 1 and found[0].name == "Main dining hall"
+    assert found[0].created_at == NOW.isoformat(timespec="seconds")

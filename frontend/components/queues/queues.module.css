@@ -349,3 +349,54 @@
 .prompt a {
   margin-left: 0.5rem;
 }
+
+/* Search, order, refresh */
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.6rem 0 0.3rem;
+}
+
+.tools input,
+.tools select {
+  min-height: 44px;
+  padding: 0.5rem 0.8rem;
+  border: 1px solid #3a4f63;
+  border-radius: 8px;
+  background: #fff;
+  color: #1d2733;
+  font: inherit;
+}
+
+.tools input {
+  flex: 1 1 12rem;
+}
+
+.updated {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0.2rem 0 0.6rem;
+  color: #4a5361;
+  font-size: 0.85rem;
+}
+
+.card h3 a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.card h3 a:hover {
+  text-decoration: underline;
+}
+
+.card button:focus-visible,
+.card a:focus-visible,
+.filter button:focus-visible,
+.link:focus-visible,
+.tools input:focus-visible,
+.tools select:focus-visible {
+  outline: 3px solid #1a5fa8;
+  outline-offset: 2px;
+}

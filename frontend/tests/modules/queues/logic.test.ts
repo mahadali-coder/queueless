@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { STRINGS } from "../../../components/queues/strings";
-import { istanbulHour, levelProgress, pulseOf, tipFor } from "../../../components/queues/words";
+import { istanbulClock, istanbulHour, levelProgress, matchesQuery, pulseOf, sortPlaces, timeAgo, tipFor } from "../../../components/queues/words";
 import { profile } from "./stub";
 import { sample } from "./sample";
 
@@ -61,4 +61,66 @@ test("with no level anywhere the pulse has none", () => {
 test("the hour in Istanbul is 3 hours ahead of UTC", () => {
   expect(istanbulHour(new Date("2026-12-11T12:00:00Z"))).toBe(15);
   expect(istanbulHour(new Date("2026-12-11T22:30:00Z"))).toBe(1);
+});
+
+
+// spec: QUEUE-65
+test.each([
+  ["cafe", "Student Center café", true], ["CAFE", "Student Center café", true],
+  ["sok", "Şok Market", true], ["şok", "Şok Market", true], ["istanbul", "İstanbul", true],
+  ["dorm 6", "Dorm 6 mini market", true], ["pizza", "Dorm 4-5 food outlets", false], ["", "Anything", true],
+  ["  library ", "Library", true],
+])("the search %j finds %j: %s", (query, name, found) => {
+  expect(matchesQuery(sample({ name, building: null, note: null }), query)).toBe(found);
+});
+
+// spec: QUEUE-65
+test("the search looks in the building and the note too", () => {
+  const place = sample({ name: "Main dining hall", building: "Student Center, floor -3", note: "Pizza Hot Slice, Kumpir House" });
+  expect(matchesQuery(place, "floor -3")).toBe(true);
+  expect(matchesQuery(place, "kumpir")).toBe(true);
+  expect(matchesQuery(place, "sushi")).toBe(false);
+});
+
+const trio = [sample({ id: 1, level: 3 }), sample({ id: 2, level: null }), sample({ id: 3, level: 1 }), sample({ id: 4, level: 3 })];
+
+// spec: QUEUE-65
+test("the default order is kept, and least busy first puts places without a level last", () => {
+  expect(sortPlaces(trio, "default", []).map((p) => p.id)).toEqual([1, 2, 3, 4]);
+  expect(sortPlaces(trio, "least_busy", []).map((p) => p.id)).toEqual([3, 1, 4, 2]);
+});
+
+// spec: QUEUE-65
+test("watched places stay first in both orders, and the list is not changed", () => {
+  const before = trio.map((p) => p.id);
+  expect(sortPlaces(trio, "least_busy", [4]).map((p) => p.id)).toEqual([4, 3, 1, 2]);
+  expect(sortPlaces(trio, "default", [3, 2]).map((p) => p.id)).toEqual([2, 3, 1, 4]);
+  expect(trio.map((p) => p.id)).toEqual(before);
+});
+
+const at = new Date("2026-12-11T12:00:00Z");
+const back = (seconds: number) => new Date(at.getTime() - seconds * 1000).toISOString();
+
+// spec: QUEUE-68
+test.each([[10, "just now"], [90, "1 min ago"], [3540, "59 min ago"], [3600, "1 h ago"], [7300, "2 h ago"], [86400, "1 d ago"], [-30, "just now"]])(
+  "%i seconds ago reads %s",
+  (seconds, words) => expect(timeAgo(back(seconds), at, STRINGS.en)).toBe(words),
+);
+
+// spec: QUEUE-68
+test("a time that cannot be read is just now, and the words come in Turkish", () => {
+  expect(timeAgo("not a time", at, STRINGS.en)).toBe("just now");
+  expect(timeAgo(back(7300), at, STRINGS.tr)).toBe("2 sa önce");
+});
+
+// spec: QUEUE-69
+test("the clock of the last answer is Istanbul time", () => {
+  expect(istanbulClock(new Date("2026-12-11T12:05:00Z"))).toBe("15:05");
+  expect(istanbulClock(new Date("2026-12-11T22:30:00Z"))).toBe("01:30");
+});
+
+// spec: QUEUE-68
+test("the earned line names the daily goal", () => {
+  expect(STRINGS.en.earnedLine(30, ["report", "scout", "daily_goal"])).toBe("+30 points: report, scout bonus, daily goal");
+  expect(STRINGS.tr.earnedLine(30, ["report", "daily_goal"])).toBe("+30 puan: bildirim, günlük hedef");
 });

@@ -37,14 +37,14 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
   return (
     <form className={styles.form} onSubmit={(event) => void submit(event)}>
       <h1>{mode === "login" ? t.signInTitle : t.signUpTitle}</h1>
-      {mode === "signup" && <p className={styles.meta}>{t.signUpRules}</p>}
+      {mode === "signup" && <p id="auth-rules" className={styles.meta}>{t.signUpRules}</p>}
       <label>
         {t.nickname}
-        <input value={nickname} onChange={(event) => setNickname(event.target.value)} autoComplete="username" autoCapitalize="none" spellCheck={false} />
+        <input value={nickname} onChange={(event) => setNickname(event.target.value)} maxLength={20} aria-describedby={mode === "signup" ? "auth-rules" : undefined} autoComplete="username" autoCapitalize="none" spellCheck={false} />
       </label>
       <label>
         {t.password}
-        <input type="password" value={password} onChange={(event) => setPassword(event.target.value)} autoComplete={mode === "login" ? "current-password" : "new-password"} />
+        <input type="password" value={password} onChange={(event) => setPassword(event.target.value)} maxLength={72} aria-describedby={mode === "signup" ? "auth-rules" : undefined} autoComplete={mode === "login" ? "current-password" : "new-password"} />
       </label>
       {problem !== null && <p role="alert">{problem}</p>}
       <button type="submit" disabled={busy} className={styles.primary}>

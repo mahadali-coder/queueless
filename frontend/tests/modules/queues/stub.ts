@@ -19,7 +19,7 @@ export const BADGES = [
 export function profile(change: Partial<Profile> = {}): Profile {
   return {
     username: "ayse_k", points: 55, level: "helper", next_level: "regular", points_to_next: 95,
-    streak: 3, reports: 7,
+    streak: 3, reports: 7, today_places: 2, daily_goal: 3,
     badges: BADGES.map((id, index) => ({ id, earned: index < 2 })),
     ...change,
   };
@@ -49,3 +49,9 @@ export function server(answer: (call: string, init?: RequestInit) => Response | 
   });
   return calls;
 }
+
+export const history = (count = 3) =>
+  Array.from({ length: count }, (_, index) => ({
+    location_id: index + 1, name: ["Main dining hall", "Library", "Şok Market"][index % 3] ?? "x",
+    category: "dining", points: 15, created_at: new Date(Date.now() - (index + 1) * 600000 - 30000).toISOString(),
+  }));

@@ -144,7 +144,8 @@
               "enum": [
                 "report",
                 "scout",
-                "first_of_day"
+                "first_of_day",
+                "daily_goal"
               ],
               "type": "string"
             },
@@ -293,6 +294,48 @@
           "message"
         ],
         "title": "HelloResponse",
+        "type": "object"
+      },
+      "HistoryItem": {
+        "description": "One contribution of a user. It never holds the level that was reported.",
+        "properties": {
+          "category": {
+            "enum": [
+              "dining",
+              "markets",
+              "study",
+              "sports",
+              "services",
+              "shuttle"
+            ],
+            "title": "Category",
+            "type": "string"
+          },
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "location_id": {
+            "title": "Location Id",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "points": {
+            "title": "Points",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "location_id",
+          "name",
+          "category",
+          "points",
+          "created_at"
+        ],
+        "title": "HistoryItem",
         "type": "object"
       },
       "LeaderboardEntry": {
@@ -614,6 +657,10 @@
             "title": "Badges",
             "type": "array"
           },
+          "daily_goal": {
+            "title": "Daily Goal",
+            "type": "integer"
+          },
           "level": {
             "enum": [
               "newcomer",
@@ -666,6 +713,10 @@
             "title": "Streak",
             "type": "integer"
           },
+          "today_places": {
+            "title": "Today Places",
+            "type": "integer"
+          },
           "username": {
             "title": "Username",
             "type": "string"
@@ -679,7 +730,9 @@
           "points_to_next",
           "streak",
           "reports",
-          "badges"
+          "badges",
+          "today_places",
+          "daily_goal"
         ],
         "title": "Profile",
         "type": "object"
@@ -1007,6 +1060,28 @@
           }
         },
         "summary": "Read Feedback"
+      }
+    },
+    "/queues/auth/history": {
+      "get": {
+        "operationId": "history_queues_auth_history_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/HistoryItem"
+                  },
+                  "title": "Response History Queues Auth History Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "History"
       }
     },
     "/queues/auth/login": {

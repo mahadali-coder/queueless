@@ -40,7 +40,8 @@ export async function signIn(username: string, password: string, get: Fetch = re
 
 export async function signOut(get: Fetch = real, timeoutMs = 5000): Promise<{ kind: "ok" } | { kind: "error" }> {
   const found = await callApi(get, timeoutMs, async (api, signal) => {
-    const { response } = await api.POST("/queues/auth/logout", { signal });
+    // The header is one only our own pages can send: another site cannot sign a person out.
+    const { response } = await api.POST("/queues/auth/logout", { headers: { "X-QueueLess": "1" }, signal });
     return response.ok;
   });
   return found === true ? { kind: "ok" } : { kind: "error" };

@@ -120,3 +120,35 @@
   min-height: 44px;
   color: #1a5fa8;
 }
+
+/* Keyboard: a link past the header, and a clear outline where the focus is */
+.skip {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 10;
+  padding: 0.8rem 1.1rem;
+  border-radius: 0 0 10px 10px;
+  background: #f0b429;
+  color: #1f3a5f;
+  font-weight: 700;
+}
+
+.skip:focus {
+  left: 0.5rem;
+}
+
+.nav a:focus-visible,
+.logo:focus-visible,
+.lang:focus-visible,
+.brand a:focus-visible {
+  outline: 3px solid #f0b429;
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.footerLinks a:focus-visible {
+  outline: 3px solid #1a5fa8;
+  outline-offset: 2px;
+  border-radius: 4px;
+}

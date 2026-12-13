@@ -100,3 +100,39 @@ export type { CategoryChoice };
 export function istanbulHour(now: Date): number {
   return (now.getUTCHours() + 3) % 24;
 }
+
+// Letters of any case and accent compare equal: cafe finds café, sok finds Şok, istanbul finds İstanbul.
+const fold = (text: string) =>
+  text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ı/g, "i");
+
+// Whether the text is in the name, the building or the note of a place. Nothing typed matches all.
+export function matchesQuery(place: Pick<LocationStatus, "name" | "building" | "note">, query: string): boolean {
+  const needle = fold(query.trim());
+  if (needle === "") return true;
+  return fold([place.name, place.building ?? "", place.note ?? ""].join(" ")).includes(needle);
+}
+
+export type PlaceSort = "default" | "least_busy";
+
+// Watched places first; then, when asked, the least busy first (no level last). The order is stable.
+export function sortPlaces(list: LocationStatus[], sort: PlaceSort, watched: number[]): LocationStatus[] {
+  const rank = (place: LocationStatus) => (sort === "least_busy" ? (place.level ?? 99) : 0);
+  return [...list].sort(
+    (a, b) => Number(watched.includes(b.id)) - Number(watched.includes(a.id)) || rank(a) - rank(b),
+  );
+}
+
+// "just now", "5 min ago", "2 h ago", "1 d ago"; a time in the future or unreadable is just now.
+export function timeAgo(iso: string, now: Date, t: Strings = STRINGS.en): string {
+  const minutes = Math.floor((now.getTime() - new Date(iso).getTime()) / 60000);
+  if (!Number.isFinite(minutes) || minutes < 1) return t.justNow;
+  if (minutes < 60) return t.minAgo(minutes);
+  return minutes < 1440 ? t.hoursAgo(Math.floor(minutes / 60)) : t.daysAgo(Math.floor(minutes / 1440));
+}
+
+// HH:MM in Istanbul (UTC+3).
+export function istanbulClock(now: Date): string {
+  const minutes = (now.getUTCHours() * 60 + now.getUTCMinutes() + 180) % 1440;
+  const pad = (value: number) => String(value).padStart(2, "0");
+  return `${pad(Math.floor(minutes / 60))}:${pad(minutes % 60)}`;
+}

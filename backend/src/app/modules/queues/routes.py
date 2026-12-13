@@ -23,6 +23,7 @@ router.add_api_route("/auth/signup", auth_routes.signup, methods=["POST"], statu
 router.add_api_route("/auth/login", auth_routes.login, methods=["POST"])
 router.add_api_route("/auth/logout", auth_routes.logout, methods=["POST"], status_code=204)
 router.add_api_route("/auth/me", auth_routes.me, methods=["GET"])
+router.add_api_route("/auth/history", auth_routes.history, methods=["GET"])
 
 
 @router.get("/locations")

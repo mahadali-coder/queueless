@@ -10,6 +10,7 @@ from app.modules.queues.models import (
     Badge,
     BadgeId,
     Earned,
+    HistoryItem,
     LeaderboardEntry,
     LevelName,
     Profile,
@@ -20,6 +21,8 @@ from app.modules.queues.service import ISTANBUL, WINDOW, insert_report, rows
 from app.services.errors import stamp
 
 POINTS_REPORT, POINTS_SCOUT, POINTS_FIRST_OF_DAY = 10, 5, 5
+DAILY_GOAL_PLACES, POINTS_DAILY_GOAL = 3, 10  # 3 different places in a day
+HISTORY_LENGTH = 10
 COOLDOWN = timedelta(minutes=5)  # one user, one place
 HOUR = timedelta(hours=1)
 HOURLY_CAP = 12  # reports of one user, over all places, in an hour
@@ -71,13 +74,16 @@ def longest_streak(days: list[date]) -> int:
 
 def profile(conn: sqlite3.Connection, user: User, now: datetime) -> Profile:
     found = conn.execute(
-        "SELECT category, points, scout, created_at FROM contributions WHERE user_id = ?",
+        "SELECT location_id, category, points, scout, created_at FROM contributions "
+        "WHERE user_id = ?",
         (user.id,),
     ).fetchall()
     local = [(row, datetime.fromisoformat(row["created_at"]).astimezone(ISTANBUL)) for row in found]
     points = sum(int(row["points"]) for row, _ in local)
     days = [when.date() for _, when in local]
-    streak = streak_of(days, now.astimezone(ISTANBUL).date())
+    today = now.astimezone(ISTANBUL).date()
+    streak = streak_of(days, today)
+    today_places = len({row["location_id"] for row, when in local if when.date() == today})
     longest = longest_streak(days)
     earned: dict[BadgeId, bool] = {
         "first_report": len(local) >= 1,
@@ -97,6 +103,7 @@ def profile(conn: sqlite3.Connection, user: User, now: datetime) -> Profile:
         username=user.username, points=points, level=level, next_level=next_level,
         points_to_next=to_next, streak=streak, reports=len(local),
         badges=[Badge(id=badge, earned=earned[badge]) for badge in BADGES],
+        today_places=today_places, daily_goal=DAILY_GOAL_PLACES,
     )
 
 
@@ -139,14 +146,21 @@ def record_report(
         if scout:
             reasons.append("scout")
         today = now.astimezone(ISTANBUL).date().isoformat()
-        if conn.execute(
-            "SELECT 1 FROM contributions WHERE user_id = ? AND date(created_at, '+3 hours') = ? "
-            "LIMIT 1",
-            (user.id, today),
-        ).fetchone() is None:
+        places_today = {
+            int(row[0])
+            for row in conn.execute(
+                "SELECT DISTINCT location_id FROM contributions "
+                "WHERE user_id = ? AND date(created_at, '+3 hours') = ?",
+                (user.id, today),
+            )
+        }
+        if not places_today:
             reasons.append("first_of_day")
+        if location_id not in places_today and len(places_today) + 1 == DAILY_GOAL_PLACES:
+            reasons.append("daily_goal")
         points = POINTS_REPORT + (POINTS_SCOUT if scout else 0)
         points += POINTS_FIRST_OF_DAY if "first_of_day" in reasons else 0
+        points += POINTS_DAILY_GOAL if "daily_goal" in reasons else 0
         insert_report(conn, location_id, level, now)
         insert_contribution(conn, user.id, location_id, str(place["category"]), points, scout, now)
         conn.execute("COMMIT")
@@ -199,3 +213,21 @@ def leaderboard(
             )
         )
     return entries
+
+
+def history(conn: sqlite3.Connection, user: User) -> list[HistoryItem]:
+    """The user's last 10 contributions, newest first: the place, the points and the time."""
+    found = conn.execute(
+        "SELECT c.location_id AS location_id, l.name AS name, c.category AS category, "
+        "c.points AS points, c.created_at AS created_at FROM contributions c "
+        "JOIN locations l ON l.id = c.location_id WHERE c.user_id = ? "
+        "ORDER BY c.created_at DESC, c.id DESC LIMIT ?",
+        (user.id, HISTORY_LENGTH),
+    ).fetchall()
+    return [
+        HistoryItem(
+            location_id=row["location_id"], name=row["name"], category=row["category"],
+            points=row["points"], created_at=row["created_at"],
+        )
+        for row in found
+    ]

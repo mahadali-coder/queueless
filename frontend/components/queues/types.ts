@@ -32,3 +32,4 @@ export const BADGE_ICONS: Record<BadgeId, string> = {
   first_report: "🌱", scout: "🧭", early_bird: "🌅", lunch_rush: "🍽️", explorer: "🗺️",
   streak_3: "🔥", streak_7: "⚡", reports_50: "🏆",
 };
+export type HistoryItem = components["schemas"]["HistoryItem"];

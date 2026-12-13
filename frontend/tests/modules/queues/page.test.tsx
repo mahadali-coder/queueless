@@ -361,7 +361,7 @@ test("the share button copies the text when the device has no share sheet", asyn
   fireEvent.click(card.getByRole("button", { name: "Share" }));
   expect(await card.findByText("Copied")).toBeInTheDocument();
   expect(written[0]).toContain("Main dining hall: No recent reports now, on QueueLess");
-  expect(written[0]).toContain("/queues");
+  expect(written[0]).toMatch(/\/queues\/place\/1$/);
 });
 
 // spec: QUEUE-58
@@ -394,4 +394,74 @@ test("a card shows a tip from its level and trend", async () => {
   expect(await tip("Slow")).toBe("Worth waiting: it is getting quieter");
   expect(await tip("Packed")).toBe("Busy: try a quieter place");
   expect(await tip("Calm")).toBeNull();
+});
+
+const three = [
+  sample({ id: 1, name: "Main dining hall", level: 3, report_count: 1 }),
+  sample({ id: 2, name: "Student Center café", level: 1, report_count: 1, building: "Student Center" }),
+  sample({ id: 3, name: "Şok Market", category: "markets", level: null, note: "Floor -3" }),
+];
+const withThree = (call: string) => (call.includes("least-busy") ? json({ location: null }) : json(three));
+
+// spec: QUEUE-65
+test("the search keeps the places that match, ignoring case and accents, and says when none does", async () => {
+  server(withThree);
+  render(<QueuesPage />);
+  await screen.findByRole("article", { name: "Şok Market" });
+  const box = screen.getByRole("searchbox", { name: "Search places" });
+  fireEvent.change(box, { target: { value: "CAFE" } });
+  expect(screen.getAllByRole("article").map((a) => a.getAttribute("aria-label"))).toEqual(["Student Center café"]);
+  fireEvent.change(box, { target: { value: "sok" } });
+  expect(screen.getAllByRole("article").map((a) => a.getAttribute("aria-label"))).toEqual(["Şok Market"]);
+  fireEvent.change(box, { target: { value: "sushi" } });
+  expect(screen.queryByRole("article")).toBeNull();
+  expect(screen.getByText("No place matches")).toBeInTheDocument();
+  fireEvent.change(box, { target: { value: "" } });
+  expect(screen.getAllByRole("article")).toHaveLength(3);
+});
+
+// spec: QUEUE-65
+test("least busy first orders the places, and Default puts them back", async () => {
+  server(withThree);
+  render(<QueuesPage />);
+  await screen.findByRole("article", { name: "Şok Market" });
+  const order = () => screen.getAllByRole("article").map((a) => a.getAttribute("aria-label"));
+  fireEvent.change(screen.getByRole("combobox", { name: "Sort" }), { target: { value: "least_busy" } });
+  expect(order()).toEqual(["Student Center café", "Main dining hall", "Şok Market"]);
+  fireEvent.change(screen.getByRole("combobox", { name: "Sort" }), { target: { value: "default" } });
+  expect(order()).toEqual(["Main dining hall", "Student Center café", "Şok Market"]);
+});
+
+// spec: QUEUE-66
+test("the name of a card links to the page of the place", async () => {
+  server(withThree);
+  render(<QueuesPage />);
+  const card = within(await screen.findByRole("article", { name: "Student Center café" }));
+  expect(card.getByRole("link", { name: "Student Center café" })).toHaveAttribute("href", "/queues/place/2");
+});
+
+// spec: QUEUE-69
+test("the refresh button asks again at once and the time of the answer is shown", async () => {
+  const calls = server(withThree);
+  render(<QueuesPage />);
+  await screen.findByRole("article", { name: "Şok Market" });
+  expect(screen.getByText(/^Updated \d\d:\d\d$/)).toBeInTheDocument();
+  const before = calls.filter((call) => call === `GET ${LIST}`).length;
+  fireEvent.click(screen.getByRole("button", { name: "Refresh" }));
+  await waitFor(() => expect(calls.filter((call) => call === `GET ${LIST}`)).toHaveLength(before + 1));
+});
+
+// spec: QUEUE-68
+test("the daily goal is named in the message after the report that reaches it", async () => {
+  state.me = profile();
+  server((call) =>
+    call.startsWith("POST")
+      ? json(result(sample({ id: 1, level: 2, report_count: 1, last_report_at: new Date().toISOString() }), 25, ["report", "scout", "daily_goal"]), 201)
+      : normal(call),
+  );
+  render(<QueuesPage />);
+  const card = within(await screen.findByRole("article", { name: "Main dining hall" }));
+  await screen.findByRole("link", { name: /ayse_k/ });
+  fireEvent.click(card.getByRole("button", { name: "Short" }));
+  expect(await screen.findByText("+25 points: report, scout bonus, daily goal")).toBeInTheDocument();
 });

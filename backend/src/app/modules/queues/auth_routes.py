@@ -6,7 +6,7 @@ from fastapi import HTTPException, Request, Response
 from app.core.cookies import clear_cookie, set_cookie
 from app.modules.queues import accounts, game
 from app.modules.queues.database import with_database
-from app.modules.queues.models import Credentials, LoginIn, Profile
+from app.modules.queues.models import Credentials, HistoryItem, LoginIn, Profile
 
 # The routes are registered by routes.py, on its one router (/queues/auth/...).
 MAX_AGE = int(accounts.SESSION_LIFETIME.total_seconds())
@@ -49,6 +49,9 @@ def login(body: LoginIn, request: Request, response: Response) -> Profile:
 
 
 def logout(request: Request) -> Response:
+    # Only our own pages send this header: another site cannot, so it cannot sign a person out.
+    if request.headers.get("x-queueless") != "1":
+        raise HTTPException(status_code=403, detail="Missing header")
     token = request.cookies.get(accounts.SESSION_COOKIE)
     with_database(request, lambda db: accounts.end_session(db, token))
     done = Response(status_code=204)
@@ -63,6 +66,20 @@ def me(request: Request) -> Profile:
     def work(db: sqlite3.Connection) -> Profile | None:
         user = accounts.user_for_token(db, token, now)
         return None if user is None else game.profile(db, user, now)
+
+    found = with_database(request, work)
+    if found is None:
+        raise HTTPException(status_code=401, detail="Not signed in")
+    return found
+
+
+def history(request: Request) -> list[HistoryItem]:
+    now = datetime.now(UTC)
+    token = request.cookies.get(accounts.SESSION_COOKIE)
+
+    def work(db: sqlite3.Connection) -> list[HistoryItem] | None:
+        user = accounts.user_for_token(db, token, now)
+        return None if user is None else game.history(db, user)
 
     found = with_database(request, work)
     if found is None:

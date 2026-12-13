@@ -1,23 +1,26 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, expect, test, vi } from "vitest";
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import InsightsPage from "../../../app/(queues)/queues/insights/page";
 import LeaderboardPage from "../../../app/(queues)/queues/leaderboard/page";
 import LoginPage from "../../../app/(queues)/queues/login/page";
 import ProfilePage from "../../../app/(queues)/queues/profile/page";
 import SignupPage from "../../../app/(queues)/queues/signup/page";
+import AboutPage from "../../../app/(queues)/queues/about/page";
 import { Shell } from "../../../components/queues/Shell";
+import { fetchHistory } from "../../../components/queues/fetchHistory";
 import { fetchInsights } from "../../../components/queues/fetchInsights";
 import { fetchLeaderboard } from "../../../components/queues/fetchLeaderboard";
 import { fetchMe } from "../../../components/queues/fetchMe";
 import { signIn, signOut, signUp } from "../../../components/queues/authCalls";
-import { json, profile, reset, server, state } from "./stub";
+import { history, json, profile, reset, server, state } from "./stub";
 
 const { push } = vi.hoisted(() => ({ push: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push }), redirect: vi.fn() }));
 
 afterEach(() => {
+  vi.useRealTimers();
   reset();
   push.mockReset();
   vi.unstubAllGlobals();
@@ -68,12 +71,15 @@ test("signing in tells a wrong password, a lock and errors apart", async () => {
 // spec: QUEUE-38
 test("signing out posts to the logout route", async () => {
   const seen: string[] = [];
+  const headers: string[] = [];
   const spy = async (url: string, init?: RequestInit) => {
     seen.push(`${init?.method} ${url}`);
+    headers.push(new Headers(init?.headers).get("x-queueless") ?? "");
     return new Response(null, { status: 204 });
   };
   expect(await signOut(spy)).toEqual({ kind: "ok" });
   expect(seen).toEqual(["POST /api/queues/auth/logout"]);
+  expect(headers).toEqual(["1"]); // the header only our own pages can send
   expect(await signOut(refused)).toEqual({ kind: "error" });
 });
 
@@ -158,6 +164,7 @@ test("every link of the app reaches a page that exists, and every other link ope
     await waitFor(() => expect(container.querySelector('a[href="/queues/profile"], a[href="/queues/login"]')).not.toBeNull());
     for (const link of container.querySelectorAll("a")) {
       const href = link.getAttribute("href") ?? "";
+      if (href.startsWith("#")) continue; // the skip link stays on its own page
       if (href.startsWith("/")) {
         const path = href === "/status" ? "app/status/page.tsx" : `app/(queues)${href}/page.tsx`;
         expect(existsSync(join(process.cwd(), path)), `${href} has a page`).toBe(true);
@@ -258,7 +265,7 @@ test("the profile shows the level, the progress, the points, the streak, the rep
   expect(await screen.findByRole("heading", { name: "ayse_k" })).toBeInTheDocument();
   expect(screen.getByText("Helper")).toBeInTheDocument();
   expect(screen.getByText("95 points to Regular")).toBeInTheDocument();
-  const bar = screen.getByRole("progressbar");
+  const bar = screen.getByRole("progressbar", { name: "Helper" });
   expect(bar).toHaveAttribute("aria-valuenow", "5"); // 55 points: 5 of the 100 between 50 and 150
   expect(screen.getByText("55 points")).toBeInTheDocument();
   expect(screen.getAllByText("3-day streak")).toHaveLength(2); // the stat, and the badge of that name
@@ -275,7 +282,7 @@ test("at the top level the progress is full and no next level is named", async (
   server(() => json({}));
   render(<ProfilePage />);
   expect(await screen.findByText("Top level reached")).toBeInTheDocument();
-  expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "100");
+  expect(screen.getByRole("progressbar", { name: "Legend" })).toHaveAttribute("aria-valuenow", "100");
 });
 
 // spec: QUEUE-54
@@ -373,4 +380,103 @@ test("the insights page says so when the backend cannot be reached, and comes in
   server((call) => (call.includes("/insights") ? json({}, 500) : json({})));
   render(<InsightsPage />);
   expect(await screen.findByRole("alert")).toHaveTextContent("Sunucuya ulaşılamıyor.");
+});
+
+// spec: QUEUE-64
+test("the history call gives the last contributions, or an error", async () => {
+  const items = history(2);
+  expect(await fetchHistory(answer(items))).toEqual({ kind: "ok", items });
+  expect(await fetchHistory(answer({}, 401))).toEqual({ kind: "error" });
+  expect(await fetchHistory(answer({ no: 1 }))).toEqual({ kind: "error" });
+});
+
+// spec: QUEUE-68
+test("the profile shows the daily goal and the last reports", async () => {
+  state.me = profile({ today_places: 2, daily_goal: 3 });
+  server((call) => (call.includes("/auth/history") ? json(history(3)) : json({})));
+  render(<ProfilePage />);
+  expect(await screen.findByText("Today: 2 of 3 places")).toBeInTheDocument();
+  expect(screen.getByRole("progressbar", { name: "Today: 2 of 3 places" })).toHaveAttribute("aria-valuenow", "67");
+  const rows = await screen.findAllByTestId("history");
+  expect(rows).toHaveLength(3);
+  expect(rows[0]).toHaveTextContent("Main dining hall");
+  expect(rows[0]).toHaveTextContent("+15");
+  expect(rows[0]).toHaveTextContent("10 min ago");
+});
+
+// spec: QUEUE-68
+test("with no reports yet the profile says so", async () => {
+  state.me = profile({ today_places: 0 });
+  server((call) => (call.includes("/auth/history") ? json([]) : json({})));
+  render(<ProfilePage />);
+  expect(await screen.findByText("No reports yet.")).toBeInTheDocument();
+});
+
+// spec: QUEUE-70
+test("the first thing a keyboard reaches is a link to the main part of the page", async () => {
+  server(() => json({}));
+  const { container } = shell();
+  const first = container.querySelector("a, button");
+  expect(first).toHaveTextContent("Skip to content");
+  expect(first).toHaveAttribute("href", "#content");
+  expect(container.querySelector("main#content")).not.toBeNull();
+});
+
+// spec: QUEUE-71
+test("when the session check fails the header shows neither sign in nor the profile, and it asks again", async () => {
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+  let down = true;
+  vi.stubGlobal("fetch", async () => {
+    if (down) throw new TypeError("refused");
+    return json({ detail: "x" }, 401);
+  });
+  shell();
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(100);
+  });
+  const nav = within(screen.getByRole("navigation", { name: "Main" }));
+  expect(nav.queryByRole("link", { name: "Sign in" })).toBeNull();
+  expect(nav.queryByRole("link", { name: /ayse_k/ })).toBeNull();
+  down = false;
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(15000);
+  });
+  expect(nav.getByRole("link", { name: "Sign in" })).toBeInTheDocument();
+});
+
+// spec: QUEUE-72
+test("the signup fields have their limits and point to the rules", () => {
+  server(() => json({}));
+  render(<SignupPage />);
+  const nickname = screen.getByLabelText("Nickname");
+  const password = screen.getByLabelText("Password");
+  expect(nickname).toHaveAttribute("maxLength", "20");
+  expect(password).toHaveAttribute("maxLength", "72");
+  const rules = document.getElementById(nickname.getAttribute("aria-describedby") ?? "none");
+  expect(rules).toHaveTextContent("3 to 20 letters");
+  expect(password.getAttribute("aria-describedby")).toBe(nickname.getAttribute("aria-describedby"));
+});
+
+// spec: QUEUE-67
+test("the about page explains the points, the privacy and where the information comes from", () => {
+  server(() => json({}));
+  render(<AboutPage />);
+  expect(screen.getByRole("heading", { name: "About QueueLess" })).toBeInTheDocument();
+  for (const heading of ["How to use it", "Points and levels", "Badges", "Privacy", "Where the information comes from"]) {
+    expect(screen.getByRole("heading", { name: heading })).toBeInTheDocument();
+  }
+  expect(screen.getByText(/A report keeps only the place, the level and the time/)).toBeInTheDocument();
+  expect(screen.getByText(/\+10 when you report 3 different places in one day/)).toBeInTheDocument();
+  const main = within(screen.getByRole("main"));
+  expect(main.getByRole("link", { name: "Shuttle hours" })).toHaveAttribute("href", "https://shuttle.ozyegin.edu.tr/?lang=en");
+  expect(main.getByRole("link", { name: "Shuttle hours" })).toHaveAttribute("target", "_blank");
+});
+
+// spec: QUEUE-67
+test("the about page comes in Turkish, and the footer links it", async () => {
+  localStorage.setItem("queueless.lang", "tr");
+  server(() => json({}));
+  render(<AboutPage />);
+  expect(await screen.findByRole("heading", { name: "QueueLess hakkında" })).toBeInTheDocument();
+  expect(within(screen.getByRole("contentinfo")).getByRole("link", { name: "Hakkında" })).toHaveAttribute("href", "/queues/about");
 });

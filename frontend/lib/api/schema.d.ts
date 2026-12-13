@@ -123,6 +123,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/queues/auth/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** History */
+        get: operations["history_queues_auth_history_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/queues/auth/login": {
         parameters: {
             query?: never;
@@ -364,7 +381,7 @@ export interface components {
             /** Points */
             points: number;
             /** Reasons */
-            reasons: ("report" | "scout" | "first_of_day")[];
+            reasons: ("report" | "scout" | "first_of_day" | "daily_goal")[];
         };
         /** ErrorRow */
         ErrorRow: {
@@ -405,6 +422,25 @@ export interface components {
         HelloResponse: {
             /** Message */
             message: string;
+        };
+        /**
+         * HistoryItem
+         * @description One contribution of a user. It never holds the level that was reported.
+         */
+        HistoryItem: {
+            /**
+             * Category
+             * @enum {string}
+             */
+            category: "dining" | "markets" | "study" | "sports" | "services" | "shuttle";
+            /** Created At */
+            created_at: string;
+            /** Location Id */
+            location_id: number;
+            /** Name */
+            name: string;
+            /** Points */
+            points: number;
         };
         /** LeaderboardEntry */
         LeaderboardEntry: {
@@ -506,6 +542,8 @@ export interface components {
         Profile: {
             /** Badges */
             badges: components["schemas"]["Badge"][];
+            /** Daily Goal */
+            daily_goal: number;
             /**
              * Level
              * @enum {string}
@@ -521,6 +559,8 @@ export interface components {
             reports: number;
             /** Streak */
             streak: number;
+            /** Today Places */
+            today_places: number;
             /** Username */
             username: string;
         };
@@ -727,6 +767,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    history_queues_auth_history_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HistoryItem"][];
                 };
             };
         };

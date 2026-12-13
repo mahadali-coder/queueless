@@ -59,5 +59,5 @@ test("a link to more info opens in a new tab, and none without an address", () =
   expect(link).toHaveAttribute("rel", "noopener noreferrer");
   unmount();
   show();
-  expect(screen.queryByRole("link")).toBeNull();
+  expect(screen.queryByRole("link", { name: "More info" })).toBeNull();
 });

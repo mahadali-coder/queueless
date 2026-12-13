@@ -154,7 +154,7 @@ def test_no_route_gets_its_connection_from_a_dependency() -> None:
     connection used in a thread other than the one that opened it. So each route opens and
     closes its own connection inside its own body."""
     routes = router.routes
-    assert len(routes) == 11  # 7 for the places, 4 for the accounts
+    assert len(routes) == 12  # 7 for the places, 5 for the accounts
     for route in routes:
         assert isinstance(route, APIRoute)
         assert route.dependant.dependencies == []
@@ -238,6 +238,6 @@ def test_the_description_names_the_account_routes() -> None:
     paths = json.loads(render())["paths"]
     for path in (
         "/queues/auth/signup", "/queues/auth/login", "/queues/auth/logout", "/queues/auth/me",
-        "/queues/leaderboard", "/queues/insights",
+        "/queues/leaderboard", "/queues/insights", "/queues/auth/history",
     ):
         assert path in paths
