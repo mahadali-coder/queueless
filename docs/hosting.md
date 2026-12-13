@@ -41,8 +41,11 @@ On the server:
 ```
 # Docker (the official script)
 curl -fsSL https://get.docker.com | sh
+sudo usermod -aG docker $USER   # then log out and in, so docker works without sudo
 
-git clone https://github.com/mahadali-coder/queueless.git
+# the repository is private: log in first (`gh auth login`, then `gh repo clone mahadali-coder/queueless`),
+# or use a deploy key / token; once it is public a plain git clone works
+gh repo clone mahadali-coder/queueless
 cd queueless
 
 # The app's settings file. It holds no secret.
@@ -100,21 +103,30 @@ docker compose -p queueless -f deploy/compose.yaml up -d --build
 New migrations run when the backend starts. Data is never deleted by an update. Never use
 `docker compose down -v`: it deletes the volume with the database.
 
-**Back up the database** every day (SQLite's own backup is safe while the app runs):
+**Back up the database** every day. SQLite's own backup is safe while the app runs. Save this as
+`~/queueless-backup.sh` (it sets everything cron would not):
 
 ```
-mkdir -p ~/backups
-docker compose -p queueless -f deploy/compose.yaml exec -T backend python -c \
-  "import sqlite3; s=sqlite3.connect('/data/app.db'); d=sqlite3.connect('/data/backup.db'); s.backup(d); d.close()"
-docker cp "$(docker compose -p queueless -f deploy/compose.yaml ps -q backend)":/data/backup.db \
-  ~/backups/queueless-$(date +%F).db
+#!/bin/sh
+set -e
+umask 077                                   # only you can read the backups
+cd ~/queueless
+export APP_NAME=queueless APP_TAG=backup APP_VOLUME=queueless-data \
+  APP_ENV_FILE=/etc/queueless/app.env
+C="docker compose -p queueless -f deploy/compose.yaml"
+mkdir -p ~/backups && chmod 700 ~/backups
+$C exec -T backend python -c "import sqlite3; s=sqlite3.connect('/data/app.db'); d=sqlite3.connect('/data/backup.db'); s.backup(d); d.close()"
+docker cp "$($C ps -q backend)":/data/backup.db ~/backups/queueless-$(date +%F).db
+find ~/backups -name 'queueless-*.db' -mtime +30 -delete   # keep 30 days
 ```
 
-Put those lines in a script and run it from `crontab -e` once a day. Copy `~/backups` off the server
-now and then. Only the last 30 minutes of reports matter for the app, but accounts, points and
-badges live in this file.
+Then `chmod +x ~/queueless-backup.sh`, run it once by hand to see it work, and add it to `crontab -e`:
+`15 3 * * * /home/YOU/queueless-backup.sh`. Copy `~/backups` off the server now and then. A backup holds
+everything: accounts, hashed passwords, sessions and recovery-code hashes, so keep it private, and
+know that restoring an old backup brings back old sessions and passwords.
 
-**Look at it**: `docker compose -p queueless -f deploy/compose.yaml logs -f backend`. A log line holds
+**Look at it** (in a new shell, set the four `APP_` variables as in step 3 first):
+`docker compose -p queueless -f deploy/compose.yaml logs -f backend`. A log line holds
 the route and the status; it never holds a nickname, a password or a query.
 
 ## 6. Other places to host it
@@ -130,7 +142,11 @@ not tried.
 
 - **Accounts are a nickname and a password.** There is no email, so a lost password and a lost
   recovery code cannot be fixed by anyone; that is on purpose.
-- **Anyone can lock a named account for 15 minutes** by typing wrong passwords (the leaderboard shows
-  nicknames). It is what the spec asks for (`QUEUE-37`).
+- **Anyone can lock a named account for 15 minutes** by typing wrong passwords or wrong recovery codes (the
+  leaderboard shows nicknames). It is what the spec asks for (`QUEUE-37`); the sign in and the recovery share the limit.
+- **The person who runs the server can match reports to points by place and time** (the app does not show it,
+  and the About page says so). Run it for people who trust you, or do not keep backups longer than needed.
+- **Accounts made before the recovery code existed have none**, and nothing issues one later. On a new server
+  every account has one.
 - **The places marked "unconfirmed"** in `docs/specs/queues.md` should be checked on campus before launch.
 - **Be clear that it is a student project.** The footer and the About page already say reports can be wrong.

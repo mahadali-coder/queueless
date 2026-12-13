@@ -311,8 +311,8 @@ const en: Strings = {
         heading: "Privacy",
         items: [
           "You sign up with a nickname and a password. We never ask for an email or your real name.",
-          "A report keeps only the place, the level and the time. It does not keep who sent it.",
-          "Your points, streak and badges are kept apart from the reports and never record the level you reported.",
+          "A report keeps only the place, the level and the time (and a weight). It has no field for who sent it.",
+          "Your points, streak and badges are stored apart from the reports, with the place and the time but never the level. The person who runs the server holds the whole database and could still match the two by time: this is a student project, not a vault.",
           "Your nickname is shown on the leaderboard. Do not use your real name.",
           "Your language, your watched places and your session stay in your browser.",
         ],
@@ -504,8 +504,8 @@ const tr: Strings = {
         heading: "Gizlilik",
         items: [
           "Takma ad ve şifreyle kayıt olursun. E-posta ya da gerçek adını asla istemeyiz.",
-          "Bir bildirim yalnızca yeri, seviyeyi ve zamanı saklar. Kimin gönderdiğini saklamaz.",
-          "Puanların, serin ve rozetlerin bildirimlerden ayrı tutulur ve bildirdiğin seviyeyi asla kaydetmez.",
+          "Bir bildirim yalnızca yeri, seviyeyi ve zamanı (ve bir ağırlığı) saklar. Kimin gönderdiğini tutan bir alanı yoktur.",
+          "Puanların, serin ve rozetlerin bildirimlerden ayrı saklanır; yer ve zaman bulunur ama seviye asla. Sunucuyu işleten kişi veritabanının tamamına sahiptir ve ikisini zamandan eşleştirebilir: bu bir öğrenci projesidir, kasa değil.",
           "Takma adın sıralamada görünür. Gerçek adını kullanma.",
           "Dilin, takip ettiğin yerler ve oturumun tarayıcında kalır.",
         ],

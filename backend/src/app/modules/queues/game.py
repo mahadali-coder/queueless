@@ -24,6 +24,7 @@ POINTS_REPORT, POINTS_SCOUT, POINTS_FIRST_OF_DAY = 10, 5, 5
 DAILY_GOAL_PLACES, POINTS_DAILY_GOAL = 3, 10  # 3 different places in a day
 HISTORY_LENGTH = 10
 TRUSTED_WEIGHT = 2  # a report from a Queue Hero or a Legend counts double (it names no one)
+TRUSTED_AGE = timedelta(days=7)  # ... but only from an account that is not brand new
 COOLDOWN = timedelta(minutes=5)  # one user, one place
 HOUR = timedelta(hours=1)
 HOURLY_CAP = 12  # reports of one user, over all places, in an hour
@@ -166,7 +167,10 @@ def record_report(
         total = conn.execute(
             "SELECT COALESCE(SUM(points), 0) FROM contributions WHERE user_id = ?", (user.id,)
         ).fetchone()[0]
-        weight = TRUSTED_WEIGHT if level_for(int(total))[0] in ("hero", "legend") else 1
+        joined = conn.execute("SELECT created_at FROM users WHERE id = ?", (user.id,)).fetchone()
+        old_enough = joined is not None and now - datetime.fromisoformat(joined[0]) >= TRUSTED_AGE
+        trusted = old_enough and level_for(int(total))[0] in ("hero", "legend")
+        weight = TRUSTED_WEIGHT if trusted else 1
         insert_report(conn, location_id, level, now, weight, wait_minutes)
         insert_contribution(conn, user.id, location_id, str(place["category"]), points, scout, now)
         conn.execute("COMMIT")

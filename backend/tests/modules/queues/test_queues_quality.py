@@ -145,3 +145,30 @@ def test_a_report_without_a_wait_still_works_and_the_wait_is_null(member: TestCl
     done = member.post("/queues/locations/1/reports", json={"level": 3})
     assert done.status_code == 201 and done.json()["location"]["wait_minutes"] is None
     assert done.json()["location"]["confidence"] == "low"
+
+
+def weight_after(db: sqlite3.Connection, joined_ago: timedelta, points: int) -> int:
+    user = create_user(db, "tester", "password123", NOW - joined_ago)
+    assert user is not None
+    db.execute(
+        "INSERT INTO contributions (user_id, location_id, category, points, scout, created_at) "
+        "VALUES (?, 1, 'dining', ?, 0, ?)",
+        (user.id, points, (NOW - timedelta(days=1)).isoformat(timespec="seconds")),
+    )
+    record_report(db, user, 2, 2, NOW)
+    return int(db.execute("SELECT weight FROM reports").fetchone()[0])
+
+
+# spec: QUEUE-73
+@pytest.mark.parametrize(
+    "joined_ago,points,weight",
+    [
+        (timedelta(days=7), 400, 2), (timedelta(days=30), 1000, 2),
+        (timedelta(days=6, hours=23), 400, 1),  # the account is too new: a new account is cheap
+        (timedelta(days=2), 5000, 1), (timedelta(days=30), 399, 1),
+    ],
+)
+def test_the_double_weight_needs_the_level_and_an_account_of_7_days(
+    db: sqlite3.Connection, joined_ago: timedelta, points: int, weight: int
+) -> None:
+    assert weight_after(db, joined_ago, points) == weight

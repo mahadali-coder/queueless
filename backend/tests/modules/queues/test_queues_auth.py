@@ -387,3 +387,30 @@ def test_a_bad_new_password_is_refused_without_repeating_it(
     done = recover(client, recovery_code=code, new_password=password)
     assert done.status_code == 422 and password not in done.text
     assert recover(client, recovery_code=code).status_code == 200  # the code was not used
+
+
+# spec: QUEUE-78
+def test_two_recoveries_with_the_same_code_at_the_same_time_give_one_success(
+    db: sqlite3.Connection,
+) -> None:
+    from concurrent.futures import ThreadPoolExecutor
+
+    from app.core.db import connect
+    from app.modules.queues.accounts import issue_recovery_code
+    from app.modules.queues.accounts import recover as recover_account
+
+    user = create_user(db, "twice", "password123", NOW)
+    assert user is not None
+    code = issue_recovery_code(db, user.id)
+
+    def attempt(_: int) -> str:
+        conn = connect()
+        try:
+            found = recover_account(conn, "twice", code, "newpassword9", NOW)
+            return found if isinstance(found, str) else "ok"
+        finally:
+            conn.close()
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        outcomes = sorted(pool.map(attempt, range(2)))
+    assert outcomes == ["bad", "ok"]
