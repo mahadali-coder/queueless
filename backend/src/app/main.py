@@ -3,6 +3,7 @@ from collections.abc import Awaitable, Callable
 from datetime import UTC, datetime
 
 from fastapi import FastAPI, Request, Response
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 from app.api import health, ops
@@ -55,6 +56,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             raise
         log_request(request.method, logged_path(request), response.status_code, elapsed_ms(start))
         return response
+
+    @app.exception_handler(RequestValidationError)
+    async def refuse_body(request: Request, exc: RequestValidationError) -> JSONResponse:
+        """422 with the field and the rule, never the value that was sent: it may be a password."""
+        detail = [
+            {"type": item["type"], "loc": item["loc"], "msg": item["msg"]} for item in exc.errors()
+        ]
+        return JSONResponse({"detail": detail}, status_code=422)
 
     not_recorded: set[str] = set()
 

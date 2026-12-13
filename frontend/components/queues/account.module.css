@@ -1,0 +1,345 @@
+/* The account pages: forms, profile, badges, leaderboard and insights */
+
+.meta {
+  margin: 0.15rem 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.buttons,
+.filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.6rem 0;
+}
+
+.buttons button,
+.filter button {
+  flex: 1 1 6rem;
+  min-height: 44px;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.filter button[aria-pressed="true"] {
+  background: var(--navy);
+  border-color: var(--navy);
+  color: #fff;
+}
+
+/* Forms: sign in and sign up */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  max-width: 24rem;
+  margin: 1rem auto;
+}
+
+.form label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-weight: 600;
+}
+
+.form input {
+  min-height: 44px;
+  padding: 0.5rem 0.7rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+
+.primary {
+  min-height: 48px;
+  border: none;
+  border-radius: 10px;
+  background: var(--navy);
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.primary:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+/* The profile */
+.profile h1 {
+  margin: 0.3rem 0 0;
+}
+
+.levelName {
+  display: inline-block;
+  margin: 0.3rem 0;
+  padding: 0.15rem 0.8rem;
+  border-radius: 999px;
+  background: var(--gold-bg);
+  font-weight: 700;
+}
+
+.progress {
+  height: 14px;
+  border-radius: 7px;
+  background: var(--track);
+  overflow: hidden;
+}
+
+.progress span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--l1), var(--gold));
+}
+
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0;
+  margin: 0.8rem 0;
+  list-style: none;
+}
+
+.stats li {
+  padding: 0.4rem 0.8rem;
+  border-radius: 999px;
+  background: var(--surface-3);
+  font-weight: 600;
+}
+
+.badges {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 0.6rem;
+  padding: 0;
+  margin: 0 0 1rem;
+  list-style: none;
+}
+
+.badges li {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.badges li[data-earned="false"] {
+  opacity: 0.55;
+  filter: grayscale(1);
+}
+
+.badges li[data-earned="true"] {
+  border-color: var(--gold);
+  background: var(--earned-bg);
+}
+
+.badges small {
+  display: block;
+  color: var(--muted);
+}
+
+.badgeIcon {
+  font-size: 1.8rem;
+}
+
+/* The leaderboard and the insights */
+.board {
+  padding: 0;
+  margin: 0.5rem 0;
+  list-style: none;
+}
+
+.board li {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.55rem 0.8rem;
+  margin-bottom: 0.4rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.board li[aria-current="true"] {
+  border-color: var(--accent-ink);
+  background: var(--prompt-bg);
+}
+
+.board li[data-rank="1"] .rank {
+  background: var(--gold);
+}
+
+.rank {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--surface-3);
+  font-weight: 700;
+}
+
+.who {
+  font-weight: 700;
+}
+
+.you {
+  color: var(--accent-ink);
+  font-size: 0.85rem;
+}
+
+.rowLevel {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.rowPoints {
+  min-width: 3rem;
+  text-align: right;
+  font-weight: 700;
+}
+
+.insight {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  padding: 0.7rem 1rem;
+  margin-bottom: 0.8rem;
+}
+
+.insight h2 {
+  margin: 0 0 0.4rem;
+  font-size: 1.1rem;
+}
+
+.advice {
+  margin: 0.2rem 0 0;
+  font-weight: 700;
+  color: var(--accent-ink);
+}
+
+.secondary {
+  min-height: 44px;
+  padding: 0.5rem 1.2rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+/* The last reports, the about page, focus */
+.history {
+  padding: 0;
+  margin: 0 0 1rem;
+  list-style: none;
+}
+
+.history li {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.5rem 0.8rem;
+  margin-bottom: 0.4rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.history li span:first-child {
+  flex: 1;
+  font-weight: 600;
+}
+
+.history li span:nth-child(2) {
+  color: var(--good-ink);
+  font-weight: 700;
+}
+
+.history li span:last-child {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.about h1 {
+  margin-top: 0.4rem;
+}
+
+.about section {
+  margin: 1.1rem 0;
+}
+
+.about h2 {
+  margin: 0.2rem 0 0.4rem;
+  font-size: 1.15rem;
+}
+
+.about ul {
+  padding-left: 1.2rem;
+  margin: 0.3rem 0;
+}
+
+.about li {
+  margin: 0.35rem 0;
+}
+
+.about .aboutLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.2rem;
+  padding: 0;
+  list-style: none;
+}
+
+.aboutLinks a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--link);
+}
+
+.form input:focus-visible,
+.primary:focus-visible,
+.secondary:focus-visible,
+.filter button:focus-visible,
+.aboutLinks a:focus-visible,
+.profile a:focus-visible {
+  outline: 3px solid var(--link);
+  outline-offset: 2px;
+}
+
+.code {
+  display: block;
+  padding: 0.9rem 1rem;
+  border: 2px dashed var(--border-strong);
+  border-radius: 10px;
+  background: var(--surface-3);
+  color: var(--ink);
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-align: center;
+  user-select: all;
+}
+
+.form a,
+.profile a {
+  color: var(--link);
+}

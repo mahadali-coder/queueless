@@ -1,0 +1,169 @@
+/* The shell: the header with the logo, the menu, and the footer */
+
+/* QueueLess: one colour for each level. 0 is "no recent reports". */
+.page {
+  color: var(--ink);
+}
+
+/* The shell: the header with the logo, the menu, and the footer */
+.shellHeader {
+  background: linear-gradient(135deg, #1f3a5f, #2f6690);
+  color: #fff;
+  border-radius: 14px;
+  padding: 0.7rem 1rem 0.5rem;
+  margin-bottom: 0.6rem;
+}
+
+.brandRow {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.logo {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.logo img {
+  height: 28px;
+  width: auto;
+}
+
+.brand {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  font-size: clamp(1.05rem, 5vw, 1.5rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.brand a {
+  color: #fff;
+  text-decoration: none;
+}
+
+.lang {
+  min-height: 44px;
+  padding: 0.3rem 0.7rem;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 999px;
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.9rem;
+  margin-top: 0.25rem;
+}
+
+.nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: #dbe7f3;
+  text-decoration: none;
+  border-bottom: 3px solid transparent;
+}
+
+.nav a[aria-current="page"] {
+  color: #fff;
+  border-bottom-color: var(--gold);
+  font-weight: 600;
+}
+
+.nav .chip {
+  margin-left: auto;
+  padding: 0 0.8rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+  font-size: 0.9rem;
+  border-bottom: none;
+}
+
+.nav .signup {
+  padding: 0 0.9rem;
+  border-radius: 999px;
+  background: var(--gold);
+  color: #1f3a5f;
+  font-weight: 700;
+  border-bottom: none;
+}
+
+.footer {
+  margin-top: 1.5rem;
+  padding: 0.9rem 0 2rem;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.footerLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+}
+
+.footerLinks a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--link);
+}
+
+/* Keyboard: a link past the header, and a clear outline where the focus is */
+.skip {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 10;
+  padding: 0.8rem 1.1rem;
+  border-radius: 0 0 10px 10px;
+  background: var(--gold);
+  color: #1f3a5f;
+  font-weight: 700;
+}
+
+.skip:focus {
+  left: 0.5rem;
+}
+
+.nav a:focus-visible,
+.logo:focus-visible,
+.lang:focus-visible,
+.brand a:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.footerLinks a:focus-visible {
+  outline: 3px solid var(--link);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.themeButton {
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 999px;
+  background: transparent;
+  color: #fff;
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+
+.themeButton:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}

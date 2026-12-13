@@ -123,10 +123,240 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/queues/auth/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** History */
+        get: operations["history_queues_auth_history_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/queues/auth/login": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Login */
+        post: operations["login_queues_auth_login_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/queues/auth/logout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Logout */
+        post: operations["logout_queues_auth_logout_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/queues/auth/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Me */
+        get: operations["me_queues_auth_me_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/queues/auth/recover": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Recover */
+        post: operations["recover_queues_auth_recover_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/queues/auth/signup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Signup */
+        post: operations["signup_queues_auth_signup_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/queues/insights": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Category Insights */
+        get: operations["category_insights_queues_insights_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/queues/leaderboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Leaderboard */
+        get: operations["leaderboard_queues_leaderboard_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/queues/least-busy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Least Busy */
+        get: operations["least_busy_queues_least_busy_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/queues/locations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Locations */
+        get: operations["locations_queues_locations_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/queues/locations/{id}/pattern": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Location Pattern */
+        get: operations["location_pattern_queues_locations__id__pattern_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/queues/locations/{id}/reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Report */
+        post: operations["report_queues_locations__id__reports_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/queues/next-shuttles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Next Shuttles */
+        get: operations["next_shuttles_queues_next_shuttles_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * AccountResult
+         * @description A new account or a recovered one: the profile, and the recovery code, shown only once.
+         */
+        AccountResult: {
+            profile: components["schemas"]["Profile"];
+            /** Recovery Code */
+            recovery_code: string;
+        };
         /** AlertRow */
         AlertRow: {
             /** Count */
@@ -137,6 +367,47 @@ export interface components {
             last_at: string;
             /** Name */
             name: string;
+        };
+        /** Badge */
+        Badge: {
+            /** Earned */
+            earned: boolean;
+            /**
+             * Id
+             * @enum {string}
+             */
+            id: "first_report" | "scout" | "early_bird" | "lunch_rush" | "explorer" | "streak_3" | "streak_7" | "reports_50";
+        };
+        /** CategoryInsight */
+        CategoryInsight: {
+            /** Busiest Hour */
+            busiest_hour: number | null;
+            /**
+             * Category
+             * @enum {string}
+             */
+            category: "dining" | "markets" | "study" | "sports" | "services" | "shuttle";
+            /** Hours */
+            hours: components["schemas"]["PatternHour"][];
+            /** Quietest Hour */
+            quietest_hour: number | null;
+        };
+        /**
+         * Credentials
+         * @description A new account: a nickname and a password. Nothing else is asked.
+         */
+        Credentials: {
+            /** Password */
+            password: string;
+            /** Username */
+            username: string;
+        };
+        /** Earned */
+        Earned: {
+            /** Points */
+            points: number;
+            /** Reasons */
+            reasons: ("report" | "scout" | "first_of_day" | "daily_goal")[];
         };
         /** ErrorRow */
         ErrorRow: {
@@ -178,6 +449,43 @@ export interface components {
             /** Message */
             message: string;
         };
+        /**
+         * HistoryItem
+         * @description One contribution of a user. It never holds the level that was reported.
+         */
+        HistoryItem: {
+            /**
+             * Category
+             * @enum {string}
+             */
+            category: "dining" | "markets" | "study" | "sports" | "services" | "shuttle";
+            /** Created At */
+            created_at: string;
+            /** Location Id */
+            location_id: number;
+            /** Name */
+            name: string;
+            /** Points */
+            points: number;
+        };
+        /** LeaderboardEntry */
+        LeaderboardEntry: {
+            /**
+             * Level
+             * @enum {string}
+             */
+            level: "newcomer" | "helper" | "regular" | "hero" | "legend";
+            /** Points */
+            points: number;
+            /** Rank */
+            rank: number;
+            /** Username */
+            username: string;
+        };
+        /** LeastBusy */
+        LeastBusy: {
+            location: components["schemas"]["LocationStatus"] | null;
+        };
         /** LiveResponse */
         LiveResponse: {
             /** Release */
@@ -187,6 +495,107 @@ export interface components {
              * @constant
              */
             status: "ok";
+        };
+        /**
+         * LocationStatus
+         * @description A campus place and how busy it is now: the last 30 minutes of reports.
+         */
+        LocationStatus: {
+            /** Building */
+            building: string | null;
+            /**
+             * Category
+             * @enum {string}
+             */
+            category: "dining" | "markets" | "study" | "sports" | "services" | "shuttle";
+            /**
+             * Confidence
+             * @enum {string}
+             */
+            confidence: "none" | "low" | "mixed" | "good";
+            /** Id */
+            id: number;
+            /** Info Url */
+            info_url: string | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "queue" | "crowd";
+            /** Last Report At */
+            last_report_at: string | null;
+            /** Level */
+            level: number | null;
+            /** Name */
+            name: string;
+            /** Note */
+            note: string | null;
+            /** Report Count */
+            report_count: number;
+            /** Trend */
+            trend: ("busier" | "quieter" | "steady") | null;
+            /** Wait Minutes */
+            wait_minutes: number | null;
+        };
+        /** LoginIn */
+        LoginIn: {
+            /** Password */
+            password: string;
+            /** Username */
+            username: string;
+        };
+        /** NextShuttle */
+        NextShuttle: {
+            /** Location Id */
+            location_id: number;
+            /** Minutes */
+            minutes: number | null;
+            /** Next */
+            next: string | null;
+        };
+        /** Pattern */
+        Pattern: {
+            /** Hours */
+            hours: components["schemas"]["PatternHour"][];
+            /** Location Id */
+            location_id: number;
+            /** Now Hour */
+            now_hour: number;
+        };
+        /** PatternHour */
+        PatternHour: {
+            /** Average */
+            average: number | null;
+            /** Hour */
+            hour: number;
+            /** Report Count */
+            report_count: number;
+        };
+        /** Profile */
+        Profile: {
+            /** Badges */
+            badges: components["schemas"]["Badge"][];
+            /** Daily Goal */
+            daily_goal: number;
+            /**
+             * Level
+             * @enum {string}
+             */
+            level: "newcomer" | "helper" | "regular" | "hero" | "legend";
+            /** Next Level */
+            next_level: ("newcomer" | "helper" | "regular" | "hero" | "legend") | null;
+            /** Points */
+            points: number;
+            /** Points To Next */
+            points_to_next: number | null;
+            /** Reports */
+            reports: number;
+            /** Streak */
+            streak: number;
+            /** Today Places */
+            today_places: number;
+            /** Username */
+            username: string;
         };
         /** ReadyResponse */
         ReadyResponse: {
@@ -201,6 +610,31 @@ export interface components {
              * @enum {string}
              */
             status: "ok" | "failed";
+        };
+        /**
+         * RecoverIn
+         * @description The code of a lost password, and the new password.
+         */
+        RecoverIn: {
+            /** New Password */
+            new_password: string;
+            /** Recovery Code */
+            recovery_code: string;
+            /** Username */
+            username: string;
+        };
+        /** ReportIn */
+        ReportIn: {
+            /** Level */
+            level: number;
+            /** Wait Minutes */
+            wait_minutes?: number | null;
+        };
+        /** ReportResult */
+        ReportResult: {
+            earned: components["schemas"]["Earned"];
+            location: components["schemas"]["LocationStatus"];
+            profile: components["schemas"]["Profile"];
         };
         /** ValidationError */
         ValidationError: {
@@ -380,6 +814,362 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    history_queues_auth_history_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HistoryItem"][];
+                };
+            };
+        };
+    };
+    login_queues_auth_login_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LoginIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Profile"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    logout_queues_auth_logout_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    me_queues_auth_me_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Profile"];
+                };
+            };
+        };
+    };
+    recover_queues_auth_recover_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecoverIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    signup_queues_auth_signup_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Credentials"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    category_insights_queues_insights_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CategoryInsight"][];
+                };
+            };
+        };
+    };
+    leaderboard_queues_leaderboard_get: {
+        parameters: {
+            query?: {
+                period?: "week" | "all";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeaderboardEntry"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    least_busy_queues_least_busy_get: {
+        parameters: {
+            query?: {
+                category?: ("dining" | "markets" | "study" | "sports" | "services" | "shuttle") | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeastBusy"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    locations_queues_locations_get: {
+        parameters: {
+            query?: {
+                category?: ("dining" | "markets" | "study" | "sports" | "services" | "shuttle") | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LocationStatus"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    location_pattern_queues_locations__id__pattern_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Pattern"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    report_queues_locations__id__reports_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReportIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    next_shuttles_queues_next_shuttles_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NextShuttle"][];
                 };
             };
         };

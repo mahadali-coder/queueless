@@ -1,6 +1,24 @@
 {
   "components": {
     "schemas": {
+      "AccountResult": {
+        "description": "A new account or a recovered one: the profile, and the recovery code, shown only once.",
+        "properties": {
+          "profile": {
+            "$ref": "#/components/schemas/Profile"
+          },
+          "recovery_code": {
+            "title": "Recovery Code",
+            "type": "string"
+          }
+        },
+        "required": [
+          "profile",
+          "recovery_code"
+        ],
+        "title": "AccountResult",
+        "type": "object"
+      },
       "AlertRow": {
         "properties": {
           "count": {
@@ -27,6 +45,137 @@
           "last_at"
         ],
         "title": "AlertRow",
+        "type": "object"
+      },
+      "Badge": {
+        "properties": {
+          "earned": {
+            "title": "Earned",
+            "type": "boolean"
+          },
+          "id": {
+            "enum": [
+              "first_report",
+              "scout",
+              "early_bird",
+              "lunch_rush",
+              "explorer",
+              "streak_3",
+              "streak_7",
+              "reports_50"
+            ],
+            "title": "Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "earned"
+        ],
+        "title": "Badge",
+        "type": "object"
+      },
+      "CategoryInsight": {
+        "properties": {
+          "busiest_hour": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Busiest Hour"
+          },
+          "category": {
+            "enum": [
+              "dining",
+              "markets",
+              "study",
+              "sports",
+              "services",
+              "shuttle"
+            ],
+            "title": "Category",
+            "type": "string"
+          },
+          "hours": {
+            "items": {
+              "$ref": "#/components/schemas/PatternHour"
+            },
+            "title": "Hours",
+            "type": "array"
+          },
+          "quietest_hour": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quietest Hour"
+          }
+        },
+        "required": [
+          "category",
+          "hours",
+          "busiest_hour",
+          "quietest_hour"
+        ],
+        "title": "CategoryInsight",
+        "type": "object"
+      },
+      "Credentials": {
+        "additionalProperties": false,
+        "description": "A new account: a nickname and a password. Nothing else is asked.",
+        "properties": {
+          "password": {
+            "maxLength": 72,
+            "minLength": 8,
+            "title": "Password",
+            "type": "string"
+          },
+          "username": {
+            "pattern": "^[A-Za-z0-9_-]{3,20}$",
+            "title": "Username",
+            "type": "string"
+          }
+        },
+        "required": [
+          "username",
+          "password"
+        ],
+        "title": "Credentials",
+        "type": "object"
+      },
+      "Earned": {
+        "properties": {
+          "points": {
+            "title": "Points",
+            "type": "integer"
+          },
+          "reasons": {
+            "items": {
+              "enum": [
+                "report",
+                "scout",
+                "first_of_day",
+                "daily_goal"
+              ],
+              "type": "string"
+            },
+            "title": "Reasons",
+            "type": "array"
+          }
+        },
+        "required": [
+          "points",
+          "reasons"
+        ],
+        "title": "Earned",
         "type": "object"
       },
       "ErrorRow": {
@@ -165,6 +314,102 @@
         "title": "HelloResponse",
         "type": "object"
       },
+      "HistoryItem": {
+        "description": "One contribution of a user. It never holds the level that was reported.",
+        "properties": {
+          "category": {
+            "enum": [
+              "dining",
+              "markets",
+              "study",
+              "sports",
+              "services",
+              "shuttle"
+            ],
+            "title": "Category",
+            "type": "string"
+          },
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "location_id": {
+            "title": "Location Id",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "points": {
+            "title": "Points",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "location_id",
+          "name",
+          "category",
+          "points",
+          "created_at"
+        ],
+        "title": "HistoryItem",
+        "type": "object"
+      },
+      "LeaderboardEntry": {
+        "properties": {
+          "level": {
+            "enum": [
+              "newcomer",
+              "helper",
+              "regular",
+              "hero",
+              "legend"
+            ],
+            "title": "Level",
+            "type": "string"
+          },
+          "points": {
+            "title": "Points",
+            "type": "integer"
+          },
+          "rank": {
+            "title": "Rank",
+            "type": "integer"
+          },
+          "username": {
+            "title": "Username",
+            "type": "string"
+          }
+        },
+        "required": [
+          "rank",
+          "username",
+          "level",
+          "points"
+        ],
+        "title": "LeaderboardEntry",
+        "type": "object"
+      },
+      "LeastBusy": {
+        "properties": {
+          "location": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LocationStatus"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "location"
+        ],
+        "title": "LeastBusy",
+        "type": "object"
+      },
       "LiveResponse": {
         "properties": {
           "release": {
@@ -182,6 +427,355 @@
           "release"
         ],
         "title": "LiveResponse",
+        "type": "object"
+      },
+      "LocationStatus": {
+        "description": "A campus place and how busy it is now: the last 30 minutes of reports.",
+        "properties": {
+          "building": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Building"
+          },
+          "category": {
+            "enum": [
+              "dining",
+              "markets",
+              "study",
+              "sports",
+              "services",
+              "shuttle"
+            ],
+            "title": "Category",
+            "type": "string"
+          },
+          "confidence": {
+            "enum": [
+              "none",
+              "low",
+              "mixed",
+              "good"
+            ],
+            "title": "Confidence",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "info_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Info Url"
+          },
+          "kind": {
+            "enum": [
+              "queue",
+              "crowd"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "last_report_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Report At"
+          },
+          "level": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Level"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "report_count": {
+            "title": "Report Count",
+            "type": "integer"
+          },
+          "trend": {
+            "anyOf": [
+              {
+                "enum": [
+                  "busier",
+                  "quieter",
+                  "steady"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trend"
+          },
+          "wait_minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wait Minutes"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "category",
+          "kind",
+          "building",
+          "note",
+          "info_url",
+          "level",
+          "trend",
+          "confidence",
+          "wait_minutes",
+          "report_count",
+          "last_report_at"
+        ],
+        "title": "LocationStatus",
+        "type": "object"
+      },
+      "LoginIn": {
+        "additionalProperties": false,
+        "properties": {
+          "password": {
+            "maxLength": 128,
+            "title": "Password",
+            "type": "string"
+          },
+          "username": {
+            "maxLength": 64,
+            "title": "Username",
+            "type": "string"
+          }
+        },
+        "required": [
+          "username",
+          "password"
+        ],
+        "title": "LoginIn",
+        "type": "object"
+      },
+      "NextShuttle": {
+        "properties": {
+          "location_id": {
+            "title": "Location Id",
+            "type": "integer"
+          },
+          "minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Minutes"
+          },
+          "next": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next"
+          }
+        },
+        "required": [
+          "location_id",
+          "next",
+          "minutes"
+        ],
+        "title": "NextShuttle",
+        "type": "object"
+      },
+      "Pattern": {
+        "properties": {
+          "hours": {
+            "items": {
+              "$ref": "#/components/schemas/PatternHour"
+            },
+            "title": "Hours",
+            "type": "array"
+          },
+          "location_id": {
+            "title": "Location Id",
+            "type": "integer"
+          },
+          "now_hour": {
+            "title": "Now Hour",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "location_id",
+          "now_hour",
+          "hours"
+        ],
+        "title": "Pattern",
+        "type": "object"
+      },
+      "PatternHour": {
+        "properties": {
+          "average": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Average"
+          },
+          "hour": {
+            "title": "Hour",
+            "type": "integer"
+          },
+          "report_count": {
+            "title": "Report Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "hour",
+          "average",
+          "report_count"
+        ],
+        "title": "PatternHour",
+        "type": "object"
+      },
+      "Profile": {
+        "properties": {
+          "badges": {
+            "items": {
+              "$ref": "#/components/schemas/Badge"
+            },
+            "title": "Badges",
+            "type": "array"
+          },
+          "daily_goal": {
+            "title": "Daily Goal",
+            "type": "integer"
+          },
+          "level": {
+            "enum": [
+              "newcomer",
+              "helper",
+              "regular",
+              "hero",
+              "legend"
+            ],
+            "title": "Level",
+            "type": "string"
+          },
+          "next_level": {
+            "anyOf": [
+              {
+                "enum": [
+                  "newcomer",
+                  "helper",
+                  "regular",
+                  "hero",
+                  "legend"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Level"
+          },
+          "points": {
+            "title": "Points",
+            "type": "integer"
+          },
+          "points_to_next": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Points To Next"
+          },
+          "reports": {
+            "title": "Reports",
+            "type": "integer"
+          },
+          "streak": {
+            "title": "Streak",
+            "type": "integer"
+          },
+          "today_places": {
+            "title": "Today Places",
+            "type": "integer"
+          },
+          "username": {
+            "title": "Username",
+            "type": "string"
+          }
+        },
+        "required": [
+          "username",
+          "points",
+          "level",
+          "next_level",
+          "points_to_next",
+          "streak",
+          "reports",
+          "badges",
+          "today_places",
+          "daily_goal"
+        ],
+        "title": "Profile",
         "type": "object"
       },
       "ReadyResponse": {
@@ -222,6 +816,84 @@
           "checks"
         ],
         "title": "ReadyResponse",
+        "type": "object"
+      },
+      "RecoverIn": {
+        "additionalProperties": false,
+        "description": "The code of a lost password, and the new password.",
+        "properties": {
+          "new_password": {
+            "maxLength": 72,
+            "minLength": 8,
+            "title": "New Password",
+            "type": "string"
+          },
+          "recovery_code": {
+            "maxLength": 64,
+            "title": "Recovery Code",
+            "type": "string"
+          },
+          "username": {
+            "maxLength": 64,
+            "title": "Username",
+            "type": "string"
+          }
+        },
+        "required": [
+          "username",
+          "recovery_code",
+          "new_password"
+        ],
+        "title": "RecoverIn",
+        "type": "object"
+      },
+      "ReportIn": {
+        "additionalProperties": false,
+        "properties": {
+          "level": {
+            "maximum": 4.0,
+            "minimum": 1.0,
+            "title": "Level",
+            "type": "integer"
+          },
+          "wait_minutes": {
+            "anyOf": [
+              {
+                "maximum": 180.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wait Minutes"
+          }
+        },
+        "required": [
+          "level"
+        ],
+        "title": "ReportIn",
+        "type": "object"
+      },
+      "ReportResult": {
+        "properties": {
+          "earned": {
+            "$ref": "#/components/schemas/Earned"
+          },
+          "location": {
+            "$ref": "#/components/schemas/LocationStatus"
+          },
+          "profile": {
+            "$ref": "#/components/schemas/Profile"
+          }
+        },
+        "required": [
+          "location",
+          "earned",
+          "profile"
+        ],
+        "title": "ReportResult",
         "type": "object"
       },
       "ValidationError": {
@@ -471,6 +1143,463 @@
           }
         },
         "summary": "Read Feedback"
+      }
+    },
+    "/queues/auth/history": {
+      "get": {
+        "operationId": "history_queues_auth_history_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/HistoryItem"
+                  },
+                  "title": "Response History Queues Auth History Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "History"
+      }
+    },
+    "/queues/auth/login": {
+      "post": {
+        "operationId": "login_queues_auth_login_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Profile"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Login"
+      }
+    },
+    "/queues/auth/logout": {
+      "post": {
+        "operationId": "logout_queues_auth_logout_post",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Logout"
+      }
+    },
+    "/queues/auth/me": {
+      "get": {
+        "operationId": "me_queues_auth_me_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Profile"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Me"
+      }
+    },
+    "/queues/auth/recover": {
+      "post": {
+        "operationId": "recover_queues_auth_recover_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecoverIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Recover"
+      }
+    },
+    "/queues/auth/signup": {
+      "post": {
+        "operationId": "signup_queues_auth_signup_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Credentials"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Signup"
+      }
+    },
+    "/queues/insights": {
+      "get": {
+        "operationId": "category_insights_queues_insights_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CategoryInsight"
+                  },
+                  "title": "Response Category Insights Queues Insights Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Category Insights"
+      }
+    },
+    "/queues/leaderboard": {
+      "get": {
+        "operationId": "leaderboard_queues_leaderboard_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "period",
+            "required": false,
+            "schema": {
+              "default": "week",
+              "enum": [
+                "week",
+                "all"
+              ],
+              "title": "Period",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/LeaderboardEntry"
+                  },
+                  "title": "Response Leaderboard Queues Leaderboard Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Leaderboard"
+      }
+    },
+    "/queues/least-busy": {
+      "get": {
+        "operationId": "least_busy_queues_least_busy_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "category",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "dining",
+                    "markets",
+                    "study",
+                    "sports",
+                    "services",
+                    "shuttle"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Category"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeastBusy"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Least Busy"
+      }
+    },
+    "/queues/locations": {
+      "get": {
+        "operationId": "locations_queues_locations_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "category",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "dining",
+                    "markets",
+                    "study",
+                    "sports",
+                    "services",
+                    "shuttle"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Category"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/LocationStatus"
+                  },
+                  "title": "Response Locations Queues Locations Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Locations"
+      }
+    },
+    "/queues/locations/{id}/pattern": {
+      "get": {
+        "operationId": "location_pattern_queues_locations__id__pattern_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "title": "Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Pattern"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Location Pattern"
+      }
+    },
+    "/queues/locations/{id}/reports": {
+      "post": {
+        "operationId": "report_queues_locations__id__reports_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "title": "Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Report"
+      }
+    },
+    "/queues/next-shuttles": {
+      "get": {
+        "operationId": "next_shuttles_queues_next_shuttles_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/NextShuttle"
+                  },
+                  "title": "Response Next Shuttles Queues Next Shuttles Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Next Shuttles"
       }
     }
   }
