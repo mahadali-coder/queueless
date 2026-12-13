@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 const profile = {
   username: "e2e_user", points: 20, level: "newcomer", next_level: "helper", points_to_next: 30,
-  streak: 1, reports: 1, badges: [{ id: "first_report", earned: true }],
+  streak: 1, reports: 1, badges: [{ id: "first_report", earned: true }], today_places: 1, daily_goal: 3,
 };
 
 // spec: QUEUE-12, QUEUE-50
@@ -51,13 +51,13 @@ test("signing up and reporting, with the server answers made up so nothing is st
   );
   await page.route("**/api/queues/auth/signup", (route) => {
     signedUp = true;
-    return route.fulfill({ status: 201, json: profile });
+    return route.fulfill({ status: 201, json: { profile, recovery_code: "ab12-cd34-ef56-0a1b-2c3d" } });
   });
   await page.route("**/api/queues/locations/1/reports", (route) =>
     route.fulfill({
       status: 201,
       json: {
-        location: { id: 1, name: "Main dining hall", category: "dining", kind: "queue", building: null, note: null, info_url: null, level: 3, trend: null, report_count: 1, last_report_at: new Date().toISOString() },
+        location: { id: 1, name: "Main dining hall", category: "dining", kind: "queue", building: null, note: null, info_url: null, level: 3, trend: null, confidence: "low", wait_minutes: null, report_count: 1, last_report_at: new Date().toISOString() },
         earned: { points: 20, reasons: ["report", "scout", "first_of_day"] },
         profile: { ...profile, points: 40 },
       },
@@ -67,6 +67,8 @@ test("signing up and reporting, with the server answers made up so nothing is st
   await page.getByLabel("Nickname").fill("e2e_user");
   await page.getByLabel("Password").fill("password123");
   await page.getByRole("button", { name: "Create account" }).click();
+  await expect(page.getByTestId("recovery-code")).toHaveText("ab12-cd34-ef56-0a1b-2c3d");
+  await page.getByRole("button", { name: "Continue" }).click();
   await expect(page).toHaveURL(/\/queues$/);
   const card = page.getByRole("article", { name: "Main dining hall" });
   const sent = page.waitForRequest((r) => r.method() === "POST" && r.url().endsWith("/api/queues/locations/1/reports"));

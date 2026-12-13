@@ -6,7 +6,14 @@ from fastapi import HTTPException, Request, Response
 from app.core.cookies import clear_cookie, set_cookie
 from app.modules.queues import accounts, game
 from app.modules.queues.database import with_database
-from app.modules.queues.models import Credentials, HistoryItem, LoginIn, Profile
+from app.modules.queues.models import (
+    AccountResult,
+    Credentials,
+    HistoryItem,
+    LoginIn,
+    Profile,
+    RecoverIn,
+)
 
 # The routes are registered by routes.py, on its one router (/queues/auth/...).
 MAX_AGE = int(accounts.SESSION_LIFETIME.total_seconds())
@@ -16,13 +23,15 @@ def sign_in(request: Request, response: Response, token: str) -> None:
     set_cookie(response, request.app.state.settings, accounts.SESSION_COOKIE, token, MAX_AGE)
 
 
-def signup(body: Credentials, request: Request, response: Response) -> Profile:
-    def work(db: sqlite3.Connection) -> tuple[str, Profile] | None:
+def signup(body: Credentials, request: Request, response: Response) -> AccountResult:
+    def work(db: sqlite3.Connection) -> tuple[str, AccountResult] | None:
         now = datetime.now(UTC)
         user = accounts.create_user(db, body.username, body.password, now)
         if user is None:
             return None
-        return accounts.start_session(db, user.id, now), game.profile(db, user, now)
+        code = accounts.issue_recovery_code(db, user.id)
+        token = accounts.start_session(db, user.id, now)
+        return token, AccountResult(profile=game.profile(db, user, now), recovery_code=code)
 
     found = with_database(request, work)
     if found is None:
@@ -85,3 +94,22 @@ def history(request: Request) -> list[HistoryItem]:
     if found is None:
         raise HTTPException(status_code=401, detail="Not signed in")
     return found
+
+
+def recover(body: RecoverIn, request: Request, response: Response) -> AccountResult:
+    def work(db: sqlite3.Connection) -> tuple[str, AccountResult] | str:
+        now = datetime.now(UTC)
+        outcome = accounts.recover(db, body.username, body.recovery_code, body.new_password, now)
+        if isinstance(outcome, str):
+            return outcome
+        user, code = outcome
+        token = accounts.start_session(db, user.id, now)
+        return token, AccountResult(profile=game.profile(db, user, now), recovery_code=code)
+
+    found = with_database(request, work)
+    if found == "locked":
+        raise HTTPException(status_code=429, detail="Too many attempts. Try again in a few minutes")
+    if isinstance(found, str):
+        raise HTTPException(status_code=401, detail="Wrong username or recovery code")
+    sign_in(request, response, found[0])
+    return found[1]

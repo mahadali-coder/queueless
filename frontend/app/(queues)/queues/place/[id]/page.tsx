@@ -31,6 +31,7 @@ function PlaceView() {
   const [showPattern, setShowPattern] = useState(true);
   const [now, setNow] = useState(() => new Date());
   const [copied, setCopied] = useState(false);
+  const [minutes, setMinutes] = useState<number | null>(null); // the wait chosen for the next report
   const { watched, toggle: watch } = useWatched();
 
   const load = useCallback(() => {
@@ -56,6 +57,7 @@ function PlaceView() {
 
   const { pendingId, report, notes } = useReport((done) => {
     setView({ kind: "ok", place: done.location });
+    setMinutes(null);
     setNow(new Date());
     load();
   });
@@ -82,7 +84,9 @@ function PlaceView() {
           location={view.place}
           now={now}
           busy={pendingId !== null}
-          onReport={(level) => void report(view.place.id, level)}
+          onReport={(level) => void report(view.place.id, level, minutes)}
+          minutes={minutes}
+          onMinutes={setMinutes}
           t={t}
           watched={watched.includes(view.place.id)}
           onWatch={() => watch(view.place.id)}

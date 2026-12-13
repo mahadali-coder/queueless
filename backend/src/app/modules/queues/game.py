@@ -23,6 +23,7 @@ from app.services.errors import stamp
 POINTS_REPORT, POINTS_SCOUT, POINTS_FIRST_OF_DAY = 10, 5, 5
 DAILY_GOAL_PLACES, POINTS_DAILY_GOAL = 3, 10  # 3 different places in a day
 HISTORY_LENGTH = 10
+TRUSTED_WEIGHT = 2  # a report from a Queue Hero or a Legend counts double (it names no one)
 COOLDOWN = timedelta(minutes=5)  # one user, one place
 HOUR = timedelta(hours=1)
 HOURLY_CAP = 12  # reports of one user, over all places, in an hour
@@ -108,7 +109,8 @@ def profile(conn: sqlite3.Connection, user: User, now: datetime) -> Profile:
 
 
 def record_report(
-    conn: sqlite3.Connection, user: User, location_id: int, level: int, now: datetime
+    conn: sqlite3.Connection, user: User, location_id: int, level: int, now: datetime,
+    wait_minutes: int | None = None,
 ) -> ReportResult | Limited | None:
     """Store a report and the user's contribution together. None for an unknown place; Limited when
     the user reported this place less than 5 minutes ago (nothing is stored then)."""
@@ -161,7 +163,11 @@ def record_report(
         points = POINTS_REPORT + (POINTS_SCOUT if scout else 0)
         points += POINTS_FIRST_OF_DAY if "first_of_day" in reasons else 0
         points += POINTS_DAILY_GOAL if "daily_goal" in reasons else 0
-        insert_report(conn, location_id, level, now)
+        total = conn.execute(
+            "SELECT COALESCE(SUM(points), 0) FROM contributions WHERE user_id = ?", (user.id,)
+        ).fetchone()[0]
+        weight = TRUSTED_WEIGHT if level_for(int(total))[0] in ("hero", "legend") else 1
+        insert_report(conn, location_id, level, now, weight, wait_minutes)
         insert_contribution(conn, user.id, location_id, str(place["category"]), points, scout, now)
         conn.execute("COMMIT")
     except BaseException:

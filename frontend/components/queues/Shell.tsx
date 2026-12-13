@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import { fetchMe } from "./fetchMe";
 import styles from "./shell.module.css";
 import { KEYS, parseLang } from "./storage";
@@ -10,7 +10,7 @@ import { STRINGS, type Lang, type Strings } from "./strings";
 import type { Profile } from "./types";
 import { useStored } from "./useStored";
 
-export type NavId = "places" | "insights" | "leaderboard" | "profile" | "login" | "signup" | "about";
+export type NavId = "places" | "insights" | "leaderboard" | "profile" | "login" | "signup" | "about" | "recover";
 // "unknown": the check could not be made (the network), which is not the same as signed out.
 export type Me = { kind: "loading" } | { kind: "unknown" } | { kind: "out" } | { kind: "in"; profile: Profile };
 
@@ -30,12 +30,31 @@ const SHUTTLE = "https://shuttle.ozyegin.edu.tr/?lang=en";
 const outside = { target: "_blank", rel: "noopener noreferrer" } as const;
 const RETRY_MS = 15000;
 
+// Whether the device itself is set to dark (the page follows it until the person chooses).
+function watchScheme(onChange: () => void) {
+  if (typeof window.matchMedia !== "function") return () => {};
+  const query = window.matchMedia("(prefers-color-scheme: dark)");
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
+}
+const systemIsDark = () =>
+  typeof window.matchMedia === "function" && window.matchMedia("(prefers-color-scheme: dark)").matches;
+
 // The header (logo, name, menu, who is signed in, language), the page, and the footer.
 export function Shell({ active, children }: { active: NavId; children: ReactNode }) {
   const [langRaw, changeLang] = useStored(KEYS.lang);
   const lang = parseLang(langRaw);
   const t = STRINGS[lang];
   const [me, setMe] = useState<Me>({ kind: "loading" });
+  const [themeRaw, changeTheme] = useStored(KEYS.theme);
+  const systemDark = useSyncExternalStore(watchScheme, systemIsDark, () => false);
+  const dark = themeRaw === "dark" || (themeRaw !== "light" && systemDark);
+
+  useEffect(() => {
+    const page = document.documentElement;
+    if (themeRaw === "dark" || themeRaw === "light") page.dataset.theme = themeRaw;
+    else delete page.dataset.theme; // follow the device
+  }, [themeRaw]);
 
   const check = useCallback(() => {
     void fetchMe().then((view) => {
@@ -68,9 +87,18 @@ export function Shell({ active, children }: { active: NavId; children: ReactNode
       <header className={styles.shellHeader}>
         <div className={styles.brandRow}>
           <a className={styles.logo} href={UNIVERSITY} {...outside}>
-            <Image src="/ozu-logo.png" alt="Özyeğin University" width={112} height={33} unoptimized priority />
+            <Image src="/ozu-logo.png" alt="Özyeğin University" width={95} height={28} unoptimized priority />
           </a>
           {active === "places" ? <h1 className={styles.brand}>{brand}</h1> : <p className={styles.brand}>{brand}</p>}
+          <button
+            type="button"
+            className={styles.themeButton}
+            aria-label={t.themeLabel}
+            aria-pressed={dark}
+            onClick={() => changeTheme(() => (dark ? "light" : "dark"))}
+          >
+            {dark ? "☀️" : "🌙"}
+          </button>
           <button type="button" className={styles.lang} onClick={value.toggleLang}>
             {t.language}
           </button>

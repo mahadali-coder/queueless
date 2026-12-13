@@ -465,3 +465,23 @@ test("the daily goal is named in the message after the report that reaches it", 
   fireEvent.click(card.getByRole("button", { name: "Short" }));
   expect(await screen.findByText("+25 points: report, scout bonus, daily goal")).toBeInTheDocument();
 });
+
+
+// spec: QUEUE-76
+test("the chosen wait goes with the next report of that card and is then cleared", async () => {
+  state.me = profile();
+  const bodies: string[] = [];
+  server((call, init) => {
+    if (!call.startsWith("POST")) return normal(call);
+    bodies.push(String(init?.body));
+    return json(result(sample({ id: 1, level: 3, report_count: 1, wait_minutes: 15, last_report_at: new Date().toISOString() })), 201);
+  });
+  render(<QueuesPage />);
+  const card = within(await screen.findByRole("article", { name: "Main dining hall" }));
+  await screen.findByRole("link", { name: /ayse_k/ });
+  fireEvent.click(card.getByRole("button", { name: "15 min" }));
+  expect(card.getByRole("button", { name: "15 min" })).toHaveAttribute("aria-pressed", "true");
+  fireEvent.click(card.getByRole("button", { name: "Long" }));
+  await waitFor(() => expect(bodies).toEqual(['{"level":3,"wait_minutes":15}']));
+  await waitFor(() => expect(card.getByRole("button", { name: "15 min" })).toHaveAttribute("aria-pressed", "false"));
+});

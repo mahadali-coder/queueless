@@ -21,6 +21,7 @@ from app.modules.queues.models import (
 router = APIRouter(prefix="/queues")
 router.add_api_route("/auth/signup", auth_routes.signup, methods=["POST"], status_code=201)
 router.add_api_route("/auth/login", auth_routes.login, methods=["POST"])
+router.add_api_route("/auth/recover", auth_routes.recover, methods=["POST"])
 router.add_api_route("/auth/logout", auth_routes.logout, methods=["POST"], status_code=204)
 router.add_api_route("/auth/me", auth_routes.me, methods=["GET"])
 router.add_api_route("/auth/history", auth_routes.history, methods=["GET"])
@@ -42,7 +43,7 @@ def report(id: int, body: ReportIn, request: Request) -> ReportResult:
         user = accounts.user_for_token(db, token, now)
         if user is None:
             raise HTTPException(status_code=401, detail="Sign in to report")
-        return game.record_report(db, user, id, body.level, now)
+        return game.record_report(db, user, id, body.level, now, body.wait_minutes)
 
     found = with_database(request, work)
     if found is None:

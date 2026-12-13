@@ -2,6 +2,7 @@
 hash and a session only as the SHA-256 of its random token."""
 import hashlib
 import hmac
+import re
 import secrets
 import sqlite3
 import threading
@@ -74,15 +75,10 @@ def create_user(
     return User(int(made.lastrowid or 0), username)
 
 
-def login(
-    conn: sqlite3.Connection, username: str, password: str, now: datetime
-) -> User | Literal["bad", "locked"]:
-    """The user, "bad" for an unknown name or a wrong password (the same answer), or "locked" after
-    5 failed attempts for the name within 15 minutes. An attempt is counted from the moment it
-    starts (one write transaction takes its place before any hashing), so attempts sent at the same
-    time cannot get past the limit; a right password gives its place back. An attempt while
-    locked is not counted."""
-    key = username.lower()
+def _reserve(conn: sqlite3.Connection, key: str, now: datetime) -> int | None:
+    """Take a place in the count of failed attempts for a name, before any hashing, in one write
+    transaction. None when the name is locked (5 failures in 15 minutes); old failures are
+    removed."""
     conn.execute("BEGIN IMMEDIATE")
     try:
         conn.execute(
@@ -93,7 +89,7 @@ def login(
         ).fetchone()[0]
         if failures >= LOCK_AFTER:
             conn.execute("COMMIT")
-            return "locked"
+            return None
         place = conn.execute(
             "INSERT INTO login_failures (username_key, created_at) VALUES (?, ?)", (key, stamp(now))
         ).lastrowid
@@ -101,6 +97,21 @@ def login(
     except BaseException:
         conn.execute("ROLLBACK")
         raise
+    return int(place or 0)
+
+
+def login(
+    conn: sqlite3.Connection, username: str, password: str, now: datetime
+) -> User | Literal["bad", "locked"]:
+    """The user, "bad" for an unknown name or a wrong password (the same answer), or "locked" after
+    5 failed attempts for the name within 15 minutes. An attempt is counted from the moment it
+    starts (one write transaction takes its place before any hashing), so attempts sent at the same
+    time cannot get past the limit; a right password gives its place back. An attempt while
+    locked is not counted."""
+    key = username.lower()
+    place = _reserve(conn, key, now)
+    if place is None:
+        return "locked"
     row = conn.execute(
         "SELECT id, username, password_hash FROM users WHERE username_key = ?", (key,)
     ).fetchone()
@@ -109,6 +120,58 @@ def login(
         return "bad"
     conn.execute("DELETE FROM login_failures WHERE id = ?", (place,))
     return User(int(row["id"]), str(row["username"]))
+
+
+def _normalize(code: str) -> str:
+    return re.sub(r"[^0-9a-f]", "", code.lower())
+
+
+def issue_recovery_code(conn: sqlite3.Connection, user_id: int) -> str:
+    """A new recovery code (20 hexadecimal characters in groups of 4), kept only as its SHA-256.
+    It replaces the one before it. It is shown to the person this once."""
+    raw = secrets.token_hex(10)
+    conn.execute("UPDATE users SET recovery_hash = ? WHERE id = ?", (_digest(raw), user_id))
+    return "-".join(raw[index : index + 4] for index in range(0, 20, 4))
+
+
+def recover(
+    conn: sqlite3.Connection, username: str, code: str, new_password: str, now: datetime
+) -> tuple[User, str] | Literal["bad", "locked"]:
+    """Set a new password with the recovery code. The user and a new code; "bad" for a wrong code,
+    an unknown name or an account without a code (the same answer); "locked" under the limit of
+    5 failed attempts that a failed sign in counts in too. The code works once, every session of
+    the user ends, and the new code replaces the old."""
+    key = username.lower()
+    place = _reserve(conn, key, now)
+    if place is None:
+        return "locked"
+    row = conn.execute(
+        "SELECT id, username, recovery_hash FROM users WHERE username_key = ?", (key,)
+    ).fetchone()
+    stored = row["recovery_hash"] if row and row["recovery_hash"] else None
+    same = hmac.compare_digest(_digest(_normalize(code)), stored or "0" * 64)
+    if row is None or stored is None or not same:
+        return "bad"
+    password_hash = hash_password(new_password)
+    fresh = secrets.token_hex(10)
+    conn.execute("BEGIN IMMEDIATE")
+    try:
+        changed = conn.execute(
+            "UPDATE users SET password_hash = ?, recovery_hash = ? "
+            "WHERE id = ? AND recovery_hash = ?",
+            (password_hash, _digest(fresh), row["id"], stored),
+        ).rowcount
+        if changed != 1:  # the code was used by another request a moment ago
+            conn.execute("ROLLBACK")
+            return "bad"
+        conn.execute("DELETE FROM sessions WHERE user_id = ?", (row["id"],))
+        conn.execute("DELETE FROM login_failures WHERE id = ?", (place,))
+        conn.execute("COMMIT")
+    except BaseException:
+        conn.execute("ROLLBACK")
+        raise
+    shown = "-".join(fresh[index : index + 4] for index in range(0, 20, 4))
+    return User(int(row["id"]), str(row["username"])), shown
 
 
 def _digest(token: str) -> str:

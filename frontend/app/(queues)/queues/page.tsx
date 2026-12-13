@@ -36,6 +36,7 @@ function Places() {
   const [copiedId, setCopiedId] = useState<number | null>(null);
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<PlaceSort>("default");
+  const [minutes, setMinutes] = useState<Record<number, number>>({}); // the wait chosen on each card
   const latest = useRef(0); // only the answer of the newest refresh counts
   const chosen = useRef<CategoryChoice>("all");
   const shown = useRef<LocationStatus[] | null>(null); // the last list, to see who turned quiet
@@ -90,6 +91,7 @@ function Places() {
   }
 
   const { pendingId, report, notes } = useReport((done) => {
+    setMinutes((all) => Object.fromEntries(Object.entries(all).filter(([key]) => Number(key) !== done.location.id)));
     setLocations((list) => list?.map((place) => (place.id === done.location.id ? done.location : place)) ?? list);
     setNow(new Date());
     refresh(chosen.current);
@@ -149,7 +151,15 @@ function Places() {
                 location={place}
                 now={now}
                 busy={pendingId !== null}
-                onReport={(level) => void report(place.id, level)}
+                onReport={(level) => void report(place.id, level, minutes[place.id] ?? null)}
+                minutes={minutes[place.id] ?? null}
+                onMinutes={(choice) =>
+                  setMinutes((all) =>
+                    choice === null
+                      ? Object.fromEntries(Object.entries(all).filter(([key]) => Number(key) !== place.id))
+                      : { ...all, [place.id]: choice },
+                  )
+                }
                 t={t}
                 watched={watched.includes(place.id)}
                 onWatch={() => watch(place.id)}

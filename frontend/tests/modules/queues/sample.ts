@@ -12,6 +12,8 @@ export function sample(change: Partial<LocationStatus> = {}): LocationStatus {
     info_url: null,
     level: null,
     trend: null,
+    confidence: "none",
+    wait_minutes: null,
     report_count: 0,
     last_report_at: null,
     ...change,

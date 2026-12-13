@@ -13,13 +13,15 @@ import { fetchHistory } from "../../../components/queues/fetchHistory";
 import { fetchInsights } from "../../../components/queues/fetchInsights";
 import { fetchLeaderboard } from "../../../components/queues/fetchLeaderboard";
 import { fetchMe } from "../../../components/queues/fetchMe";
-import { signIn, signOut, signUp } from "../../../components/queues/authCalls";
-import { history, json, profile, reset, server, state } from "./stub";
+import { recover, signIn, signOut, signUp } from "../../../components/queues/authCalls";
+import RecoverPage from "../../../app/(queues)/queues/recover/page";
+import { CODE, history, json, profile, reset, server, state } from "./stub";
 
 const { push } = vi.hoisted(() => ({ push: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push }), redirect: vi.fn() }));
 
 afterEach(() => {
+  delete document.documentElement.dataset.theme;
   vi.useRealTimers();
   reset();
   push.mockReset();
@@ -47,9 +49,9 @@ test("signing up posts the nickname and password and tells taken, invalid and er
   const seen: { url: string; init?: RequestInit }[] = [];
   const spy = async (url: string, init?: RequestInit) => {
     seen.push({ url, init });
-    return json(profile(), 201);
+    return json({ profile: profile(), recovery_code: CODE }, 201);
   };
-  expect(await signUp("ayse_k", "password123", spy)).toEqual({ kind: "ok", profile: profile() });
+  expect(await signUp("ayse_k", "password123", spy)).toEqual({ kind: "ok", profile: profile(), recoveryCode: CODE });
   expect(seen[0]?.url).toBe("/api/queues/auth/signup");
   expect(seen[0]?.init?.method).toBe("POST");
   expect(seen[0]?.init?.body).toBe('{"username":"ayse_k","password":"password123"}');
@@ -233,10 +235,13 @@ test("the signup form says the rules and asks for no real name or email", () => 
 
 // spec: QUEUE-51
 test("signing up goes to the places page; a taken nickname says so", async () => {
-  server((call) => (call.includes("/auth/signup") ? json(profile(), 201) : json({})));
+  server((call) => (call.includes("/auth/signup") ? json({ profile: profile(), recovery_code: CODE }, 201) : json({})));
   const { unmount } = render(<SignupPage />);
   fill("ayse_k", "password123");
   fireEvent.click(screen.getByRole("button", { name: "Create account" }));
+  expect(await screen.findByTestId("recovery-code")).toHaveTextContent(CODE);
+  expect(push).not.toHaveBeenCalled(); // not until the person has seen the code
+  fireEvent.click(screen.getByRole("button", { name: "Continue" }));
   await waitFor(() => expect(push).toHaveBeenCalledWith("/queues"));
   unmount();
   server((call) => (call.includes("/auth/signup") ? json({ detail: "x" }, 409) : json({})));
@@ -479,4 +484,96 @@ test("the about page comes in Turkish, and the footer links it", async () => {
   render(<AboutPage />);
   expect(await screen.findByRole("heading", { name: "QueueLess hakkında" })).toBeInTheDocument();
   expect(within(screen.getByRole("contentinfo")).getByRole("link", { name: "Hakkında" })).toHaveAttribute("href", "/queues/about");
+});
+
+// spec: QUEUE-79
+test("the recovery call posts the code and the new password and tells wrong, locked and invalid apart", async () => {
+  const seen: { url: string; body: unknown }[] = [];
+  const spy = async (url: string, init?: RequestInit) => {
+    seen.push({ url, body: init?.body });
+    return json({ profile: profile(), recovery_code: CODE });
+  };
+  expect(await recover("ayse_k", CODE, "newpassword9", spy)).toEqual({ kind: "ok", profile: profile(), recoveryCode: CODE });
+  expect(seen[0]).toEqual({ url: "/api/queues/auth/recover", body: JSON.stringify({ username: "ayse_k", recovery_code: CODE, new_password: "newpassword9" }) });
+  expect(await recover("a", "b", "c", answer({}, 401))).toEqual({ kind: "wrong" });
+  expect(await recover("a", "b", "c", answer({}, 429))).toEqual({ kind: "locked" });
+  expect(await recover("a", "b", "c", answer({}, 422))).toEqual({ kind: "invalid" });
+  expect(await recover("a", "b", "c", answer({}, 500))).toEqual({ kind: "error" });
+  expect(await recover("a", "b", "c", refused)).toEqual({ kind: "error" });
+});
+
+// spec: QUEUE-79
+test("the sign in page links to the recovery page", () => {
+  server(() => json({}));
+  render(<LoginPage />);
+  expect(screen.getByRole("link", { name: "Forgot your password?" })).toHaveAttribute("href", "/queues/recover");
+});
+
+// spec: QUEUE-79
+test("recovering shows the new code, and goes on only when Continue is pressed", async () => {
+  server((call) => (call.includes("/auth/recover") ? json({ profile: profile(), recovery_code: CODE }) : json({})));
+  render(<RecoverPage />);
+  fireEvent.change(screen.getByLabelText("Nickname"), { target: { value: "ayse_k" } });
+  fireEvent.change(screen.getByLabelText("Recovery code"), { target: { value: "ab12cd34ef560a1b2c3d" } });
+  fireEvent.change(screen.getByLabelText("New password"), { target: { value: "newpassword9" } });
+  fireEvent.click(screen.getByRole("button", { name: "Set new password" }));
+  expect(await screen.findByTestId("recovery-code")).toHaveTextContent(CODE);
+  expect(await screen.findByRole("link", { name: /ayse_k/ })).toBeInTheDocument(); // signed in
+  expect(push).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+  expect(push).toHaveBeenCalledWith("/queues");
+});
+
+// spec: QUEUE-79
+test.each([
+  [401, "Wrong nickname or recovery code."],
+  [429, "Too many attempts. Try again in a few minutes."],
+  [422, "Check the nickname, the code and the password rules."],
+  [500, "Something went wrong. Try again."],
+] as const)("a recovery answered %i says why", async (status, words) => {
+  server((call) => (call.includes("/auth/recover") ? json({ detail: "x" }, status) : json({})));
+  render(<RecoverPage />);
+  fireEvent.change(screen.getByLabelText("Nickname"), { target: { value: "ayse_k" } });
+  fireEvent.change(screen.getByLabelText("Recovery code"), { target: { value: "0000" } });
+  fireEvent.change(screen.getByLabelText("New password"), { target: { value: "newpassword9" } });
+  fireEvent.click(screen.getByRole("button", { name: "Set new password" }));
+  expect(await screen.findByRole("alert")).toHaveTextContent(words);
+  expect(screen.queryByTestId("recovery-code")).toBeNull();
+});
+
+// spec: QUEUE-79
+test("the code can be copied", async () => {
+  const written: string[] = [];
+  vi.stubGlobal("navigator", { clipboard: { writeText: async (text: string) => void written.push(text) } });
+  server((call) => (call.includes("/auth/signup") ? json({ profile: profile(), recovery_code: CODE }, 201) : json({})));
+  render(<SignupPage />);
+  fill("ayse_k", "password123");
+  fireEvent.click(screen.getByRole("button", { name: "Create account" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Copy code" }));
+  expect(await screen.findByRole("button", { name: "Copied" })).toBeInTheDocument();
+  expect(written).toEqual([CODE]);
+});
+
+// spec: QUEUE-77
+test("a button in the header switches between dark and light and the choice is kept", async () => {
+  server(() => json({}));
+  shell();
+  const button = screen.getByRole("button", { name: "Dark mode" });
+  expect(button).toHaveAttribute("aria-pressed", "false");
+  fireEvent.click(button);
+  expect(document.documentElement.dataset.theme).toBe("dark");
+  expect(localStorage.getItem("queueless.theme")).toBe("dark");
+  expect(screen.getByRole("button", { name: "Dark mode" })).toHaveAttribute("aria-pressed", "true");
+  fireEvent.click(screen.getByRole("button", { name: "Dark mode" }));
+  expect(document.documentElement.dataset.theme).toBe("light");
+  expect(localStorage.getItem("queueless.theme")).toBe("light");
+});
+
+// spec: QUEUE-77
+test("a kept choice is applied at the next visit", async () => {
+  localStorage.setItem("queueless.theme", "dark");
+  server(() => json({}));
+  shell();
+  await waitFor(() => expect(document.documentElement.dataset.theme).toBe("dark"));
+  expect(screen.getByRole("button", { name: "Dark mode" })).toHaveAttribute("aria-pressed", "true");
 });

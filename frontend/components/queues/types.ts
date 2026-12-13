@@ -28,6 +28,8 @@ export type LevelName = Profile["level"];
 export type BadgeId = Profile["badges"][number]["id"];
 export type Reason = ReportResult["earned"]["reasons"][number];
 
+export type AccountResult = components["schemas"]["AccountResult"];
+
 export const BADGE_ICONS: Record<BadgeId, string> = {
   first_report: "🌱", scout: "🧭", early_bird: "🌅", lunch_rush: "🍽️", explorer: "🗺️",
   streak_3: "🔥", streak_7: "⚡", reports_50: "🏆",

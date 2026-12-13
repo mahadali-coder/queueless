@@ -1,9 +1,11 @@
 import logging
+import re
 import sqlite3
 from datetime import UTC, datetime, timedelta
 
 import pytest
 from fastapi.testclient import TestClient
+from httpx2 import Response
 
 from app.modules.queues.accounts import (
     create_user,
@@ -27,7 +29,10 @@ def test_signup_makes_the_account_signs_in_and_gives_the_profile(client: TestCli
     done = client.post("/queues/auth/signup", json=GOOD)
     assert done.status_code == 201
     found = done.json()
-    assert found["username"] == "Ayse_k" and found["points"] == 0 and found["level"] == "newcomer"
+    profile = found["profile"]
+    assert profile["username"] == "Ayse_k" and profile["points"] == 0
+    assert profile["level"] == "newcomer"
+    assert re.fullmatch(r"([0-9a-f]{4}-){4}[0-9a-f]{4}", found["recovery_code"])
     assert client.get("/queues/auth/me").json()["username"] == "Ayse_k"
 
 
@@ -175,7 +180,9 @@ def test_accounts_keep_only_the_agreed_columns(db: sqlite3.Connection) -> None:
     def columns(table: str) -> list[str]:
         return [row["name"] for row in db.execute(f"PRAGMA table_info({table})")]
 
-    assert columns("users") == ["id", "username", "username_key", "password_hash", "created_at"]
+    assert columns("users") == [
+        "id", "username", "username_key", "password_hash", "created_at", "recovery_hash",
+    ]
     assert columns("contributions") == [
         "id", "user_id", "location_id", "category", "points", "scout", "created_at",
     ]
@@ -278,3 +285,105 @@ def test_history_lists_the_last_contributions_newest_first_and_never_the_level(
     assert [item["location_id"] for item in found] == [9, 6, 1]
     assert set(found[0]) == {"location_id", "name", "category", "points", "created_at"}
     assert found[0]["name"] == "Library" and found[0]["category"] == "study"
+
+
+def recover(client: TestClient, **change: str) -> Response:
+    body = {"username": "Ayse_k", "recovery_code": "x", "new_password": "newpassword9", **change}
+    return client.post("/queues/auth/recover", json=body)
+
+
+def signed_up(client: TestClient) -> str:
+    done = client.post("/queues/auth/signup", json=GOOD)
+    client.post("/queues/auth/logout", headers=LOGOUT)
+    return str(done.json()["recovery_code"])
+
+
+# spec: QUEUE-78
+def test_the_code_is_kept_only_as_a_hash(client: TestClient, db: sqlite3.Connection) -> None:
+    code = signed_up(client)
+    stored = db.execute("SELECT recovery_hash FROM users").fetchone()[0]
+    assert len(stored) == 64 and code.replace("-", "") not in stored and code not in stored
+
+
+# spec: QUEUE-78
+def test_recovering_sets_the_new_password_signs_in_and_gives_a_new_code(client: TestClient) -> None:
+    code = signed_up(client)
+    done = recover(client, recovery_code=code)
+    assert done.status_code == 200
+    found = done.json()
+    assert found["profile"]["username"] == "Ayse_k" and found["recovery_code"] != code
+    assert client.get("/queues/auth/me").status_code == 200  # signed in
+    client.post("/queues/auth/logout", headers=LOGOUT)
+    assert client.post("/queues/auth/login", json=GOOD).status_code == 401  # the old password
+    again = {"username": "Ayse_k", "password": "newpassword9"}
+    assert client.post("/queues/auth/login", json=again).status_code == 200
+
+
+# spec: QUEUE-78
+def test_the_old_code_stops_working_and_the_new_one_works(client: TestClient) -> None:
+    code = signed_up(client)
+    fresh = recover(client, recovery_code=code).json()["recovery_code"]
+    client.post("/queues/auth/logout", headers=LOGOUT)
+    assert recover(client, recovery_code=code).status_code == 401
+    assert recover(client, recovery_code=fresh).status_code == 200
+
+
+# spec: QUEUE-78
+def test_the_code_works_in_capitals_without_the_dashes(client: TestClient) -> None:
+    code = signed_up(client)
+    done = recover(client, recovery_code=code.replace("-", "").upper())
+    assert done.status_code == 200
+
+
+# spec: QUEUE-78
+def test_recovering_ends_every_session_of_that_user(
+    client: TestClient, db: sqlite3.Connection
+) -> None:
+    code = signed_up(client)
+    client.post("/queues/auth/login", json=GOOD)  # a session on another device
+    other = client.cookies.get("queueless_session")
+    assert other is not None
+    client.cookies.clear()
+    recover(client, recovery_code=code)
+    assert db.execute("SELECT COUNT(*) FROM sessions").fetchone()[0] == 1  # only the new one
+    client.cookies.set("queueless_session", other)
+    assert client.get("/queues/auth/me").status_code == 401
+
+
+# spec: QUEUE-78
+def test_a_wrong_code_and_an_unknown_name_look_the_same(client: TestClient) -> None:
+    signed_up(client)
+    wrong = recover(client, recovery_code="0000-0000-0000-0000-0000")
+    unknown = recover(client, username="nobody", recovery_code="0000-0000-0000-0000-0000")
+    assert wrong.status_code == unknown.status_code == 401
+    assert wrong.json() == unknown.json()
+
+
+# spec: QUEUE-78
+def test_recovery_attempts_count_with_the_failed_sign_ins(client: TestClient) -> None:
+    code = signed_up(client)
+    for _ in range(3):
+        client.post("/queues/auth/login", json={**GOOD, "password": "wrong-pass"})
+    for _ in range(2):
+        assert recover(client, recovery_code="1111-1111-1111-1111-1111").status_code == 401
+    assert recover(client, recovery_code=code).status_code == 429
+
+
+# spec: QUEUE-78
+def test_an_account_without_a_code_cannot_be_recovered(
+    db: sqlite3.Connection, client: TestClient
+) -> None:
+    create_user(db, "oldtimer", "password123", NOW)  # made before codes existed: no hash
+    done = recover(client, username="oldtimer", recovery_code="0000-0000-0000-0000-0000")
+    assert done.status_code == 401
+
+
+# spec: QUEUE-78
+@pytest.mark.parametrize("password", ["short12", "x" * 73])
+def test_a_bad_new_password_is_refused_without_repeating_it(
+    client: TestClient, password: str
+) -> None:
+    code = signed_up(client)
+    done = recover(client, recovery_code=code, new_password=password)
+    assert done.status_code == 422 and password not in done.text
+    assert recover(client, recovery_code=code).status_code == 200  # the code was not used

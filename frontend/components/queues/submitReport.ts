@@ -16,11 +16,12 @@ export async function submitReport(
   level: number,
   get: Fetch = (url, init) => fetch(url, init),
   timeoutMs = 5000,
+  waitMinutes: number | null = null,
 ): Promise<ReportOutcome> {
   const sent = await callApi<ReportOutcome>(get, timeoutMs, async (api, signal) => {
     const { data, response } = await api.POST("/queues/locations/{id}/reports", {
       params: { path: { id } },
-      body: { level },
+      body: waitMinutes === null ? { level } : { level, wait_minutes: waitMinutes },
       signal,
     });
     if (response.status === 401) return { kind: "signin" };

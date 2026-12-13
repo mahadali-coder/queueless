@@ -116,7 +116,7 @@ def test_a_report_for_an_unknown_location_gives_none_and_stores_nothing(
 # spec: QUEUE-8
 def test_a_report_holds_only_the_location_the_level_and_the_time(db: sqlite3.Connection) -> None:
     columns = [row["name"] for row in db.execute("PRAGMA table_info(reports)")]
-    assert columns == ["id", "location_id", "level", "created_at"]
+    assert columns == ["id", "location_id", "level", "created_at", "weight", "wait_minutes"]
 
 
 # spec: QUEUE-9

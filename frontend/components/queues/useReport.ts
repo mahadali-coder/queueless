@@ -18,7 +18,7 @@ export function useReport(onDone: (result: ReportResult) => void) {
   const [pendingId, setPendingId] = useState<number | null>(null);
   const [notes, setNotes] = useState<ReportNotes>({ failed: false, prompt: false, wait: null, earned: null });
 
-  async function report(id: number, level: number) {
+  async function report(id: number, level: number, waitMinutes: number | null = null) {
     if (me.kind === "loading" || me.kind === "unknown") return;
     if (me.kind === "out") {
       setNotes({ failed: false, prompt: true, wait: null, earned: null });
@@ -28,7 +28,7 @@ export function useReport(onDone: (result: ReportResult) => void) {
     pending.current = id;
     setPendingId(id);
     setNotes({ failed: false, prompt: false, wait: null, earned: null });
-    const outcome = await submitReport(id, level);
+    const outcome = await submitReport(id, level, undefined, undefined, waitMinutes);
     pending.current = null;
     setPendingId(null);
     if (outcome.kind === "signin") {

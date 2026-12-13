@@ -50,6 +50,15 @@ test("a report is a POST with the level as JSON, and gives the status, the point
   expect(seen[0]?.init?.body).toBe('{"level":3}');
 });
 
+// spec: QUEUE-75
+test("a report sends the wait only when there is one", async () => {
+  const seen: Seen[] = [];
+  await submitReport(7, 3, answer(result(sample({ id: 7 })), 201, seen), 5000, 20);
+  await submitReport(7, 3, answer(result(sample({ id: 7 })), 201, seen));
+  expect(seen[0]?.init?.body).toBe('{"level":3,"wait_minutes":20}');
+  expect(seen[1]?.init?.body).toBe('{"level":3}');
+});
+
 // spec: QUEUE-52
 test("a report refused with 401 asks to sign in", async () => {
   expect(await submitReport(7, 3, answer({ detail: "x" }, 401))).toEqual({ kind: "signin" });

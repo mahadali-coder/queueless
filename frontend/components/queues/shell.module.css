@@ -2,9 +2,6 @@
 
 /* QueueLess: one colour for each level. 0 is "no recent reports". */
 .page {
-  --navy: #1f3a5f;
-  --ink: #1d2733;
-  --muted: #4a5361;
   color: var(--ink);
 }
 
@@ -20,7 +17,7 @@
 .brandRow {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: 0.5rem;
 }
 
 .logo {
@@ -30,14 +27,15 @@
 }
 
 .logo img {
-  height: 33px;
+  height: 28px;
   width: auto;
 }
 
 .brand {
-  flex: 1;
+  flex: 1 1 auto;
+  min-width: 0;
   margin: 0;
-  font-size: 1.5rem;
+  font-size: clamp(1.05rem, 5vw, 1.5rem);
   font-weight: 800;
   letter-spacing: -0.02em;
 }
@@ -49,12 +47,13 @@
 
 .lang {
   min-height: 44px;
-  padding: 0.4rem 0.9rem;
+  padding: 0.3rem 0.7rem;
   border: 1px solid rgba(255, 255, 255, 0.7);
   border-radius: 999px;
   background: transparent;
   color: #fff;
   font: inherit;
+  font-size: 0.9rem;
   cursor: pointer;
 }
 
@@ -77,7 +76,7 @@
 
 .nav a[aria-current="page"] {
   color: #fff;
-  border-bottom-color: #f0b429;
+  border-bottom-color: var(--gold);
   font-weight: 600;
 }
 
@@ -94,7 +93,7 @@
 .nav .signup {
   padding: 0 0.9rem;
   border-radius: 999px;
-  background: #f0b429;
+  background: var(--gold);
   color: #1f3a5f;
   font-weight: 700;
   border-bottom: none;
@@ -103,8 +102,8 @@
 .footer {
   margin-top: 1.5rem;
   padding: 0.9rem 0 2rem;
-  border-top: 1px solid #d5dae1;
-  color: var(--muted, #4a5361);
+  border-top: 1px solid var(--border);
+  color: var(--muted);
   font-size: 0.85rem;
 }
 
@@ -118,7 +117,7 @@
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  color: #1a5fa8;
+  color: var(--link);
 }
 
 /* Keyboard: a link past the header, and a clear outline where the focus is */
@@ -129,7 +128,7 @@
   z-index: 10;
   padding: 0.8rem 1.1rem;
   border-radius: 0 0 10px 10px;
-  background: #f0b429;
+  background: var(--gold);
   color: #1f3a5f;
   font-weight: 700;
 }
@@ -142,13 +141,29 @@
 .logo:focus-visible,
 .lang:focus-visible,
 .brand a:focus-visible {
-  outline: 3px solid #f0b429;
+  outline: 3px solid var(--gold);
   outline-offset: 2px;
   border-radius: 6px;
 }
 
 .footerLinks a:focus-visible {
-  outline: 3px solid #1a5fa8;
+  outline: 3px solid var(--link);
   outline-offset: 2px;
   border-radius: 4px;
+}
+
+.themeButton {
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 999px;
+  background: transparent;
+  color: #fff;
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+
+.themeButton:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
 }

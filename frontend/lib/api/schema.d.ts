@@ -191,6 +191,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/queues/auth/recover": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Recover */
+        post: operations["recover_queues_auth_recover_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/queues/auth/signup": {
         parameters: {
             query?: never;
@@ -331,6 +348,15 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * AccountResult
+         * @description A new account or a recovered one: the profile, and the recovery code, shown only once.
+         */
+        AccountResult: {
+            profile: components["schemas"]["Profile"];
+            /** Recovery Code */
+            recovery_code: string;
+        };
         /** AlertRow */
         AlertRow: {
             /** Count */
@@ -482,6 +508,11 @@ export interface components {
              * @enum {string}
              */
             category: "dining" | "markets" | "study" | "sports" | "services" | "shuttle";
+            /**
+             * Confidence
+             * @enum {string}
+             */
+            confidence: "none" | "low" | "mixed" | "good";
             /** Id */
             id: number;
             /** Info Url */
@@ -503,6 +534,8 @@ export interface components {
             report_count: number;
             /** Trend */
             trend: ("busier" | "quieter" | "steady") | null;
+            /** Wait Minutes */
+            wait_minutes: number | null;
         };
         /** LoginIn */
         LoginIn: {
@@ -578,10 +611,24 @@ export interface components {
              */
             status: "ok" | "failed";
         };
+        /**
+         * RecoverIn
+         * @description The code of a lost password, and the new password.
+         */
+        RecoverIn: {
+            /** New Password */
+            new_password: string;
+            /** Recovery Code */
+            recovery_code: string;
+            /** Username */
+            username: string;
+        };
         /** ReportIn */
         ReportIn: {
             /** Level */
             level: number;
+            /** Wait Minutes */
+            wait_minutes?: number | null;
         };
         /** ReportResult */
         ReportResult: {
@@ -862,6 +909,39 @@ export interface operations {
             };
         };
     };
+    recover_queues_auth_recover_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecoverIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     signup_queues_auth_signup_post: {
         parameters: {
             query?: never;
@@ -881,7 +961,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Profile"];
+                    "application/json": components["schemas"]["AccountResult"];
                 };
             };
             /** @description Validation Error */

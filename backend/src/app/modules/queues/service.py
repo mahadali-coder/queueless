@@ -5,6 +5,7 @@ from fractions import Fraction
 
 from app.modules.queues.models import (
     Category,
+    Confidence,
     LocationStatus,
     Pattern,
     PatternHour,
@@ -27,18 +28,50 @@ def half_up(total: int, count: int) -> int:
 @dataclass(frozen=True)
 class Row:
     status: LocationStatus
-    total: int  # the sum of the recent levels
+    weights: int  # the sum of the weights of the recent reports
+    total: int  # the sum of level times weight over them
 
 
-def trend_of(count: int, total: int, new_count: int, new_total: int) -> Trend | None:
-    """The average of the last 10 minutes against the 20 before it; None without both parts."""
-    old_count = count - new_count
-    if new_count == 0 or old_count == 0:
+def trend_of(weights: int, total: int, new_weights: int, new_total: int) -> Trend | None:
+    """The weighted average of the last 10 minutes against the 20 before it; None without both."""
+    old_weights = weights - new_weights
+    if new_weights == 0 or old_weights == 0:
         return None
-    change = Fraction(new_total, new_count) - Fraction(total - new_total, old_count)
+    change = Fraction(new_total, new_weights) - Fraction(total - new_total, old_weights)
     if change >= HALF:
         return "busier"
     return "quieter" if change <= -HALF else "steady"
+
+
+def confidence_of(count: int, lowest: int | None, highest: int | None) -> Confidence:
+    """none without a report, low with one, mixed when they are 2 levels or more apart."""
+    if count == 0 or lowest is None or highest is None:
+        return "none"
+    if count == 1:
+        return "low"
+    return "mixed" if highest - lowest >= 2 else "good"
+
+
+def median_wait(minutes: list[int]) -> int | None:
+    """The median of the waits given, rounded half up (5 and 10 give 8); None without any."""
+    if not minutes:
+        return None
+    ordered = sorted(minutes)
+    middle = len(ordered) // 2
+    if len(ordered) % 2 == 1:
+        return ordered[middle]
+    return (ordered[middle - 1] + ordered[middle] + 1) // 2
+
+
+def waits_by_place(conn: sqlite3.Connection, now: datetime) -> dict[int, list[int]]:
+    found: dict[int, list[int]] = {}
+    for row in conn.execute(
+        "SELECT location_id, wait_minutes FROM reports "
+        "WHERE created_at >= ? AND wait_minutes IS NOT NULL",
+        (stamp(now - WINDOW),),
+    ):
+        found.setdefault(int(row["location_id"]), []).append(int(row["wait_minutes"]))
+    return found
 
 
 def rows(
@@ -50,22 +83,28 @@ def rows(
     """Every location, in seed order, with its reports from the last 30 minutes."""
     found = conn.execute(
         "SELECT l.id, l.name, l.category, l.kind, l.building, l.note, l.info_url, "
-        "COUNT(r.id) AS n, COALESCE(SUM(r.level), 0) AS total, MAX(r.created_at) AS last_at, "
-        "COALESCE(SUM(r.created_at >= ?), 0) AS n_new, "
-        "COALESCE(SUM(CASE WHEN r.created_at >= ? THEN r.level END), 0) AS t_new "
+        "COUNT(r.id) AS n, COALESCE(SUM(r.weight), 0) AS weights, "
+        "COALESCE(SUM(r.level * r.weight), 0) AS total, MAX(r.created_at) AS last_at, "
+        "MIN(r.level) AS lowest, MAX(r.level) AS highest, "
+        "COALESCE(SUM(CASE WHEN r.created_at >= ? THEN r.weight END), 0) AS w_new, "
+        "COALESCE(SUM(CASE WHEN r.created_at >= ? THEN r.level * r.weight END), 0) AS t_new "
         "FROM locations l LEFT JOIN reports r ON r.location_id = l.id AND r.created_at >= ? "
         f"{where} GROUP BY l.id ORDER BY l.id",
         (stamp(now - RECENT), stamp(now - RECENT), stamp(now - WINDOW), *params),
     ).fetchall()
+    waits = waits_by_place(conn, now)
     return [
         Row(
             LocationStatus(
                 id=row["id"], name=row["name"], category=row["category"], kind=row["kind"],
                 building=row["building"], note=row["note"], info_url=row["info_url"],
-                level=half_up(row["total"], row["n"]) if row["n"] else None,
-                trend=trend_of(row["n"], row["total"], row["n_new"], row["t_new"]),
+                level=half_up(row["total"], row["weights"]) if row["n"] else None,
+                trend=trend_of(row["weights"], row["total"], row["w_new"], row["t_new"]),
+                confidence=confidence_of(row["n"], row["lowest"], row["highest"]),
+                wait_minutes=median_wait(waits.get(row["id"], [])),
                 report_count=row["n"], last_report_at=row["last_at"],
             ),
+            row["weights"],
             row["total"],
         )
         for row in found
@@ -78,20 +117,25 @@ def list_locations(
     return [row.status for row in list_rows(conn, now, category)]
 
 
-def insert_report(conn: sqlite3.Connection, location_id: int, level: int, now: datetime) -> None:
+def insert_report(
+    conn: sqlite3.Connection, location_id: int, level: int, now: datetime,
+    weight: int = 1, wait_minutes: int | None = None,
+) -> None:
     conn.execute(
-        "INSERT INTO reports (location_id, level, created_at) VALUES (?, ?, ?)",
-        (location_id, level, stamp(now)),
+        "INSERT INTO reports (location_id, level, created_at, weight, wait_minutes) "
+        "VALUES (?, ?, ?, ?, ?)",
+        (location_id, level, stamp(now), weight, wait_minutes),
     )
 
 
 def add_report(
-    conn: sqlite3.Connection, location_id: int, level: int, now: datetime
+    conn: sqlite3.Connection, location_id: int, level: int, now: datetime,
+    weight: int = 1, wait_minutes: int | None = None,
 ) -> LocationStatus | None:
     """Store one report and give the location's new status; None when the location is unknown."""
     if conn.execute("SELECT 1 FROM locations WHERE id = ?", (location_id,)).fetchone() is None:
         return None
-    insert_report(conn, location_id, level, now)
+    insert_report(conn, location_id, level, now, weight, wait_minutes)
     return rows(conn, now, "WHERE l.id = ?", (location_id,))[0].status
 
 
@@ -125,7 +169,7 @@ def least_busy(
     best = min(
         recent,
         key=lambda row: (
-            Fraction(row.total, row.status.report_count),
+            Fraction(row.total, row.weights),
             -row.status.report_count,
             row.status.id,
         ),

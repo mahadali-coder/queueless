@@ -6,6 +6,7 @@ export const KEYS = {
   lang: "queueless.lang",
   reports: "queueless.reports",
   watched: "queueless.watched",
+  theme: "queueless.theme",
 } as const;
 
 export function parseLang(raw: string | null): Lang {

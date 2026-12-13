@@ -20,13 +20,17 @@ type Props = {
   onPattern?: () => void;
   onShare?: () => void;
   copied?: boolean;
+  minutes?: number | null; // the wait the person chose for the next report
+  onMinutes?: (minutes: number | null) => void;
 };
+
+const WAIT_CHOICES = [5, 10, 15, 20, 30] as const;
 
 const nothing = () => {};
 
 export function LocationCard({
   location, now, busy, onReport, t = STRINGS.en, watched = false, onWatch = nothing,
-  shuttle = null, pattern = null, onPattern = nothing, onShare = nothing, copied = false,
+  shuttle = null, pattern = null, onPattern = nothing, onShare = nothing, copied = false, minutes = null, onMinutes = nothing,
 }: Props) {
   const summary = reportSummary(location.report_count, location.last_report_at, now, t);
   const tip = tipFor(location);
@@ -59,6 +63,12 @@ export function LocationCard({
         {location.trend && <span className={styles.trend} data-trend={location.trend}>{t.trend[location.trend]}</span>}
       </p>
       {summary && <p className={styles.meta}>{summary}</p>}
+      {(location.confidence === "low" || location.confidence === "mixed") && (
+        <p className={styles.confidence} data-confidence={location.confidence}>
+          {location.confidence === "low" ? t.lowConfidence : t.mixedReports}
+        </p>
+      )}
+      {location.wait_minutes !== null && <p className={styles.wait}>{t.aboutWait(location.wait_minutes)}</p>}
       {tip && <p className={styles.tip} data-tip>{t.tips[tip]}</p>}
       {location.category === "shuttle" && shuttle && (
         <p className={styles.shuttle}>
@@ -74,6 +84,21 @@ export function LocationCard({
           </button>
         ))}
       </div>
+      {location.kind === "queue" && (
+        <div role="group" aria-label={t.waitLabel} className={styles.waitChoices}>
+          <span>{t.waitLabel}</span>
+          {WAIT_CHOICES.map((choice) => (
+            <button
+              key={choice}
+              type="button"
+              aria-pressed={minutes === choice}
+              onClick={() => onMinutes(minutes === choice ? null : choice)}
+            >
+              {t.waitChoice(choice)}
+            </button>
+          ))}
+        </div>
+      )}
       <div className={styles.more}>
         <button type="button" className={styles.link} onClick={onPattern}>
           {pattern === null ? t.typicalDay : t.hideTypicalDay}

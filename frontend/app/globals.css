@@ -1,4 +1,43 @@
+/* Colours as tokens: light by default, dark by the device's setting or by the button in the header
+   (data-theme on the page). Every colour of the app comes from here. */
+:root {
+  color-scheme: light;
+  --bg: #ffffff; --ink: #1d2733; --muted: #4a5361; --surface: #ffffff; --surface-2: #f4f6f8;
+  --surface-3: #eef3f8; --border: #d5dae1; --border-strong: #3a4f63; --track: #d9dee5;
+  --link: #1a5fa8; --navy: #1f3a5f; --accent-ink: #1f3a5f; --gold: #f0b429; --gold-bg: #fde9b8;
+  --earned-bg: #fff9e6; --toast-bg: #fff4d1; --prompt-bg: #e7eef7; --notice-bg: #dff3e8;
+  --good-ink: #2f7a4a; --star: #b8860b; --alert: #a40000;
+  --l0: #9aa4b2; --l1: #2f9e5b; --l2: #c9a227; --l3: #e8782a; --l4: #d23f3f;
+  --l1t: #e7f6ee; --l2t: #fbf3d6; --l3t: #fdebdc; --l4t: #fbe3e3;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+  --bg: #0e151d; --ink: #e6edf5; --muted: #a6b4c4; --surface: #162230; --surface-2: #1a2735;
+  --surface-3: #1e2d3d; --border: #2b3a4a; --border-strong: #7f93a8; --track: #2a3a4b;
+  --link: #82bbff; --navy: #2f6690; --accent-ink: #a9cdf5; --gold: #f0b429; --gold-bg: #5b4a14;
+  --earned-bg: #3a3317; --toast-bg: #3f3513; --prompt-bg: #1d3047; --notice-bg: #17382a;
+  --good-ink: #6fd29a; --star: #f0b429; --alert: #ff8a8a;
+  --l0: #6c7b8b; --l1: #3fbf75; --l2: #e0b83a; --l3: #f08a3c; --l4: #ef5b5b;
+  --l1t: #14392a; --l2t: #3a3414; --l3t: #40291a; --l4t: #411e1e;
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0e151d; --ink: #e6edf5; --muted: #a6b4c4; --surface: #162230; --surface-2: #1a2735;
+  --surface-3: #1e2d3d; --border: #2b3a4a; --border-strong: #7f93a8; --track: #2a3a4b;
+  --link: #82bbff; --navy: #2f6690; --accent-ink: #a9cdf5; --gold: #f0b429; --gold-bg: #5b4a14;
+  --earned-bg: #3a3317; --toast-bg: #3f3513; --prompt-bg: #1d3047; --notice-bg: #17382a;
+  --good-ink: #6fd29a; --star: #f0b429; --alert: #ff8a8a;
+  --l0: #6c7b8b; --l1: #3fbf75; --l2: #e0b83a; --l3: #f08a3c; --l4: #ef5b5b;
+  --l1t: #14392a; --l2t: #3a3414; --l3t: #40291a; --l4t: #411e1e;
+}
+
 body {
+  background: var(--bg);
+  color: var(--ink);
   font-family: system-ui, sans-serif;
   margin: 2rem auto;
   max-width: 40rem;
@@ -6,5 +45,5 @@ body {
 }
 
 [role="alert"] {
-  color: #a40000;
+  color: var(--alert);
 }

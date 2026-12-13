@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
+import { RecoveryCode } from "./RecoveryCode";
 import { signIn, signUp } from "./authCalls";
 import styles from "./account.module.css";
 import { useQueues } from "./Shell";
@@ -15,25 +16,38 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
   const [password, setPassword] = useState("");
   const [problem, setProblem] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [code, setCode] = useState<string | null>(null);
 
   async function submit(event: FormEvent) {
     event.preventDefault();
     if (busy) return;
     setBusy(true);
     setProblem(null);
-    const outcome = mode === "login" ? await signIn(nickname, password) : await signUp(nickname, password);
+    const words = {
+      wrong: t.errorWrong, locked: t.errorLocked, taken: t.errorTaken, invalid: t.errorInvalid, error: t.errorGeneric,
+    };
+    if (mode === "signup") {
+      const made = await signUp(nickname, password);
+      setBusy(false);
+      if (made.kind === "ok") {
+        setMe({ kind: "in", profile: made.profile });
+        setCode(made.recoveryCode); // shown once; the person goes on when they choose
+      } else {
+        setProblem(words[made.kind]);
+      }
+      return;
+    }
+    const outcome = await signIn(nickname, password);
     setBusy(false);
     if (outcome.kind === "ok") {
       setMe({ kind: "in", profile: outcome.profile });
       router.push("/queues");
-      return;
+    } else {
+      setProblem(words[outcome.kind]);
     }
-    const words = {
-      wrong: t.errorWrong, locked: t.errorLocked, taken: t.errorTaken, invalid: t.errorInvalid, error: t.errorGeneric,
-    };
-    setProblem(words[outcome.kind]);
   }
 
+  if (code !== null) return <RecoveryCode code={code} onContinue={() => router.push("/queues")} />;
   return (
     <form className={styles.form} onSubmit={(event) => void submit(event)}>
       <h1>{mode === "login" ? t.signInTitle : t.signUpTitle}</h1>
@@ -50,6 +64,11 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
       <button type="submit" disabled={busy} className={styles.primary}>
         {mode === "login" ? t.signIn : t.createAccount}
       </button>
+      {mode === "login" && (
+        <p className={styles.meta}>
+          <Link href="/queues/recover">{t.forgotPassword}</Link>
+        </p>
+      )}
       <p className={styles.meta}>
         {mode === "login" ? <Link href="/queues/signup">{t.noAccount}</Link> : <Link href="/queues/login">{t.haveAccount}</Link>}
       </p>

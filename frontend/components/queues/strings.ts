@@ -113,6 +113,25 @@ export type Strings = {
   hoursAgo: (hours: number) => string;
   daysAgo: (days: number) => string;
   about: About;
+  // better data, recovery, dark mode
+  lowConfidence: string;
+  mixedReports: string;
+  waitLabel: string;
+  waitChoice: (minutes: number) => string;
+  aboutWait: (minutes: number) => string;
+  themeLabel: string;
+  forgotPassword: string;
+  recoverTitle: string;
+  recoveryCodeLabel: string;
+  newPassword: string;
+  recoverButton: string;
+  errorRecoverWrong: string;
+  errorRecoverInvalid: string;
+  recoveryTitle: string;
+  recoveryKeep: string;
+  copyCode: string;
+  codeCopied: string;
+  continueLabel: string;
 };
 
 const hh = (hour: number) => String(hour).padStart(2, "0");
@@ -238,6 +257,25 @@ const en: Strings = {
   noHistory: "No reports yet.",
   hoursAgo: (hours) => `${hours} h ago`,
   daysAgo: (days) => `${days} d ago`,
+  lowConfidence: "Low confidence",
+  mixedReports: "Mixed reports",
+  waitLabel: "Wait (optional)",
+  waitChoice: (minutes) => `${minutes} min`,
+  aboutWait: (minutes) => `About ${minutes} min wait`,
+  themeLabel: "Dark mode",
+  forgotPassword: "Forgot your password?",
+  recoverTitle: "Recover your account",
+  recoveryCodeLabel: "Recovery code",
+  newPassword: "New password",
+  recoverButton: "Set new password",
+  errorRecoverWrong: "Wrong nickname or recovery code.",
+  errorRecoverInvalid: "Check the nickname, the code and the password rules.",
+  recoveryTitle: "Save your recovery code",
+  recoveryKeep:
+    "If you forget your password, this code is the only way back in. It is shown only this once, so keep it somewhere safe.",
+  copyCode: "Copy code",
+  codeCopied: "Copied",
+  continueLabel: "Continue",
   about: {
     title: "About QueueLess",
     intro:
@@ -412,6 +450,25 @@ const tr: Strings = {
   noHistory: "Henüz bildirim yok.",
   hoursAgo: (hours) => `${hours} sa önce`,
   daysAgo: (days) => `${days} g önce`,
+  lowConfidence: "Düşük güven",
+  mixedReports: "Bildirimler karışık",
+  waitLabel: "Bekleme (isteğe bağlı)",
+  waitChoice: (minutes) => `${minutes} dk`,
+  aboutWait: (minutes) => `Yaklaşık ${minutes} dk bekleme`,
+  themeLabel: "Karanlık mod",
+  forgotPassword: "Şifreni mi unuttun?",
+  recoverTitle: "Hesabını kurtar",
+  recoveryCodeLabel: "Kurtarma kodu",
+  newPassword: "Yeni şifre",
+  recoverButton: "Yeni şifreyi kaydet",
+  errorRecoverWrong: "Takma ad veya kurtarma kodu yanlış.",
+  errorRecoverInvalid: "Takma adı, kodu ve şifre kurallarını kontrol et.",
+  recoveryTitle: "Kurtarma kodunu kaydet",
+  recoveryKeep:
+    "Şifreni unutursan hesabına dönmenin tek yolu bu koddur. Yalnızca bu kez gösterilir, güvenli bir yere kaydet.",
+  copyCode: "Kodu kopyala",
+  codeCopied: "Kopyalandı",
+  continueLabel: "Devam",
   about: {
     title: "QueueLess hakkında",
     intro:

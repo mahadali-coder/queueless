@@ -19,9 +19,9 @@
   flex: 1 1 6rem;
   min-height: 44px;
   padding: 0.5rem 0.75rem;
-  border: 1px solid #3a4f63;
+  border: 1px solid var(--border-strong);
   border-radius: 8px;
-  background: #fff;
+  background: var(--surface);
   color: var(--ink);
   font: inherit;
   cursor: pointer;
@@ -52,8 +52,10 @@
 .form input {
   min-height: 44px;
   padding: 0.5rem 0.7rem;
-  border: 1px solid #3a4f63;
+  border: 1px solid var(--border-strong);
   border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
   font: inherit;
 }
 
@@ -61,7 +63,7 @@
   min-height: 48px;
   border: none;
   border-radius: 10px;
-  background: #1f3a5f;
+  background: var(--navy);
   color: #fff;
   font: inherit;
   font-weight: 700;
@@ -83,21 +85,21 @@
   margin: 0.3rem 0;
   padding: 0.15rem 0.8rem;
   border-radius: 999px;
-  background: #fde9b8;
+  background: var(--gold-bg);
   font-weight: 700;
 }
 
 .progress {
   height: 14px;
   border-radius: 7px;
-  background: #d9dee5;
+  background: var(--track);
   overflow: hidden;
 }
 
 .progress span {
   display: block;
   height: 100%;
-  background: linear-gradient(90deg, #2f9e5b, #f0b429);
+  background: linear-gradient(90deg, var(--l1), var(--gold));
 }
 
 .stats {
@@ -112,7 +114,7 @@
 .stats li {
   padding: 0.4rem 0.8rem;
   border-radius: 999px;
-  background: #eef3f8;
+  background: var(--surface-3);
   font-weight: 600;
 }
 
@@ -130,9 +132,9 @@
   align-items: center;
   gap: 0.7rem;
   padding: 0.6rem 0.8rem;
-  border: 1px solid #d5dae1;
+  border: 1px solid var(--border);
   border-radius: 10px;
-  background: #fff;
+  background: var(--surface);
 }
 
 .badges li[data-earned="false"] {
@@ -141,13 +143,13 @@
 }
 
 .badges li[data-earned="true"] {
-  border-color: #f0b429;
-  background: #fff9e6;
+  border-color: var(--gold);
+  background: var(--earned-bg);
 }
 
 .badges small {
   display: block;
-  color: #4a5361;
+  color: var(--muted);
 }
 
 .badgeIcon {
@@ -167,18 +169,18 @@
   gap: 0.7rem;
   padding: 0.55rem 0.8rem;
   margin-bottom: 0.4rem;
-  border: 1px solid #d5dae1;
+  border: 1px solid var(--border);
   border-radius: 10px;
-  background: #fff;
+  background: var(--surface);
 }
 
 .board li[aria-current="true"] {
-  border-color: #1f3a5f;
-  background: #e7eef7;
+  border-color: var(--accent-ink);
+  background: var(--prompt-bg);
 }
 
 .board li[data-rank="1"] .rank {
-  background: #f0b429;
+  background: var(--gold);
 }
 
 .rank {
@@ -188,7 +190,7 @@
   width: 2rem;
   height: 2rem;
   border-radius: 50%;
-  background: #eef3f8;
+  background: var(--surface-3);
   font-weight: 700;
 }
 
@@ -197,13 +199,13 @@
 }
 
 .you {
-  color: #1f3a5f;
+  color: var(--accent-ink);
   font-size: 0.85rem;
 }
 
 .rowLevel {
   margin-left: auto;
-  color: #4a5361;
+  color: var(--muted);
   font-size: 0.9rem;
 }
 
@@ -214,9 +216,9 @@
 }
 
 .insight {
-  border: 1px solid #d5dae1;
+  border: 1px solid var(--border);
   border-radius: 12px;
-  background: #fff;
+  background: var(--surface);
   padding: 0.7rem 1rem;
   margin-bottom: 0.8rem;
 }
@@ -229,16 +231,16 @@
 .advice {
   margin: 0.2rem 0 0;
   font-weight: 700;
-  color: #1f3a5f;
+  color: var(--accent-ink);
 }
 
 .secondary {
   min-height: 44px;
   padding: 0.5rem 1.2rem;
-  border: 1px solid #3a4f63;
+  border: 1px solid var(--border-strong);
   border-radius: 10px;
-  background: #fff;
-  color: #1d2733;
+  background: var(--surface);
+  color: var(--ink);
   font: inherit;
   cursor: pointer;
 }
@@ -256,9 +258,9 @@
   gap: 0.7rem;
   padding: 0.5rem 0.8rem;
   margin-bottom: 0.4rem;
-  border: 1px solid #d5dae1;
+  border: 1px solid var(--border);
   border-radius: 10px;
-  background: #fff;
+  background: var(--surface);
 }
 
 .history li span:first-child {
@@ -267,12 +269,12 @@
 }
 
 .history li span:nth-child(2) {
-  color: #2f7a4a;
+  color: var(--good-ink);
   font-weight: 700;
 }
 
 .history li span:last-child {
-  color: #4a5361;
+  color: var(--muted);
   font-size: 0.85rem;
 }
 
@@ -310,7 +312,7 @@
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  color: #1a5fa8;
+  color: var(--link);
 }
 
 .form input:focus-visible,
@@ -319,6 +321,25 @@
 .filter button:focus-visible,
 .aboutLinks a:focus-visible,
 .profile a:focus-visible {
-  outline: 3px solid #1a5fa8;
+  outline: 3px solid var(--link);
   outline-offset: 2px;
+}
+
+.code {
+  display: block;
+  padding: 0.9rem 1rem;
+  border: 2px dashed var(--border-strong);
+  border-radius: 10px;
+  background: var(--surface-3);
+  color: var(--ink);
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-align: center;
+  user-select: all;
+}
+
+.form a,
+.profile a {
+  color: var(--link);
 }

@@ -1,6 +1,24 @@
 {
   "components": {
     "schemas": {
+      "AccountResult": {
+        "description": "A new account or a recovered one: the profile, and the recovery code, shown only once.",
+        "properties": {
+          "profile": {
+            "$ref": "#/components/schemas/Profile"
+          },
+          "recovery_code": {
+            "title": "Recovery Code",
+            "type": "string"
+          }
+        },
+        "required": [
+          "profile",
+          "recovery_code"
+        ],
+        "title": "AccountResult",
+        "type": "object"
+      },
       "AlertRow": {
         "properties": {
           "count": {
@@ -437,6 +455,16 @@
             "title": "Category",
             "type": "string"
           },
+          "confidence": {
+            "enum": [
+              "none",
+              "low",
+              "mixed",
+              "good"
+            ],
+            "title": "Confidence",
+            "type": "string"
+          },
           "id": {
             "title": "Id",
             "type": "integer"
@@ -516,6 +544,17 @@
               }
             ],
             "title": "Trend"
+          },
+          "wait_minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wait Minutes"
           }
         },
         "required": [
@@ -528,6 +567,8 @@
           "info_url",
           "level",
           "trend",
+          "confidence",
+          "wait_minutes",
           "report_count",
           "last_report_at"
         ],
@@ -777,6 +818,35 @@
         "title": "ReadyResponse",
         "type": "object"
       },
+      "RecoverIn": {
+        "additionalProperties": false,
+        "description": "The code of a lost password, and the new password.",
+        "properties": {
+          "new_password": {
+            "maxLength": 72,
+            "minLength": 8,
+            "title": "New Password",
+            "type": "string"
+          },
+          "recovery_code": {
+            "maxLength": 64,
+            "title": "Recovery Code",
+            "type": "string"
+          },
+          "username": {
+            "maxLength": 64,
+            "title": "Username",
+            "type": "string"
+          }
+        },
+        "required": [
+          "username",
+          "recovery_code",
+          "new_password"
+        ],
+        "title": "RecoverIn",
+        "type": "object"
+      },
       "ReportIn": {
         "additionalProperties": false,
         "properties": {
@@ -785,6 +855,19 @@
             "minimum": 1.0,
             "title": "Level",
             "type": "integer"
+          },
+          "wait_minutes": {
+            "anyOf": [
+              {
+                "maximum": 180.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wait Minutes"
           }
         },
         "required": [
@@ -1151,6 +1234,44 @@
         "summary": "Me"
       }
     },
+    "/queues/auth/recover": {
+      "post": {
+        "operationId": "recover_queues_auth_recover_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecoverIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Recover"
+      }
+    },
     "/queues/auth/signup": {
       "post": {
         "operationId": "signup_queues_auth_signup_post",
@@ -1169,7 +1290,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Profile"
+                  "$ref": "#/components/schemas/AccountResult"
                 }
               }
             },

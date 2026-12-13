@@ -1,5 +1,5 @@
 import { expect, test, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { LeastBusyBanner } from "../../../components/queues/LeastBusyBanner";
 import { LocationCard } from "../../../components/queues/LocationCard";
 import { PatternChart } from "../../../components/queues/PatternChart";
@@ -177,4 +177,57 @@ test("the shuttle call asks for the next departures and gives them, or an error"
   expect(seen).toEqual(["/api/queues/next-shuttles"]);
   expect(await fetchNextShuttles(answer({}, 500))).toEqual({ kind: "error" });
   expect(await fetchNextShuttles(answer({ nope: 1 }))).toEqual({ kind: "error" });
+});
+
+
+// spec: QUEUE-74
+test.each([["low", "Low confidence"], ["mixed", "Mixed reports"]] as const)("a %s confidence says %s", (confidence, words) => {
+  render(<LocationCard location={sample({ level: 2, confidence })} {...plain} />);
+  expect(screen.getByText(words)).toBeInTheDocument();
+});
+
+// spec: QUEUE-74
+test.each(["good", "none"] as const)("a %s confidence says nothing", (confidence) => {
+  render(<LocationCard location={sample({ level: 2, confidence })} {...plain} />);
+  expect(screen.queryByText(/confidence|Mixed reports/i)).toBeNull();
+});
+
+// spec: QUEUE-76
+test("a card with a wait says about how long", () => {
+  render(<LocationCard location={sample({ level: 3, wait_minutes: 12 })} {...plain} />);
+  expect(screen.getByText("About 12 min wait")).toBeInTheDocument();
+});
+
+// spec: QUEUE-76
+test("a card without a wait says nothing about it", () => {
+  render(<LocationCard location={sample({ level: 3 })} {...plain} />);
+  expect(screen.queryByText(/min wait/)).toBeNull();
+});
+
+// spec: QUEUE-76
+test("a queue card offers 5, 10, 15, 20 and 30 minutes, and a choice can be taken back", () => {
+  const onMinutes = vi.fn();
+  const { rerender } = render(<LocationCard location={sample()} {...plain} minutes={null} onMinutes={onMinutes} />);
+  const group = within(screen.getByRole("group", { name: "Wait (optional)" }));
+  expect(group.getAllByRole("button").map((b) => b.textContent)).toEqual(["5 min", "10 min", "15 min", "20 min", "30 min"]);
+  fireEvent.click(group.getByRole("button", { name: "15 min" }));
+  expect(onMinutes).toHaveBeenLastCalledWith(15);
+  rerender(<LocationCard location={sample()} {...plain} minutes={15} onMinutes={onMinutes} />);
+  expect(screen.getByRole("button", { name: "15 min" })).toHaveAttribute("aria-pressed", "true");
+  fireEvent.click(screen.getByRole("button", { name: "15 min" }));
+  expect(onMinutes).toHaveBeenLastCalledWith(null);
+});
+
+// spec: QUEUE-76
+test("a crowd card (the library, the sports) offers no wait", () => {
+  render(<LocationCard location={sample({ kind: "crowd", category: "study" })} {...plain} />);
+  expect(screen.queryByRole("group", { name: "Wait (optional)" })).toBeNull();
+});
+
+// spec: QUEUE-31
+test("the new words come in Turkish", () => {
+  render(<LocationCard location={sample({ level: 3, confidence: "mixed", wait_minutes: 7 })} {...plain} t={STRINGS.tr} />);
+  expect(screen.getByText("Bildirimler karışık")).toBeInTheDocument();
+  expect(screen.getByText("Yaklaşık 7 dk bekleme")).toBeInTheDocument();
+  expect(screen.getByRole("group", { name: "Bekleme (isteğe bağlı)" })).toBeInTheDocument();
 });

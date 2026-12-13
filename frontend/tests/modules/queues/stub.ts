@@ -55,3 +55,5 @@ export const history = (count = 3) =>
     location_id: index + 1, name: ["Main dining hall", "Library", "Şok Market"][index % 3] ?? "x",
     category: "dining", points: 15, created_at: new Date(Date.now() - (index + 1) * 600000 - 30000).toISOString(),
   }));
+
+export const CODE = "ab12-cd34-ef56-0a1b-2c3d";

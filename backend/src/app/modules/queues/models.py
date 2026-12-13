@@ -5,6 +5,7 @@ from pydantic import BaseModel, ConfigDict, Field
 Category = Literal["dining", "markets", "study", "sports", "services", "shuttle"]
 Kind = Literal["queue", "crowd"]
 Trend = Literal["busier", "quieter", "steady"]
+Confidence = Literal["none", "low", "mixed", "good"]
 
 
 class LocationStatus(BaseModel):
@@ -19,6 +20,8 @@ class LocationStatus(BaseModel):
     info_url: str | None
     level: int | None  # 1 to 4, the recent average rounded half up; None without recent reports
     trend: Trend | None  # the last 10 minutes against the 20 before; None without both
+    confidence: Confidence  # none: no report; low: one; mixed: they disagree by 2 levels or more
+    wait_minutes: int | None  # the median of the recent reports that gave one
     report_count: int
     last_report_at: str | None
 
@@ -27,6 +30,7 @@ class ReportIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     level: Annotated[int, Field(strict=True, ge=1, le=4)]
+    wait_minutes: Annotated[int, Field(strict=True, ge=0, le=180)] | None = None
 
 
 class LeastBusy(BaseModel):
@@ -126,3 +130,20 @@ class HistoryItem(BaseModel):
     category: Category
     points: int
     created_at: str
+
+
+class RecoverIn(BaseModel):
+    """The code of a lost password, and the new password."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    username: Annotated[str, Field(max_length=64)]
+    recovery_code: Annotated[str, Field(max_length=64)]
+    new_password: Annotated[str, Field(min_length=8, max_length=72)]
+
+
+class AccountResult(BaseModel):
+    """A new account or a recovered one: the profile, and the recovery code, shown only once."""
+
+    profile: Profile
+    recovery_code: str
